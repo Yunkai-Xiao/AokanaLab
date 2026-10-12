@@ -1,0 +1,148 @@
+{
+  "config": "msp|gen",
+  "alert_size": 4,
+  "detections": [
+    {
+      "intent": "automatic_top_up",
+      "cum": 12,
+      "t": 6,
+      "size": 10,
+      "purity": 0.8,
+      "newness": 0.5518987341772151,
+      "name": "automatic_top_up",
+      "description": "Customers asking how to find, set up, or use the automatic top-up feature that adds money when their balance runs low.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "automatic_top_up": 8,
+        "top_up_by_card_charge": 1,
+        "top_up_failed": 1
+      },
+      "matches_heldout": true
+    },
+    {
+      "intent": "exchange_rate",
+      "cum": 6,
+      "t": 5,
+      "size": 12,
+      "purity": 0.5,
+      "newness": 0.5531645569620253,
+      "name": "exchange_rate_inquiry",
+      "description": "Customers asking what the current exchange rate is, where to find it, how it is determined, and which currencies can be exchanged.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "exchange_charge": 2,
+        "exchange_rate": 6,
+        "exchange_via_app": 2,
+        "supported_cards_and_currencies": 1,
+        "wrong_exchange_rate_for_cash_withdrawal": 1
+      },
+      "matches_heldout": true
+    },
+    {
+      "intent": "get_disposable_virtual_card",
+      "cum": 12,
+      "t": 6,
+      "size": 9,
+      "purity": 0.7777777777777778,
+      "newness": 0.7004219409282701,
+      "name": "getting_disposable_virtual_card",
+      "description": "Customers asking how to get, order or create a disposable (single-use) virtual card for online shopping.",
+      "existing_label": "getting_virtual_card",
+      "member_gold_counts": {
+        "get_disposable_virtual_card": 7,
+        "getting_virtual_card": 1,
+        "virtual_card_not_working": 1
+      },
+      "matches_heldout": true
+    },
+    {
+      "intent": "pending_transfer",
+      "cum": 12,
+      "t": 6,
+      "size": 18,
+      "purity": 0.6111111111111112,
+      "newness": 0.6255274261603375,
+      "name": "pending_transfer",
+      "description": "Customers asking why an outgoing transfer is still pending or has not completed, and how long it will take to finish.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "balance_not_updated_after_bank_transfer": 2,
+        "failed_transfer": 2,
+        "pending_transfer": 11,
+        "transfer_not_received_by_recipient": 3
+      },
+      "matches_heldout": true
+    },
+    {
+      "intent": "receiving_money",
+      "cum": 20,
+      "t": 7,
+      "size": 13,
+      "purity": 0.8461538461538461,
+      "newness": 0.8455696202531647,
+      "name": "receiving_salary_in_other_currency",
+      "description": "Customers ask whether and how they can receive their salary or incoming transfers into the account, especially when paid in GBP or another currency, and whether they must set up or choose a currency.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "exchange_via_app": 1,
+        "receiving_money": 11,
+        "supported_cards_and_currencies": 1
+      },
+      "matches_heldout": true
+    },
+    {
+      "intent": "reverted_card_payment?",
+      "cum": 20,
+      "t": 7,
+      "size": 13,
+      "purity": 0.9230769230769231,
+      "newness": 0.5531645569620253,
+      "name": "reverted_card_payment",
+      "description": "Customers ask why a completed card payment for a purchase was reverted and the money unexpectedly returned to their account.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "lost_or_stolen_card": 1,
+        "reverted_card_payment?": 12
+      },
+      "matches_heldout": true
+    },
+    {
+      "intent": "topping_up_by_card",
+      "cum": 20,
+      "t": 7,
+      "size": 13,
+      "purity": 0.7692307692307693,
+      "newness": 0.5481012658227847,
+      "name": "top_up_methods_and_who_can_top_up",
+      "description": "Customers ask how to top up their account or card, which top-up methods are available, and whether friends or other people can top up their account for them.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "top_up_by_card_charge": 1,
+        "top_up_by_cash_or_cheque": 1,
+        "top_up_reverted": 1,
+        "topping_up_by_card": 10
+      },
+      "matches_heldout": false
+    },
+    {
+      "intent": "transfer_into_account",
+      "cum": 12,
+      "t": 6,
+      "size": 15,
+      "purity": 0.7333333333333333,
+      "newness": 0.7054852320675106,
+      "name": "how_to_top_up_account",
+      "description": "Customers asking which methods are available to add money to their account and how to do it, especially by bank transfer.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "top_up_by_bank_transfer_charge": 1,
+        "top_up_by_card_charge": 1,
+        "top_up_by_cash_or_cheque": 2,
+        "transfer_into_account": 11
+      },
+      "matches_heldout": true
+    }
+  ],
+  "false_alarms": [],
+  "spent_usd": 0.1
+}

@@ -109,6 +109,7 @@ def cmd_label(args) -> None:
         print(f"Estimated cost with cache hits: ${cost_of(est, prices):.2f}")
         return
 
+    effort = args.effort or "low"
     endpoint, model_id = MODELS[args.model]
     client = make_client(endpoint)
     lock, stop = threading.Lock(), threading.Event()
@@ -118,7 +119,7 @@ def cmd_label(args) -> None:
         if stop.is_set():
             return
         try:
-            result = label_one(client, model_id, system, row, label_set, args.effort)
+            result = label_one(client, model_id, system, row, label_set, effort)
         except Exception as e:  # noqa: BLE001 — log and keep going; re-running retries missing rows
             tqdm.write(f"{row['id']}: {type(e).__name__}: {e}")
             return
@@ -169,7 +170,7 @@ def cmd_name(args) -> None:
         for a in alerts[kind]:
             ids = rng.sample(a["member_ids"], min(15, len(a["member_ids"])))
             msgs = "\n".join(f"<message>{customer_text(args.dataset, texts[i])[:600]}</message>" for i in ids)
-            raw, usage = ask(client, model_id, system, msgs, args.effort)
+            raw, usage = ask(client, model_id, system, msgs, args.effort or "medium")
             spent += cost_of(usage, PRICES[args.model])
             try:
                 parsed = json.loads(raw[raw.index("{"): raw.rindex("}") + 1])
@@ -197,7 +198,8 @@ def main() -> None:
     ap.add_argument("--dataset", choices=DATASETS, required=True)
     ap.add_argument("--run", required=True, help="e.g. bert__holdout0")
     ap.add_argument("--model", default="opus")
-    ap.add_argument("--effort", default="medium", choices=("low", "medium", "high"))
+    ap.add_argument("--effort", default=None, choices=("low", "medium", "high"),
+                    help="default: low for label (as in llm_label.py, ~20 output tokens/row), medium for name")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--max-usd", type=float, default=10.0)
     ap.add_argument("--config", default="msp|gen", help="detector whose alerts get named (key in alerts.json)")

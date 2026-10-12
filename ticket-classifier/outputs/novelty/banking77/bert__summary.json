@@ -1,0 +1,147 @@
+{
+  "dataset": "banking77",
+  "backend": "bert",
+  "runs": [
+    "bert__holdout0",
+    "bert__holdout1",
+    "bert__holdout2"
+  ],
+  "holdouts": {
+    "bert__holdout0": [
+      "automatic_top_up",
+      "exchange_rate",
+      "get_disposable_virtual_card",
+      "pending_transfer",
+      "receiving_money",
+      "reverted_card_payment?",
+      "topping_up_by_card",
+      "transfer_into_account"
+    ],
+    "bert__holdout1": [
+      "beneficiary_not_allowed",
+      "card_not_working",
+      "card_payment_not_recognised",
+      "exchange_charge",
+      "top_up_by_card_charge",
+      "top_up_limits",
+      "transaction_charged_twice",
+      "virtual_card_not_working"
+    ],
+    "bert__holdout2": [
+      "balance_not_updated_after_cheque_or_cash_deposit",
+      "card_about_to_expire",
+      "card_acceptance",
+      "cash_withdrawal_not_recognised",
+      "declined_cash_withdrawal",
+      "exchange_charge",
+      "get_physical_card",
+      "pending_card_payment"
+    ]
+  },
+  "test_known_accuracy": 0.8999999999999999,
+  "cascade": {
+    "novel_confident_share": 0.10000747238622743,
+    "known_confident_share": 0.7963768115942029
+  },
+  "per_ticket": {
+    "combo": {
+      "auroc": 0.9339554206647142,
+      "recall_novel_at_flag": 0.8498744018084378,
+      "fpr_known_at_flag": 0.1211352657004831
+    },
+    "energy": {
+      "auroc": 0.9176105774707518,
+      "recall_novel_at_flag": 0.8093697112333403,
+      "fpr_known_at_flag": 0.12173913043478261
+    },
+    "knn_clf": {
+      "auroc": 0.9035543093768462,
+      "recall_novel_at_flag": 0.7575746056663526,
+      "fpr_known_at_flag": 0.13357487922705313
+    },
+    "knn_gen": {
+      "auroc": 0.8897703181979232,
+      "recall_novel_at_flag": 0.7501845058368751,
+      "fpr_known_at_flag": 0.14444444444444446
+    },
+    "llm_none": {
+      "recall_novel": 0.6967084639498433,
+      "fpr_known": 0.009057971014492754
+    },
+    "maha": {
+      "auroc": 0.8863971399245013,
+      "recall_novel_at_flag": 0.727529202405908,
+      "fpr_known_at_flag": 0.14396135265700483
+    },
+    "msp": {
+      "auroc": 0.9228299731809361,
+      "recall_novel_at_flag": 0.8230451796898538,
+      "fpr_known_at_flag": 0.12427536231884058
+    }
+  },
+  "stream": {
+    "window": 300,
+    "ramp_step": 2,
+    "burn_in": 4,
+    "span": 3,
+    "flag_quantile": 0.85,
+    "new_burst": 0.5,
+    "fa_target": 0.01
+  },
+  "configs": {
+    "msp|gen": {
+      "alert_size": 4.0,
+      "detection_rate": 1.0,
+      "median_complaints": 17.333333333333332,
+      "median_windows": 3.6666666666666665,
+      "flag_rate_known": 0.12318840579710144
+    },
+    "energy|gen": {
+      "alert_size": 4.333333333333333,
+      "detection_rate": 1.0,
+      "median_complaints": 17.333333333333332,
+      "median_windows": 3.6666666666666665,
+      "flag_rate_known": 0.12246376811594202
+    },
+    "maha|gen": {
+      "alert_size": 4.0,
+      "detection_rate": 1.0,
+      "median_complaints": 20.0,
+      "median_windows": 4.0,
+      "flag_rate_known": 0.1386473429951691
+    },
+    "knn_gen|gen": {
+      "alert_size": 6.666666666666667,
+      "detection_rate": 0.9249999999999999,
+      "median_complaints": 23.333333333333332,
+      "median_windows": 4.333333333333333,
+      "flag_rate_known": 0.1461352657004831
+    },
+    "combo|gen": {
+      "alert_size": 5.666666666666667,
+      "detection_rate": 1.0,
+      "median_complaints": 17.333333333333332,
+      "median_windows": 3.6666666666666665,
+      "flag_rate_known": 0.11908212560386473
+    },
+    "msp|clf": {
+      "alert_size": 4.0,
+      "detection_rate": 1.0,
+      "median_complaints": 20.0,
+      "median_windows": 4.0,
+      "flag_rate_known": 0.12318840579710144
+    },
+    "knn_clf|clf": {
+      "alert_size": 6.666666666666667,
+      "detection_rate": 0.9583333333333334,
+      "median_complaints": 20.0,
+      "median_windows": 4.0,
+      "flag_rate_known": 0.13260869565217392
+    }
+  },
+  "volume_baseline": {
+    "threshold": 48.46999999999999,
+    "detection_rate": 0.975,
+    "median_complaints": 34.0
+  }
+}

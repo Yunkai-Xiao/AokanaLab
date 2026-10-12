@@ -1,0 +1,86 @@
+{
+  "config": "msp|gen",
+  "alert_size": 4,
+  "detections": [
+    {
+      "intent": "account_access.reset_2fa",
+      "cum": 10,
+      "t": 7,
+      "size": 6,
+      "purity": 1.0,
+      "newness": 0.7079136690647483,
+      "name": "reset_two_factor_auth_lost_phone",
+      "description": "Customer is locked out of their account because they lost the phone used for two-factor authentication and needs 2FA reset or disabled.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "account_access.reset_2fa": 6
+      },
+      "matches_heldout": true
+    },
+    {
+      "intent": "product_defect.refund_status",
+      "cum": 15,
+      "t": 8,
+      "size": 19,
+      "purity": 0.631578947368421,
+      "newness": 0.8525179856115109,
+      "name": "refund_status_check",
+      "description": "Customer has already returned an item and wants to know the status of the pending refund, including when it will arrive and which payment method it will go back to.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "order_issue.status_delivery_time": 1,
+        "product_defect.refund_initiate": 2,
+        "product_defect.refund_status": 12,
+        "product_defect.refund_update": 2,
+        "product_defect.return_stain": 1,
+        "shipping_issue.manage": 1
+      },
+      "matches_heldout": true
+    },
+    {
+      "intent": "purchase_dispute.mistimed_billing_never_bought",
+      "cum": 36,
+      "t": 11,
+      "size": 33,
+      "purity": 0.6060606060606061,
+      "newness": 0.5273381294964028,
+      "name": "charged_for_unplaced_order",
+      "description": "Customer was billed for an order they say they never placed or purchased and wants the charge explained or reversed.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "product_defect.refund_initiate": 3,
+        "product_defect.refund_update": 3,
+        "purchase_dispute.mistimed_billing_already_returned": 1,
+        "purchase_dispute.mistimed_billing_never_bought": 20,
+        "shipping_issue.manage": 3,
+        "single_item_query.product_question": 2,
+        "subscription_inquiry.manage_dispute_bill": 1
+      },
+      "matches_heldout": true
+    },
+    {
+      "intent": "shipping_issue.missing",
+      "cum": 28,
+      "t": 10,
+      "size": 29,
+      "purity": 0.5517241379310345,
+      "newness": 0.5467625899280575,
+      "name": "order_not_received",
+      "description": "Most of these customers say an order placed several days ago (often 5 to 9) has not arrived and want its shipping status, to know whether it was lost, or to have it resent, though several messages in the group are unrelated returns, cancellations, subscription or stock questions.",
+      "existing_label": null,
+      "member_gold_counts": {
+        "order_issue.status_delivery_time": 1,
+        "order_issue.status_payment_method": 1,
+        "product_defect.refund_initiate": 4,
+        "product_defect.refund_update": 2,
+        "shipping_issue.manage": 3,
+        "shipping_issue.missing": 16,
+        "single_item_query.product_question": 1,
+        "subscription_inquiry.status_due_date": 1
+      },
+      "matches_heldout": true
+    }
+  ],
+  "false_alarms": [],
+  "spent_usd": 0.08
+}
