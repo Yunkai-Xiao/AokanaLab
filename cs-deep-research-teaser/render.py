@@ -1,8 +1,8 @@
-"""CS Deep Research — teaser sample. Renders frames with Pillow, encodes with ffmpeg.
+"""CS Deep Research — teaser. Renders frames with Pillow, encodes with ffmpeg.
 
 Usage:
-  python render.py stills            # write a few preview PNGs
-  python render.py video <ffmpeg>    # render full MP4
+  python render.py stills <t> [<t> ...]      # write preview PNGs at the given seconds
+  python render.py video <ffmpeg> [out.mp4]  # render the full silent MP4
 """
 import math
 import random
@@ -19,8 +19,14 @@ FG = (236, 234, 228)
 MUTED = (128, 131, 138)
 DIM = (70, 73, 80)
 ACCENT = (157, 180, 255)
+AMBER = (226, 168, 92)   # used only for the subagent that goes off course
 PAPER = (243, 241, 236)
 INK = (28, 29, 32)
+NODE = (26, 28, 32)
+
+# hero gradient: cool to warm, with a light sweep on top
+HERO_STOPS = [(0.0, (150, 178, 255)), (0.5, (214, 200, 255)), (1.0, (255, 210, 190))]
+GLOW = np.array([36, 47, 118], np.float32)
 
 FONT_DIR = "C:/Windows/Fonts/"
 _fonts = {}
@@ -30,7 +36,8 @@ def font(name, size):
     key = (name, size)
     if key not in _fonts:
         file = {"light": "segoeuil.ttf", "semi": "segoeuisl.ttf", "reg": "segoeui.ttf",
-                "bold": "segoeuib.ttf", "italic": "segoeuii.ttf", "mono": "CascadiaMono.ttf"}[name]
+                "sb": "seguisb.ttf", "bold": "segoeuib.ttf", "italic": "segoeuii.ttf",
+                "mono": "CascadiaMono.ttf"}[name]
         _fonts[key] = ImageFont.truetype(FONT_DIR + file, size * S)
     return _fonts[key]
 
@@ -67,6 +74,9 @@ class Canvas:
     def __init__(self, img):
         self.img = img
         self.d = ImageDraw.Draw(img)
+        self.zoom = 1.0   # slow camera push-in, applied when the frame is downsampled
+        self.glow = 0.0   # additive bloom behind hero moments
+        self.later = []   # draws deferred to the end of the frame (headlines stay on top)
 
     def text(self, s, xy, f, color, a=1.0, anchor="mm", under=BG):
         if a <= 0.004:
@@ -101,6 +111,28 @@ class Canvas:
         x, y = xy
         self.d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=mix(under, color, a))
 
+    def hero(self, s, xy, f, a, sweep):
+        """Gradient-filled text with a moving band of light (sweep 0→1 crosses the word)."""
+        if a <= 0.004:
+            return
+        cx, cy = xy[0] * S, xy[1] * S
+        x0, y0, x1, y1 = self.d.textbbox((cx, cy), s, font=f, anchor="mm")
+        x0, y0, x1, y1 = int(x0) - 2, int(y0) - 2, int(x1) + 2, int(y1) + 2
+        w, h = x1 - x0, y1 - y0
+        mask = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(mask).text((cx - x0, cy - y0), s, font=f, fill=255, anchor="mm")
+        u = np.linspace(0, 1, w, dtype=np.float32)
+        rgb = np.zeros((w, 3), np.float32)
+        for (p0, c0), (p1, c1) in zip(HERO_STOPS, HERO_STOPS[1:]):
+            m = (u >= p0) & (u <= p1)
+            k = ((u[m] - p0) / (p1 - p0))[:, None]
+            rgb[m] = np.array(c0) * (1 - k) + np.array(c1) * k
+        band = np.exp(-(((u - (-0.25 + 1.5 * sweep)) / 0.07) ** 2))[:, None]
+        rgb = rgb + (255 - rgb) * band * 0.85
+        fill = Image.fromarray(np.repeat(rgb[None, :, :], h, 0).astype(np.uint8), "RGB")
+        alpha = mask.point(lambda v: int(v * clamp(a)))
+        self.img.paste(fill, (x0, y0), alpha)
+
 
 def width_of(s, f):
     return f.getlength(s) / S
@@ -116,32 +148,107 @@ def make_background():
     return Image.fromarray(arr.astype(np.uint8), "RGB")
 
 
+def make_glow():
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    g = np.exp(-(((xx - W / 2) / 560) ** 2 + ((yy - H / 2) / 230) ** 2))
+    return g[..., None] * GLOW[None, None, :]
+
+
 # ---------- shared pieces ----------
 
-def chapter_mark(c, t, idx, total, a):
-    c.text(f"{idx:02d}", (96, 92), font("mono", 18), MUTED, a * 0.9, anchor="lm")
-    c.text(f"/ {total:02d}", (126, 92), font("mono", 18), DIM, a * 0.9, anchor="lm")
-
-
-def question(c, t, s, dur, rise_at=1.5):
-    """Question appears centred, then rises to the top while the visual builds."""
+def headline(c, t, dur, parts, rise_at=1.4, y_top=140, big=68, small=42):
+    """Big semibold line, centred, then it shrinks and rises to become the section title.
+    parts: [(text, colour), ...] drawn as one line — Apple-style two-tone."""
     a = fade(t, 0.1, 0.9, dur - 0.7, dur - 0.1)
-    k = ease(prog(t, rise_at, rise_at + 0.8))
-    y = 540 + (150 - 540) * k
-    c.text(s, (W / 2, y), font("light", 50), FG, a)
-    return a
+    if a <= 0:
+        return
+    k = ease(prog(t, rise_at, rise_at + 0.9))
+    f = font("sb", int(round(big + (small - big) * k)))
+    y = 540 + (y_top - 540) * k + (1 - ease_out(prog(t, 0.1, 1.2))) * 14
+    total = sum(width_of(s, f) for s, _ in parts)
+
+    def draw():
+        x = W / 2 - total / 2
+        for s, col in parts:
+            c.text(s, (x, y), f, col, a, anchor="lm")
+            x += width_of(s, f)
+    c.later.append(draw)
 
 
 def body_alpha(t, dur, start):
     return fade(t, start, start + 0.8, dur - 0.7, dur - 0.1)
 
 
-# ---------- scenes ----------
+STEPS = ["Plan", "Query", "Analyze", "Report"]
+
+
+def steps_bar(c, t, dur, active, fade_in=False, fade_out=False):
+    """The 'How it works' bar. It persists across the four workflow scenes; the underline
+    slides from the previous step to the active one."""
+    a = 1.0
+    if fade_in:
+        a *= ease(prog(t, 0.1, 0.9))
+    if fade_out:
+        a *= 1 - ease(prog(t, dur - 0.7, dur - 0.1))
+    f = font("sb", 24)
+    gap = 84
+    widths = [width_of(s, f) for s in STEPS]
+    x = W / 2 - (sum(widths) + gap * (len(STEPS) - 1)) / 2
+    xs = []
+    for s, w in zip(STEPS, widths):
+        xs.append((x, w))
+        x += w + gap
+    c.text("HOW IT WORKS", (W / 2, 52), font("mono", 13), DIM, a)
+    for i, (s, (x, w)) in enumerate(zip(STEPS, xs)):
+        col = FG if i == active else (MUTED if i < active else DIM)
+        c.text(s, (x, 96), f, col, a, anchor="lm")
+        if i < len(STEPS) - 1:
+            c.dot((x + w + gap / 2, 97), 2, DIM, a)
+    k = ease(prog(t, 0.2, 0.9))
+    prev = max(active - 1, 0)
+    (px, pw), (ax_, aw) = xs[prev], xs[active]
+    ux = px + (ax_ - px) * k
+    uw = pw + (aw - pw) * k
+    if active == 0:
+        ux, uw = ax_ + aw / 2 * (1 - k), aw * k
+    c.line((ux, 122), (ux + uw, 122), ACCENT, a, width=2)
+
+
+def check(c, xy, a, done):
+    x, y = xy
+    if done <= 0:
+        c.rrect((x - 9, y - 9, x + 9, y + 9), 9, outline=DIM, a=a, width=1.2)
+        return
+    c.dot((x, y), 9.5, ACCENT, a * done)
+    c.poly([(x - 4.5, y + 0.5), (x - 1.2, y + 4), (x + 5, y - 3.5)], BG, a, width=2, under=BG)
+
+
+def bezier(p0, p1, p2, p3, n=40):
+    pts = []
+    for i in range(n + 1):
+        u = i / n
+        x = (1 - u) ** 3 * p0[0] + 3 * (1 - u) ** 2 * u * p1[0] + 3 * (1 - u) * u ** 2 * p2[0] + u ** 3 * p3[0]
+        y = (1 - u) ** 3 * p0[1] + 3 * (1 - u) ** 2 * u * p1[1] + 3 * (1 - u) * u ** 2 * p2[1] + u ** 3 * p3[1]
+        pts.append((x, y))
+    return pts
+
+
+def partial(pts, k):
+    if k <= 0:
+        return []
+    n = max(2, int(len(pts) * k))
+    return pts[:n]
+
+
+# ---------- act one: the problem ----------
 
 def scene_open(c, t, dur):
-    a = fade(t, 0.3, 1.4, dur - 0.9, dur - 0.1)
-    dy = (1 - ease_out(prog(t, 0.3, 2.0))) * 12
-    c.text("Every customer conversation holds an answer.", (W / 2, 540 + dy), font("light", 58), FG, a)
+    a1 = fade(t, 0.3, 1.3, dur - 0.9, dur - 0.1)
+    a2 = fade(t, 1.2, 2.2, dur - 0.9, dur - 0.1)
+    dy = (1 - ease_out(prog(t, 0.3, 2.0))) * 14
+    f = font("sb", 72)
+    c.text("Every day, millions of customers", (W / 2, 495 + dy), f, FG, a1)
+    c.text("tell us what went wrong.", (W / 2, 590 + dy), f, FG, a2)
 
 
 QUOTES = [
@@ -171,16 +278,14 @@ QUOTES = [
 
 
 def scene_transcripts(c, t, dur):
-    chapter_mark(c, t, 1, 4, fade(t, 0.1, 0.9, dur - 0.7, dur - 0.1))
-    question(c, t, "No one can read millions of conversations.", dur)
+    headline(c, t, dur, [("No one can read them all.", FG)])
     a = body_alpha(t, dur, 1.6)
     if a <= 0:
         return
     rnd = random.Random(7)
     f = font("mono", 15)
     top, bot = 250, 960
-    cols = 4
-    colw = 400
+    cols, colw = 4, 400
     x0 = (W - cols * colw) / 2 + 10
     for ci in range(cols):
         speed = 38 + ci * 9 + rnd.random() * 10
@@ -199,16 +304,13 @@ def scene_transcripts(c, t, dur):
             if width_of(s, f) > colw - 30:
                 s = s[: int(len(s) * (colw - 50) / width_of(s, f))].rstrip() + "…"
             c.text(s, (x0 + ci * colw, y), f, MUTED, a * edge * 0.55, anchor="lm")
-    # counter
     k = ease_out(prog(t, 1.8, dur - 0.8))
-    n = int(2847193 * k)
     c.text("contacts transcribed", (W - 96, 1000), font("mono", 15), DIM, a, anchor="rm")
-    c.text(f"{n:,}", (W - 96, 972), font("mono", 22), FG, a * 0.9, anchor="rm")
+    c.text(f"{int(2847193 * k):,}", (W - 96, 972), font("mono", 22), FG, a * 0.9, anchor="rm")
 
 
 def scene_signals(c, t, dur):
-    chapter_mark(c, t, 2, 4, fade(t, 0.1, 0.9, dur - 0.7, dur - 0.1))
-    question(c, t, "What customers say isn't always what they mean.", dur)
+    headline(c, t, dur, [("What they say ", MUTED), ("isn't always what they mean.", FG)])
     a = body_alpha(t, dur, 1.7)
     if a <= 0:
         return
@@ -234,15 +336,13 @@ def scene_signals(c, t, dur):
         (span(0, "says delivered"), 3.0, "RC", "Premature delivery scan"),
         (span(2, "cancel Prime"), 3.6, "SIGNAL", "Prime churn risk"),
     ]
-    chip_y = 580
-    chip_x = lx
+    chip_y, chip_x = 580, lx
     for (x1, x2, uy), st, tag, val in marks:
         k = ease_out(prog(t, st, st + 0.5))
         c.line((x1, uy), (x1 + (x2 - x1) * k, uy), ACCENT, a * k, width=2)
         ka = ease_out(prog(t, st + 0.25, st + 0.8)) * a
         tf, vf = font("mono", 15), font("semi", 20)
-        wtag = width_of(tag, tf)
-        wv = width_of(val, vf)
+        wtag, wv = width_of(tag, tf), width_of(val, vf)
         wbox = wtag + wv + 54
         yy = chip_y + (1 - ka) * 10
         c.rrect((chip_x, yy - 22, chip_x + wbox, yy + 22), 22, outline=DIM, a=ka, width=1)
@@ -262,146 +362,34 @@ def scene_signals(c, t, dur):
         hi = i == 0
         c.text(name, (lx, y), font("semi", 19), FG if hi else MUTED, a * kr, anchor="lm")
         bx0, bmax = lx + 330, 380
-        bw = bmax * n / rows[0][1] * ease_out(prog(t, st, st + 0.9))
-        c.rrect((bx0, y - 4, bx0 + max(bw, 1), y + 4), 4, fill=ACCENT if hi else DIM, a=a * kr)
-        c.text(f"{int(n * ease_out(prog(t, st, st + 0.9))):,}", (bx0 + bmax + 90, y), font("mono", 16),
+        grow = ease_out(prog(t, st, st + 0.9))
+        c.rrect((bx0, y - 4, bx0 + max(bmax * n / rows[0][1] * grow, 1), y + 4), 4,
+                fill=ACCENT if hi else DIM, a=a * kr)
+        c.text(f"{int(n * grow):,}", (bx0 + bmax + 90, y), font("mono", 16),
                FG if hi else MUTED, a * kr, anchor="rm")
 
 
-def scene_tools(c, t, dur):
-    chapter_mark(c, t, 3, 4, fade(t, 0.1, 0.9, dur - 0.7, dur - 0.1))
-    question(c, t, "The answer lives in ten different places.", dur, rise_at=1.3)
-    a = body_alpha(t, dur, 1.5)
-    if a <= 0:
-        return
-    cx, cy = W / 2, 540
-    names = ["orders", "tracking", "delivery scans", "refunds",
-             "returns", "contact history", "SOPs", "station metrics"]
-    rx, ry = 430, 190
-    tf = font("mono", 16)
-    # centre node
-    c.rrect((cx - 70, cy - 26, cx + 70, cy + 26), 8, fill=(26, 28, 32), outline=MUTED, a=a, width=1)
-    c.text("agent", (cx, cy), font("mono", 18), FG, a)
-    order = [0, 4, 2, 6, 1, 5, 3, 7]  # reveal in a scattered order
-    for i, n in enumerate(names):
-        ang = -math.pi / 2 + i * 2 * math.pi / len(names) + math.pi / len(names)
-        dx, dy = math.cos(ang), math.sin(ang)
-        nx, ny = cx + rx * dx, cy + ry * dy
-        # line from the edge of the centre node to just short of the label
-        sx, sy = cx + 92 * dx, cy + 40 * dy
-        gx, gy = nx - 14 * dx, ny - 14 * dy
-        st = 1.9 + order.index(i) * 0.2
-        k = ease_out(prog(t, st, st + 0.45))
-        ex, ey = sx + (gx - sx) * k, sy + (gy - sy) * k
-        c.line((sx, sy), (ex, ey), DIM, a * k, width=1.2)
-        ka = ease_out(prog(t, st + 0.3, st + 0.7)) * a
-        anchor = "lm" if dx > 0.25 else "rm" if dx < -0.25 else ("md" if dy < 0 else "ma")
-        c.text("mcp · " + n, (nx, ny), tf, MUTED, ka, anchor=anchor)
-        # data travelling back to the agent
-        pk = prog(t, st + 0.7, st + 1.5)
-        if 0 < pk < 1:
-            e = ease(pk)
-            c.dot((gx + (sx - gx) * e, gy + (sy - gy) * e), 3.5, ACCENT, a)
-        if pk >= 1:
-            c.dot((sx, sy), 2.5, ACCENT, a * 0.8)
+# ---------- act two: introducing ----------
 
-    # what the agent is actually doing
-    calls = [
-        ('mcp.delivery_scans.find(status="delivered", gps_mismatch=true)', "12,408 scans"),
-        ('mcp.station_metrics.query(metric="early_scan_rate")', "3 stations"),
-        ('mcp.tracking.timeline(region="affected", weeks=8)', "routing change · wk 6"),
-        ('mcp.contact_history.repeats(reason="missing_package")', "+38% repeat"),
-        ('mcp.sops.find("delivered not received")', "SOP rev 7"),
-    ]
-    x0, x1, y0 = 520, 1400, 832
-    c.line((x0, y0 - 28), (x1, y0 - 28), DIM, a * 0.6, width=1)
-    lf = font("mono", 16)
-    shown = [i for i in range(len(calls)) if t >= 2.1 + i * 0.55]
-    for row, i in enumerate(shown):
-        kl = ease_out(prog(t, 2.1 + i * 0.55, 2.4 + i * 0.55))
-        y = y0 + row * 34
-        call, res = calls[i]
-        c.text("›", (x0, y), lf, ACCENT, a * kl, anchor="lm")
-        c.text(call, (x0 + 24, y), lf, MUTED, a * kl, anchor="lm")
-        kres = ease_out(prog(t, 2.45 + i * 0.55, 2.75 + i * 0.55))
-        c.text(res, (x1, y), lf, FG, a * kres, anchor="rm")
-
-
-def bezier(p0, p1, p2, p3, n=40):
-    pts = []
-    for i in range(n + 1):
-        u = i / n
-        x = (1 - u) ** 3 * p0[0] + 3 * (1 - u) ** 2 * u * p1[0] + 3 * (1 - u) * u ** 2 * p2[0] + u ** 3 * p3[0]
-        y = (1 - u) ** 3 * p0[1] + 3 * (1 - u) ** 2 * u * p1[1] + 3 * (1 - u) * u ** 2 * p2[1] + u ** 3 * p3[1]
-        pts.append((x, y))
-    return pts
-
-
-def partial(pts, k):
-    if k <= 0:
-        return []
-    n = max(2, int(len(pts) * k))
-    return pts[:n]
-
-
-def scene_subagents(c, t, dur):
-    chapter_mark(c, t, 4, 4, fade(t, 0.1, 0.9, dur - 0.7, dur - 0.1))
-    question(c, t, "Some questions are too big for one pass.", dur, rise_at=1.2)
-    a = body_alpha(t, dur, 1.4)
-    if a <= 0:
-        return
-    ax, ay = 470, 600
-    bx, by = 1450, 600
-    tf = font("mono", 16)
-    # agent node + skill tag
-    c.rrect((ax - 70, ay - 26, ax + 70, ay + 26), 8, fill=(26, 28, 32), outline=MUTED, a=a, width=1)
-    c.text("agent", (ax, ay), font("mono", 18), FG, a)
-    ks = ease_out(prog(t, 1.7, 2.2)) * a
-    c.text("skill · root-cause-analysis", (ax, ay + 56), tf, ACCENT, ks)
-
-    ys = [430, 540, 660, 770]
-    for i, y in enumerate(ys):
-        st = 2.3 + i * 0.12
-        k = ease(prog(t, st, st + 1.6))
-        mid = (ax + bx) / 2
-        p0, p3 = (ax + 80, ay), (bx - 80, by)
-        if i == 2:
-            # drifts off course, then steering corrects it
-            drift = ease(prog(t, st + 0.3, st + 0.9)) * (1 - ease(prog(t, st + 1.1, st + 1.7)))
-            pts = bezier(p0, (ax + 240, y), (mid - 120, y), (mid, y))
-            pts2 = bezier((mid, y), (mid + 120, y + 150 * drift), (bx - 240, y + 40 * drift), p3)
-            path = pts + pts2[1:]
-            ksteer = fade(t, st + 0.95, st + 1.2, st + 2.0, st + 2.4)
-            c.text("steering", (mid + 150, y + 120 * drift + 34), tf, ACCENT, a * ksteer, anchor="lm")
-        else:
-            path = bezier(p0, (ax + 240, y), (mid - 120, y), (mid, y)) + \
-                bezier((mid, y), (mid + 120, y), (bx - 240, y), p3)[1:]
-        seg = partial(path, k)
-        c.poly(seg, DIM, a, width=1.3)
-        if 0 < k < 1 and seg:
-            c.dot(seg[-1], 3.5, ACCENT, a)
-        lab = ["subagent · by region & station", "subagent · timeline vs routing",
-               "subagent · customer & Prime impact", "subagent · evidence & quotes"][i]
-        c.text(lab, (mid, y - 18), tf, MUTED, a * ease_out(prog(t, st + 0.4, st + 0.8)))
-    kb = ease_out(prog(t, 3.9, 4.4)) * a
-    c.rrect((bx - 80, by - 26, bx + 80, by + 26), 8, fill=(26, 28, 32), outline=ACCENT, a=kb, width=1)
-    c.text("synthesis", (bx, by), font("mono", 18), FG, kb)
-    kc = ease_out(prog(t, 4.3, 4.8)) * a
-    c.text("cross-checked · cited", (bx, by + 56), tf, MUTED, kc)
+def scene_intro(c, t, dur):
+    out = 1 - ease(prog(t, dur - 0.9, dur - 0.1))
+    c.text("Introducing", (W / 2, 438), font("light", 34), MUTED, ease(prog(t, 1.0, 1.9)) * out)
+    ka = ease_out(prog(t, 2.6, 3.3)) * out
+    rise = (1 - ease_out(prog(t, 2.6, 3.8))) * 16
+    c.hero("CS Deep Research", (W / 2, 540 + rise), font("sb", 124), ka, ease(prog(t, 2.9, 4.4)))
+    c.glow = (ease_out(prog(t, 2.5, 3.1)) * (1 - 0.55 * ease(prog(t, 3.1, 5.0)))) * out
+    c.text("An AI research agent for every customer conversation.", (W / 2, 660),
+           font("light", 34), MUTED, ease(prog(t, 4.4, 5.3)) * out)
 
 
 def scene_system(c, t, dur):
-    """Pull back: every piece, connected, as one platform."""
-    a_top = fade(t, 0.1, 0.9, dur - 0.7, dur - 0.1)
-    k = ease(prog(t, 1.5, 2.3))
-    c.text("It took many pieces to make it feel simple.", (W / 2, 540 + (150 - 540) * k),
-           font("light", 50), FG, a_top)
+    """The whole platform, connected."""
+    headline(c, t, dur, [("It took many pieces to make it feel simple.", FG)], rise_at=1.5)
     a = body_alpha(t, dur, 1.7)
     if a <= 0:
         return
     hf, lf, sf = font("mono", 13), font("semi", 19), font("mono", 15)
-    node_fill = (24, 26, 30)
-    cy = 578  # centre of the four-row columns
+    cy = 578
     cols = [230, 580, 960, 1340, 1690]
     starts = [1.9, 2.5, 3.1, 3.7, 4.3]
     heads = ["INPUTS", "SIGNALS", "AGENT", "REPORT", "LEADERSHIP"]
@@ -409,46 +397,39 @@ def scene_system(c, t, dur):
     for x, h, kk in zip(cols, heads, ks):
         c.text(h, (x, 385), hf, DIM, kk)
 
-    # inputs: transcripts today, room for more
     inputs = [("Transcripts", True), ("Surveys", False), ("Reviews", False), ("Social", False)]
     for i, (name, live) in enumerate(inputs):
         y = 470 + i * 72
         kk = ks[0] * ease_out(prog(t, starts[0] + i * 0.08, starts[0] + 0.5 + i * 0.08))
-        c.rrect((140, y - 24, 320, y + 24), 8, fill=node_fill if live else None,
+        c.rrect((140, y - 24, 320, y + 24), 8, fill=NODE if live else None,
                 outline=MUTED if live else (40, 42, 47), a=kk, width=1)
         c.text(name, (230, y), lf, FG if live else DIM, kk)
     c.text("+ any source", (230, 470 + 4 * 72 - 6), sf, DIM, ks[0] * 0.9)
 
-    # signals
     for i, name in enumerate(["CRC", "RC", "Sentiment", "Churn risk"]):
         y = 470 + i * 72
         kk = ks[1] * ease_out(prog(t, starts[1] + i * 0.08, starts[1] + 0.5 + i * 0.08))
         c.rrect((500, y - 22, 660, y + 22), 22, outline=DIM, a=kk, width=1)
         c.text(name, (580, y), sf, ACCENT if i < 2 else MUTED, kk)
 
-    # agent with its capabilities
-    c.rrect((800, cy - 140, 1120, cy + 140), 12, fill=node_fill, outline=MUTED, a=ks[2], width=1)
+    c.rrect((800, cy - 140, 1120, cy + 140), 12, fill=NODE, outline=MUTED, a=ks[2], width=1)
     c.text("agent", (960, cy - 88), font("mono", 18), FG, ks[2])
-    caps = ["skills", "mcp tools", "steering", "subagents"]
-    for i, cap in enumerate(caps):
+    for i, cap in enumerate(["skills", "mcp tools", "steering", "subagents"]):
         bx = 960 + (-75 if i % 2 == 0 else 75)
         by = cy + 2 + (i // 2) * 66
         kk = ks[2] * ease_out(prog(t, starts[2] + 0.2 + i * 0.1, starts[2] + 0.7 + i * 0.1))
         c.rrect((bx - 66, by - 24, bx + 66, by + 24), 8, outline=(52, 55, 62), a=kk, width=1)
         c.text(cap, (bx, by), sf, ACCENT, kk)
 
-    # report: a small page
     c.rrect((1285, cy - 80, 1395, cy + 80), 4, fill=PAPER, a=ks[3])
     for j, fr in enumerate([0.8, 1, 1, 0.7, 1, 0.55]):
         ly = cy - 52 + j * 20 + (8 if j > 0 else 0)
         c.rrect((1300, ly - 2, 1300 + 80 * fr, ly + 2), 2,
-                fill=INK if j == 0 else (200, 197, 190), a=ks[3], under=PAPER)
+                fill=INK if j == 0 else (200, 197, 190), a=ks[3], under=mix(BG, PAPER, ks[3]))
 
-    # leadership
-    c.rrect((1600, cy - 28, 1780, cy + 28), 8, fill=node_fill, outline=MUTED, a=ks[4], width=1)
+    c.rrect((1600, cy - 28, 1780, cy + 28), 8, fill=NODE, outline=MUTED, a=ks[4], width=1)
     c.text("Decisions", (1690, cy), lf, FG, ks[4])
 
-    # connectors, then a steady flow along them
     gaps = [(336, 484), (676, 795), (1125, 1280), (1400, 1595)]
     for i, (g0, g1) in enumerate(gaps):
         kl = ease_out(prog(t, starts[i + 1] - 0.2, starts[i + 1] + 0.3))
@@ -457,7 +438,6 @@ def scene_system(c, t, dur):
             for j in range(2):
                 ph = ((t - 4.8) * 0.55 + j * 0.5 + i * 0.13) % 1
                 c.dot((g0 + (g1 - g0) * ph, cy), 3.2, ACCENT, a * math.sin(math.pi * ph))
-    # inputs and signals gather into a bracket before each connector
     br = (44, 46, 52)
     for x0, d, kk in ((320, 16, ks[1]), (660, 16, ks[2]), (500, -16, ks[1])):
         c.line((x0 + d, 470), (x0 + d, 470 + 3 * 72), br, a * kk, width=1)
@@ -465,24 +445,158 @@ def scene_system(c, t, dur):
             c.line((x0, 470 + i * 72), (x0 + d, 470 + i * 72), br, a * kk, width=1)
 
 
+# ---------- act three: how it works ----------
+
+PLAN = [
+    "Size the trend by region and delivery station",
+    "Pull delivery scans with a GPS mismatch",
+    "Line it up against routing changes",
+    "Measure repeat contacts and Prime impact",
+    "Collect representative customer quotes",
+]
+QUERIES = [
+    ('mcp.contact_history.trend(reason="missing", by="station")', "+212% at 3 stations"),
+    ('mcp.delivery_scans.find(status="delivered", gps_mismatch=true)', "12,408 scans"),
+    ('mcp.tracking.timeline(region="affected", weeks=8)', "routing change · wk 6"),
+    ('mcp.contact_history.repeats(reason="missing")', "+38% · 6.1k Prime"),
+    ('mcp.transcripts.search("delivered but not here")', "2,140 contacts"),
+]
+
+
+def scene_plan(c, t, dur):
+    steps_bar(c, t, dur, 0, fade_in=True)
+    headline(c, t, dur, [("First, ", MUTED), ("it makes a plan.", FG)], y_top=196, small=40)
+    a = body_alpha(t, dur, 2.0)
+    if a <= 0:
+        return
+    x0, x1, y0, y1 = 500, 1420, 262, 900
+    c.rrect((x0, y0, x1, y1), 14, fill=(20, 22, 26), outline=(40, 42, 47), a=a, width=1)
+    m, mr = x0 + 52, x1 - 52
+    c.text("RESEARCH PLAN", (m, y0 + 46), font("mono", 13), DIM, a, anchor="lm")
+    c.text("skill · root-cause-analysis", (mr, y0 + 46), font("mono", 14), ACCENT,
+           a * ease_out(prog(t, 1.9, 2.4)), anchor="rm")
+    c.text("QUESTION", (m, y0 + 98), font("mono", 12), DIM, a, anchor="lm")
+    q = "Why are missing-package contacts rising?"
+    kq = prog(t, 2.0, 3.0)
+    c.text(q[: int(len(q) * kq)], (m, y0 + 138), font("sb", 28), FG, a, anchor="lm")
+    c.line((m, y0 + 186), (mr, y0 + 186), (40, 42, 47), a, width=1)
+    for i, s in enumerate(PLAN):
+        st = 3.3 + i * 0.5
+        ki = ease_out(prog(t, st, st + 0.5)) * a
+        y = y0 + 236 + i * 74 + (1 - ki) * 8
+        c.text(f"{i + 1:02d}", (m, y), font("mono", 16), DIM, ki, anchor="lm")
+        c.text(s, (m + 52, y), font("semi", 22), FG, ki, anchor="lm")
+        check(c, (mr - 9, y), ki, 0)
+
+
+def scene_query(c, t, dur):
+    steps_bar(c, t, dur, 1)
+    headline(c, t, dur, [("Next, ", MUTED), ("it finds the evidence.", FG)], y_top=196, small=40)
+    a = body_alpha(t, dur, 1.5)
+    if a <= 0:
+        return
+    lf, qf, rf = font("semi", 20), font("mono", 15), font("mono", 16)
+    for i, (s, (call, res)) in enumerate(zip(PLAN, QUERIES)):
+        y = 330 + i * 104
+        st = 1.9 + i * 0.85
+        done = ease_out(prog(t, st + 1.1, st + 1.4))
+        check(c, (172, y), a, done)
+        c.text(s, (200, y), lf, mix(MUTED, FG, done), a, anchor="lm")
+        kl = ease_out(prog(t, st, st + 0.3))
+        c.line((690, y), (690 + 90 * kl, y), DIM, a * kl, width=1.2)
+        kc = ease_out(prog(t, st + 0.2, st + 0.5)) * a
+        c.text(call, (800, y), qf, MUTED, kc, anchor="lm")
+        run = prog(t, st + 0.4, st + 1.1)
+        if 0 < run < 1:
+            wcall = width_of(call, qf)
+            c.line((800, y + 20), (800 + wcall * ease(run), y + 20), ACCENT, a * 0.8, width=1.5)
+        kr = ease_out(prog(t, st + 1.1, st + 1.5)) * a
+        c.text(res, (1780, y), rf, FG, kr, anchor="rm")
+    c.text("8 sources  ·  23 queries  ·  41 seconds", (W / 2, 900), font("mono", 15), DIM,
+           a * ease_out(prog(t, 6.6, 7.2)))
+
+
+def scene_analyze(c, t, dur):
+    steps_bar(c, t, dur, 2)
+    headline(c, t, dur, [("Then, ", MUTED), ("it splits the work and stays on course.", FG)], y_top=196, small=40)
+    a = body_alpha(t, dur, 1.5)
+    if a <= 0:
+        return
+    ax, ay = 450, 590
+    bx, by = 1470, 590
+    tf = font("mono", 16)
+    c.text("23 query results", (ax, ay - 56), font("mono", 13), DIM, a)
+    c.rrect((ax - 70, ay - 26, ax + 70, ay + 26), 8, fill=NODE, outline=MUTED, a=a, width=1)
+    c.text("agent", (ax, ay), font("mono", 18), FG, a)
+
+    ys = [410, 530, 650, 770]
+    labels = ["by region & station", "timeline vs routing", "customer & Prime impact", "evidence & quotes"]
+    mid = (ax + bx) / 2
+    p0, p3 = (ax + 80, ay), (bx - 90, by)
+    for i, y in enumerate(ys):
+        st = 1.9 + i * 0.15
+        k = ease(prog(t, st, st + 2.2))
+        col, head = DIM, ACCENT
+        if i == 2:
+            # Goes wrong on purpose: heads off scope, sits there long enough to read, then steering
+            # bends it back.  d = 1 is fully off course, d = 0 is back on the right path.
+            wx, wy = 1190, 845
+            d = 1 - ease(prog(t, st + 4.6, st + 5.8))
+            end_pt = (p3[0] + (wx - p3[0]) * d, p3[1] + (wy - p3[1]) * d)
+            c2 = (bx - 240 + (wx - 160 - (bx - 240)) * d, y + (wy - y) * d)
+            pts2 = bezier((mid, y), (mid + 120, y + 60 * d), c2, end_pt)
+            path = bezier(p0, (ax + 240, y), (mid - 120, y), (mid, y)) + pts2[1:]
+            # amber while off course; the moment steering takes over it turns blue, then bends back
+            wrong = clamp((k - 0.5) * 3) * (1 - ease(prog(t, st + 4.4, st + 4.8)))
+            settle = ease(prog(t, st + 5.8, st + 7.0))
+            col = mix(mix(ACCENT, DIM, settle), AMBER, wrong)
+            head = mix(ACCENT, AMBER, wrong)
+            if k >= 1 and d > 0.02:
+                c.dot(end_pt, 4 + 1.5 * math.sin(t * 6), mix(ACCENT, AMBER, 1 - ease(prog(t, st + 4.4, st + 4.8))), a * d)
+            c.text("drifting into returns policy", (wx + 18, wy), font("mono", 15), AMBER,
+                   a * fade(t, st + 1.6, st + 2.2, st + 4.6, st + 5.0), anchor="lm")
+            # steering: a pill below the detour with a leader to the point of greatest deviation
+            label = "steering · back to scope"
+            tw = width_of(label, tf)
+            kp = fade(t, st + 4.2, st + 4.6, st + 6.4, st + 7.0) * a
+            lx, ly = max(pts2, key=lambda p: p[1])
+            c.line((lx, ly + 10), (wx, 900), ACCENT, kp * 0.6 * (1 - ease(prog(t, st + 5.8, st + 6.4))), width=1)
+            c.rrect((wx - tw / 2 - 16, 900, wx + tw / 2 + 16, 940), 20, fill=NODE, outline=ACCENT, a=kp, width=1)
+            c.text(label, (wx, 920), tf, ACCENT, kp)
+        else:
+            path = bezier(p0, (ax + 240, y), (mid - 120, y), (mid, y)) + \
+                bezier((mid, y), (mid + 120, y), (bx - 240, y), p3)[1:]
+        seg = partial(path, k)
+        c.poly(seg, col, a, width=1.6 if i == 2 else 1.3)
+        if 0 < k < 1 and seg:
+            c.dot(seg[-1], 3.5, head, a)
+        lab_x = mid - 70 if i == 3 else mid  # keeps the steering leader line clear of this label
+        c.text("subagent · " + labels[i], (lab_x, y - 20), tf, MUTED, a * ease_out(prog(t, st + 0.4, st + 0.8)))
+    # synthesis waits until the drifted subagent is back on course
+    kb = ease_out(prog(t, 8.2, 8.7)) * a
+    c.rrect((bx - 90, by - 26, bx + 90, by + 26), 8, fill=NODE, outline=ACCENT, a=kb, width=1)
+    c.text("synthesis", (bx, by), font("mono", 18), FG, kb)
+    c.text("cross-checked · cited", (bx, by + 56), tf, MUTED, ease_out(prog(t, 8.7, 9.2)) * a)
+
+
 def scene_report(c, t, dur):
-    a_top = fade(t, 0.1, 0.9, dur - 0.7, dur - 0.1)
-    k = ease(prog(t, 1.7, 2.5))
-    y = 505 + (88 - 505) * k
-    c.text("Leadership has five minutes.", (W / 2, y), font("light", 44), FG, a_top)
-    a2 = fade(t, 0.9, 1.5, dur - 0.7, dur - 0.1)
-    c.text("One page is enough.", (W / 2, y + 60), font("light", 44), MUTED, a2)
-    ka = body_alpha(t, dur, 2.0)
+    steps_bar(c, t, dur, 3, fade_out=True)
+    headline(c, t, dur, [("Leadership has five minutes. One page is enough.", FG)],
+             rise_at=1.6, y_top=172, big=60, small=34)
+    ka = body_alpha(t, dur, 2.2)
     if ka <= 0:
         return
     rise = (1 - ease_out(prog(t, 2.0, 3.2))) * 60
-    px0, py0 = W / 2 - 330, 205 + rise
-    px1, py1 = W / 2 + 330, 965 + rise
+    px0, py0 = W / 2 - 330, 222 + rise
+    px1, py1 = W / 2 + 330, 982 + rise
     c.rrect((px0, py0, px1, py1), 6, fill=PAPER, a=ka)
-    under = mix(BG, PAPER, ka)
+
+    def pc(col, al=1.0):
+        """Colour of an element on the paper, faded together with the paper itself."""
+        return mix(BG, mix(PAPER, col, al), ka)
 
     def pt(s, xy, f, col, al=1.0, anchor="lm"):
-        c.text(s, xy, f, col, ka * al, anchor=anchor, under=under)
+        c.text(s, xy, f, pc(col, al), 1.0, anchor=anchor)
 
     grey, faint, rule = (110, 112, 118), (157, 160, 168), (222, 219, 212)
     m, mr = px0 + 56, px1 - 56
@@ -501,20 +615,19 @@ def scene_report(c, t, dur):
         ki = ease_out(prog(t, 2.3 + i * 0.6, 2.8 + i * 0.6))
         pt(f"{i + 1}", (m, yy), font("mono", 15), faint, ki)
         pt(s, (m + 28, yy), font("semi", 18), INK, ki)
-        c.rrect((m + 28, yy + 22, m + 28 + (mr - m - 28) * wfrac, yy + 28), 3, fill=rule, a=ka * ki, under=PAPER)
+        c.rrect((m + 28, yy + 22, m + 28 + (mr - m - 28) * wfrac, yy + 28), 3, fill=pc(rule, ki), a=1.0)
         yy += 56
 
-    # chart: export-timeout mentions, last eight weeks, with the release marked
     kc = ease_out(prog(t, 4.4, 4.8))
     cy0, cy1 = py0 + 395, py0 + 490
     pt("MISSING-PACKAGE CONTACTS  ·  LAST 8 WEEKS", (m, py0 + 362), font("mono", 12), grey, kc)
-    c.line((m, cy1), (mr, cy1), rule, ka * kc, width=1, under=PAPER)
+    c.line((m, cy1), (mr, cy1), pc(rule, kc), 1.0, width=1)
     vals = [410, 380, 445, 430, 470, 1260, 2390, 3412]
     xs = [m + 10 + i * (mr - m - 90) / 7 for i in range(8)]
     ys = [cy1 - 8 - (v / 3412) * (cy1 - cy0 - 12) for v in vals]
     kd = prog(t, 4.6, 5.8)
     rx = xs[6] - 0.5 * (xs[6] - xs[5])
-    c.line((rx, cy0 - 6), (rx, cy1), (205, 202, 195), ka * kc, width=1, under=PAPER)
+    c.line((rx, cy0 - 6), (rx, cy1), pc((205, 202, 195), kc), 1.0, width=1)
     pt("routing change", (rx - 8, cy0 + 2), font("mono", 11), grey, kc, anchor="rm")
     pts = []
     for i in range(8):
@@ -525,31 +638,32 @@ def scene_report(c, t, dur):
             pts.append((xs[0], ys[0]))
         else:
             pts.append((xs[i - 1] + (xs[i] - xs[i - 1]) * f_i, ys[i - 1] + (ys[i] - ys[i - 1]) * f_i))
-    c.poly(pts, (90, 104, 160), ka * kc, width=2, under=PAPER)
+    c.poly(pts, pc((90, 104, 160), kc), 1.0, width=2)
     if kd >= 1:
-        c.dot((xs[-1], ys[-1]), 4, (90, 104, 160), ka, under=PAPER)
+        c.dot((xs[-1], ys[-1]), 4, pc((90, 104, 160)), 1.0)
         pt("48.6k", (xs[-1] + 14, ys[-1]), font("mono", 14), INK, ease_out(prog(t, 5.8, 6.1)))
 
-    # evidence, traceable back to the conversations
     ke = ease_out(prog(t, 6.6, 7.1))
     ey = py0 + 535
-    c.line((m, ey - 8), (m, ey + 56), (90, 104, 160), ka * ke, width=2, under=PAPER)
+    c.line((m, ey - 8), (m, ey + 56), pc((90, 104, 160), ke), 1.0, width=2)
     pt("EVIDENCE", (m + 18, ey), font("mono", 12), grey, ke)
-    pt("“It says delivered, but it's not here. Third time this month.”",
+    pt("\u201cIt says delivered, but it's not here. Third time this month.\u201d",
        (m + 18, ey + 26), font("italic", 17), INK, ke)
-    pt("+ 2,140 similar contacts  ·  3 delivery stations  ·  view sources ›",
+    pt("+ 2,140 similar contacts  ·  3 delivery stations  ·  view sources \u203a",
        (m + 18, ey + 52), font("mono", 12), grey, ke)
 
     kr = ease_out(prog(t, 8.0, 8.6))
     ry = py0 + 630
-    c.rrect((m, ry, mr, ry + 72), 6, fill=(232, 236, 250), a=ka * kr, under=PAPER)
+    c.rrect((m, ry, mr, ry + 72), 6, fill=pc((232, 236, 250), kr), a=1.0)
     pt("RECOMMENDATION", (m + 22, ry + 23), font("mono", 12), (90, 104, 160), kr)
     pt("Add photo-on-delivery checks at the 3 affected stations.", (m + 22, ry + 49), font("semi", 19), INK, kr)
 
 
+# ---------- act four: the decision, and the close ----------
+
 def scene_decision(c, t, dur):
-    question(c, t, "Then, a decision gets made.", dur, rise_at=1.3)
-    a = body_alpha(t, dur, 1.5)
+    headline(c, t, dur, [("And then, ", MUTED), ("a decision gets made.", FG)], rise_at=1.3)
+    a = body_alpha(t, dur, 2.0)
     if a <= 0:
         return
     x0, x1, top = 600, 1320, 300
@@ -558,7 +672,7 @@ def scene_decision(c, t, dur):
     c.text("Q4 PRIORITIES", (x0 + 48, top + 42), font("mono", 13), DIM, a, anchor="lm")
     items = ["Peak season staffing", "Returns self-service", "Locker network expansion", "Delivery scan accuracy"]
     final = [1, 2, 3, 0]
-    km = ease(prog(t, 2.4, 3.5))
+    km = ease(prog(t, 2.9, 4.0))
     for slot in range(4):
         y = top + 100 + slot * rowh
         c.text(f"{slot + 1:02d}", (x0 + 48, y), font("mono", 16), DIM, a, anchor="lm")
@@ -571,50 +685,86 @@ def scene_decision(c, t, dur):
         col = mix(MUTED, FG, km) if hi else mix(FG, MUTED, km * 0.6)
         c.text(name, (x0 + 110, y), font("semi", 22), col, a, anchor="lm")
         if hi:
-            kt = ease_out(prog(t, 3.5, 4.1)) * a
+            kt = ease_out(prog(t, 4.0, 4.6)) * a
             c.line((x0 + 1, y - 22), (x0 + 1, y + 22), ACCENT, kt, width=3)
             c.text("informed by CS Deep Research", (x1 - 48, y), font("mono", 13), ACCENT, kt, anchor="rm")
 
 
 def scene_close(c, t, dur):
     a1 = fade(t, 0.4, 1.6, 4.4, 5.2)
-    c.text("These were all hard problems, once.", (W / 2, 540), font("light", 58), FG, a1)
-    a2 = fade(t, 5.6, 6.8, dur - 0.6, dur)
-    c.text("CS Deep Research", (W / 2, 540), font("semi", 54), FG, a2)
+    c.text("These were all hard problems, once.", (W / 2, 540), font("light", 60), FG, a1)
+    out = 1 - ease(prog(t, dur - 1.2, dur - 0.1))
+    ka = ease_out(prog(t, 5.6, 6.4)) * out
+    rise = (1 - ease_out(prog(t, 5.6, 6.8))) * 14
+    c.hero("CS Deep Research", (W / 2, 520 + rise), font("sb", 108), ka, ease(prog(t, 5.9, 7.4)))
+    c.glow = ease_out(prog(t, 5.5, 6.2)) * (1 - 0.5 * ease(prog(t, 6.2, 8.0))) * out
+    c.text("Every conversation, understood.", (W / 2, 628), font("light", 32), MUTED,
+           ease(prog(t, 7.2, 8.1)) * out)
 
 
 SCENES = [
-    (scene_open, 5.0),
+    (scene_open, 6.0),
     (scene_transcripts, 7.0),
-    (scene_signals, 12.0),
-    (scene_tools, 10.5),
-    (scene_subagents, 9.5),
-    (scene_system, 12.0),
-    (scene_report, 15.0),
+    (scene_signals, 11.5),
+    (scene_intro, 8.5),
+    (scene_system, 11.5),
+    (scene_plan, 9.5),
+    (scene_query, 10.5),
+    (scene_analyze, 13.0),
+    (scene_report, 14.5),
     (scene_decision, 8.5),
-    (scene_close, 9.5),
+    (scene_close, 11.0),
 ]
 TOTAL = sum(d for _, d in SCENES)
 
+# every scene pushes in slowly; the hero reveals push a little further
+PUSH = {scene_intro: 0.04, scene_close: 0.04}
 
-def render_frame(gt, bg):
+
+# the four "How it works" scenes share one continuous push, so the steps bar never jumps at a cut
+WORKFLOW = [scene_plan, scene_query, scene_analyze, scene_report]
+_starts = {}
+_acc = 0.0
+for _fn, _d in SCENES:
+    _starts[_fn] = _acc
+    _acc += _d
+WF_START = _starts[WORKFLOW[0]]
+WF_DUR = _starts[WORKFLOW[-1]] + dict(SCENES)[WORKFLOW[-1]] - WF_START
+
+
+def render_frame(gt, bg, glow):
     img = bg.copy()
     c = Canvas(img)
-    acc = 0.0
     for fn, d in SCENES:
-        if acc <= gt < acc + d:
-            fn(c, gt - acc, d)
+        start = _starts[fn]
+        if start <= gt < start + d:
+            t = gt - start
+            fn(c, t, d)
+            for draw in c.later:
+                draw()
+            if fn in WORKFLOW:
+                c.zoom = 1 + 0.035 * ((gt - WF_START) / WF_DUR)
+            else:
+                c.zoom = 1 + PUSH.get(fn, 0.025) * ease(t / d)
             break
-        acc += d
-    return img.reduce(S)
+    if c.zoom > 1.0005:
+        cw, ch = W * S / c.zoom, H * S / c.zoom
+        box = ((W * S - cw) / 2, (H * S - ch) / 2, (W * S + cw) / 2, (H * S + ch) / 2)
+        out = img.resize((W, H), Image.LANCZOS, box=box)
+    else:
+        out = img.reduce(S)
+    if c.glow > 0.003:
+        arr = np.asarray(out, np.float32) + glow * c.glow
+        out = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
+    return out
 
 
 def main():
     mode = sys.argv[1]
-    bg = make_background()
+    bg, glow = make_background(), make_glow()
     if mode == "stills":
         for gt in [float(x) for x in sys.argv[2:]]:
-            render_frame(gt, bg).save(f"still_{gt:05.1f}.png")
+            render_frame(gt, bg, glow).save(f"still_{gt:05.1f}.png")
         return
     ffmpeg = sys.argv[2]
     out = sys.argv[3] if len(sys.argv) > 3 else "cs-deep-research-teaser.mp4"
@@ -626,8 +776,8 @@ def main():
         stdin=subprocess.PIPE)
     n = int(TOTAL * FPS)
     for i in range(n):
-        proc.stdin.write(render_frame(i / FPS, bg).tobytes())
-        if i % 150 == 0:
+        proc.stdin.write(render_frame(i / FPS, bg, glow).tobytes())
+        if i % 300 == 0:
             print(f"{i}/{n}", flush=True)
     proc.stdin.close()
     proc.wait()
