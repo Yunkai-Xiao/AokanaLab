@@ -14,3 +14,6 @@ __pycache__/
 # Regenerable render previews and intermediate media
 **/previews/
 **/score.wav
+
+# Novelty-experiment features (large, regenerable); results/meta/alerts json are kept
+**/outputs/novelty/**/*.npz
