@@ -1,0 +1,12 @@
+# Secrets — never commit
+.env
+
+# Environments and caches
+.venv/
+__pycache__/
+*.pyc
+
+# Re-downloadable data, model weights, training logs
+**/data/
+**/models/
+**/outputs/logs/

@@ -1,0 +1,157 @@
+{
+  "run": "ModernBERT-base__opus__train__calib-human300__seed42",
+  "dataset": "abcd",
+  "labels": "opus",
+  "train_split": "train",
+  "model": "answerdotai/ModernBERT-base",
+  "n_train": 3000,
+  "n_train_before_filter": 3000,
+  "agree_with": null,
+  "calib": "human300",
+  "n_dev": 500,
+  "max_length": 512,
+  "temperature": 1.9155175685882568,
+  "train_minutes": 3.73,
+  "latency_ms_batch1": 34.04,
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "uncalibrated": {
+    "test": {
+      "n": 1004,
+      "accuracy": 0.853585657370518,
+      "macro_f1": 0.8223907901502686,
+      "coarse_accuracy": 0.9103585657370518,
+      "ece": 0.1131310297614075,
+      "coverage": [
+        {
+          "threshold": 0.5,
+          "coverage": 0.9900398406374502,
+          "accuracy_on_covered": 0.858148893360161
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.952191235059761,
+          "accuracy_on_covered": 0.8723849372384938
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.9322709163346613,
+          "accuracy_on_covered": 0.8782051282051282
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.8934262948207171,
+          "accuracy_on_covered": 0.8896321070234113
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.8665338645418327,
+          "accuracy_on_covered": 0.8977011494252873
+        }
+      ]
+    },
+    "test_llm": {
+      "n": 1004,
+      "accuracy": 0.853585657370518,
+      "macro_f1": 0.8223907901502686,
+      "coarse_accuracy": 0.9103585657370518,
+      "ece": 0.1131310297614075,
+      "coverage": [
+        {
+          "threshold": 0.5,
+          "coverage": 0.9900398406374502,
+          "accuracy_on_covered": 0.858148893360161
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.952191235059761,
+          "accuracy_on_covered": 0.8723849372384938
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.9322709163346613,
+          "accuracy_on_covered": 0.8782051282051282
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.8934262948207171,
+          "accuracy_on_covered": 0.8896321070234113
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.8665338645418327,
+          "accuracy_on_covered": 0.8977011494252873
+        }
+      ]
+    }
+  },
+  "calibrated": {
+    "test": {
+      "n": 1004,
+      "accuracy": 0.853585657370518,
+      "macro_f1": 0.8223907901502686,
+      "coarse_accuracy": 0.9103585657370518,
+      "ece": 0.03531746367415585,
+      "coverage": [
+        {
+          "threshold": 0.5,
+          "coverage": 0.9312749003984063,
+          "accuracy_on_covered": 0.881283422459893
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.851593625498008,
+          "accuracy_on_covered": 0.8982456140350877
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.7679282868525896,
+          "accuracy_on_covered": 0.9118028534370947
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.5836653386454184,
+          "accuracy_on_covered": 0.9368600682593856
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.2599601593625498,
+          "accuracy_on_covered": 0.9655172413793104
+        }
+      ]
+    },
+    "test_llm": {
+      "n": 1004,
+      "accuracy": 0.853585657370518,
+      "macro_f1": 0.8223907901502686,
+      "coarse_accuracy": 0.9103585657370518,
+      "ece": 0.03531746367415585,
+      "coverage": [
+        {
+          "threshold": 0.5,
+          "coverage": 0.9312749003984063,
+          "accuracy_on_covered": 0.881283422459893
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.851593625498008,
+          "accuracy_on_covered": 0.8982456140350877
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.7679282868525896,
+          "accuracy_on_covered": 0.9118028534370947
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.5836653386454184,
+          "accuracy_on_covered": 0.9368600682593856
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.2599601593625498,
+          "accuracy_on_covered": 0.9655172413793104
+        }
+      ]
+    }
+  }
+}

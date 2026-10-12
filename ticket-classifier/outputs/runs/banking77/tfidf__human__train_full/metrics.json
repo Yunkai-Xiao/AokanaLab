@@ -1,0 +1,82 @@
+{
+  "run": "tfidf__human__train_full",
+  "dataset": "banking77",
+  "labels": "human",
+  "train_split": "train_full",
+  "n_train": 9503,
+  "majority": {
+    "test": {
+      "n": 3080,
+      "accuracy": 0.012987012987012988,
+      "macro_f1": 0.000333000333000333
+    }
+  },
+  "tfidf_logreg": {
+    "test": {
+      "n": 3080,
+      "accuracy": 0.8899350649350649,
+      "macro_f1": 0.8901673585458146,
+      "ece": 0.16533120176925026,
+      "coverage": [
+        {
+          "threshold": 0.5,
+          "coverage": 0.7798701298701298,
+          "accuracy_on_covered": 0.966278101582015
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.6327922077922078,
+          "accuracy_on_covered": 0.9835813237557722
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.5256493506493507,
+          "accuracy_on_covered": 0.9894996911673872
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.3587662337662338,
+          "accuracy_on_covered": 0.995475113122172
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.2301948051948052,
+          "accuracy_on_covered": 0.995768688293371
+        }
+      ]
+    },
+    "test_llm": {
+      "n": 1000,
+      "accuracy": 0.889,
+      "macro_f1": 0.8888840478732629,
+      "ece": 0.1642093543088568,
+      "coverage": [
+        {
+          "threshold": 0.5,
+          "coverage": 0.78,
+          "accuracy_on_covered": 0.9641025641025641
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.62,
+          "accuracy_on_covered": 0.9806451612903225
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.518,
+          "accuracy_on_covered": 0.9864864864864865
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.359,
+          "accuracy_on_covered": 0.9972144846796658
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.24,
+          "accuracy_on_covered": 0.9958333333333333
+        }
+      ]
+    }
+  }
+}

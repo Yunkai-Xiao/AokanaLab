@@ -1,0 +1,1015 @@
+<title>Ticket Intent Distillation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~44rem) with wider figures (~60rem); sticky contents rail on wide screens. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-2: #eef0f4;
+  --ink: #15181e;
+  --ink-2: #474e5c;
+  --ink-3: #737b8b;
+  --rule: #dde1e8;
+  --accent: #1f4fb8;
+  --accent-soft: #e3eafa;
+  --s-human: #2a78d6;
+  --s-llm: #eb6834;
+  --s-student: #1baf7a;
+  --s-other: #9aa1ad;
+  --good: #0b7a4b;
+  --warn: #a35a00;
+  --font-display: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --col: 44rem;
+  --wide: 60rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111317; --surface: #191c22; --surface-2: #22262e; --ink: #eef0f4; --ink-2: #b8bfcb; --ink-3: #8b93a3;
+    --rule: #2c313b; --accent: #8fb0ff; --accent-soft: #1e2a45;
+    --s-human: #3987e5; --s-llm: #d95926; --s-student: #199e70; --s-other: #6f7685;
+    --good: #4cc38a; --warn: #e0a24a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111317; --surface: #191c22; --surface-2: #22262e; --ink: #eef0f4; --ink-2: #b8bfcb; --ink-3: #8b93a3;
+  --rule: #2c313b; --accent: #8fb0ff; --accent-soft: #1e2a45;
+  --s-human: #3987e5; --s-llm: #d95926; --s-student: #199e70; --s-other: #6f7685;
+  --good: #4cc38a; --warn: #e0a24a; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.65; padding-inline: 16px; padding-block: 0 64px;
+}
+.page { max-width: var(--wide); margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(2rem, 4.8vw, 2.9rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.18rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--surface-2); padding: 0.08em 0.35em; border-radius: 4px; word-break: break-word; }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+
+/* Header */
+header.hero { padding-block: 48px 32px; display: grid; gap: 18px; max-width: var(--col); }
+.hero .lede { font-size: 1.12rem; color: var(--ink-2); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--ink-3); font-size: 0.9rem; }
+
+/* Two-column shell with contents rail */
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 1180px) {
+  .page { max-width: 76rem; }
+  .shell { grid-template-columns: 13rem minmax(0, 1fr); }
+  nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; }
+}
+nav.toc { font-size: 0.9rem; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--surface-2); color: var(--ink); }
+nav.toc a.active { color: var(--accent); background: var(--accent-soft); }
+nav.toc .toc-title { margin-bottom: 8px; }
+@media (max-width: 1179px) {
+  nav.toc { border-block: 1px solid var(--rule); padding-block: 14px; }
+  nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+}
+
+main { min-width: 0; display: grid; gap: 64px; }
+section { display: grid; gap: 20px; min-width: 0; scroll-margin-top: 24px; }
+.prose { max-width: var(--col); display: grid; gap: 14px; }
+.prose ul, .prose ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.section-head { display: grid; gap: 6px; max-width: var(--col); }
+.section-head .eyebrow { color: var(--accent); }
+
+/* Summary */
+.summary { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 24px; display: grid; gap: 18px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 12px; }
+.tile { background: var(--surface-2); border-radius: 10px; padding: 14px 16px; display: grid; gap: 2px; align-content: start; }
+.tile .big { font-family: var(--font-mono); font-size: 1.7rem; font-weight: 500; line-height: 1.2; }
+.tile .cap { font-size: 0.88rem; color: var(--ink-2); line-height: 1.5; }
+.findings { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.findings li { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: 8px; }
+.findings .k { font-family: var(--font-mono); color: var(--accent); font-weight: 500; }
+.callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: var(--col); }
+.callout.warn { border-left-color: var(--warn); background: var(--surface-2); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 500; color: var(--ink-2); background: var(--surface-2); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.yes { color: var(--good); } .no { color: var(--warn); }
+
+/* Figures */
+figure { margin: 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+figcaption { font-size: 0.86rem; color: var(--ink-3); line-height: 1.6; }
+.fig-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.fig-title { font-weight: 700; font-size: 1rem; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 8px; padding: 3px; gap: 2px; }
+.seg button { font: inherit; font-size: 0.85rem; border: 0; background: transparent; color: var(--ink-2); padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 500; }
+.seg button:focus-visible, input:focus-visible, nav.toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+/* Dot plot (HTML) */
+.dot { display: grid; gap: 4px; }
+.dot-row { display: grid; grid-template-columns: minmax(9rem, 17rem) minmax(0, 1fr); gap: 12px; align-items: center; }
+.dot-label { font-size: 0.86rem; color: var(--ink-2); line-height: 1.35; }
+.dot-group { font-size: 0.75rem; letter-spacing: 0.08em; color: var(--ink-3); padding-top: 10px; grid-column: 1 / -1; }
+.track { position: relative; height: 30px; }
+.track .grid { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+.track .ref { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--ink-3); }
+.mark { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--surface); cursor: default; }
+.whisker { position: absolute; top: 50%; height: 2px; transform: translateY(-50%); opacity: .7; }
+.val { position: absolute; top: 50%; transform: translate(10px, -50%); font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink); white-space: nowrap; background: var(--surface); padding: 0 4px; border-radius: 3px; }
+.val.left { transform: translate(calc(-100% - 10px), -50%); }
+.axis-row { display: grid; grid-template-columns: minmax(9rem, 17rem) minmax(0, 1fr); gap: 12px; }
+.axis { position: relative; height: 20px; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-3); }
+.axis span { position: absolute; transform: translateX(-50%); }
+@media (max-width: 560px) {
+  .dot-row, .axis-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .axis-row > :first-child { display: none; }
+}
+.hit:hover .mark, .hit:focus-within .mark { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink-3); }
+
+/* Bars (zero-based) */
+.bars { display: grid; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr); gap: 12px; align-items: center; }
+.bar-track { position: relative; height: 22px; }
+.bar { position: absolute; left: 0; top: 2px; bottom: 2px; border-radius: 0 4px 4px 0; }
+@media (max-width: 560px) { .bar-row { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 20px; }
+.panel { display: grid; gap: 10px; min-width: 0; align-content: start; }
+.panel-title { font-weight: 500; font-size: 0.92rem; }
+
+svg text { font-family: var(--font-mono); fill: var(--ink-3); font-size: 12px; }
+svg .lbl { fill: var(--ink); font-family: var(--font-body); font-size: 13px; }
+.svg-wrap { overflow-x: auto; }
+.svg-wrap svg { display: block; width: 100%; height: auto; min-width: 320px; }
+
+/* Tooltip */
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 0.82rem; line-height: 1.5; padding: 7px 10px; border-radius: 6px; max-width: 18rem; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+
+/* Flow diagrams */
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 10px; counter-reset: step; }
+.node { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; position: relative; }
+.node .t { font-weight: 700; font-size: 0.95rem; }
+.node .d { font-size: 0.83rem; color: var(--ink-2); line-height: 1.5; }
+.node .tag { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-3); }
+.node.hl { background: var(--accent-soft); }
+.node.step::before { counter-increment: step; content: counter(step); font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); }
+
+.arch { display: grid; gap: 10px; }
+.arch-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 10px; align-items: stretch; }
+.arrow { text-align: center; color: var(--ink-3); font-size: 0.85rem; }
+.branch { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; }
+.branch .pct { font-family: var(--font-mono); font-size: 1.25rem; }
+
+/* Experiment cards */
+.exp { border-top: 1px solid var(--rule); padding-top: 28px; display: grid; gap: 18px; min-width: 0; }
+.exp-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: baseline; max-width: var(--col); }
+.exp-letter { font-family: var(--font-display); font-size: 2rem; color: var(--accent); line-height: 1; grid-row: span 2; }
+.qdo { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 12px; }
+.qdo > div { display: grid; gap: 4px; align-content: start; }
+.qdo .eyebrow { font-size: 0.72rem; }
+.verdict { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 500; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); width: fit-content; }
+.verdict::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.verdict.good { color: var(--good); } .verdict.mixed { color: var(--warn); }
+
+/* Routing simulator */
+.sim { display: grid; gap: 16px; }
+.sim-controls { display: grid; gap: 6px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 10px; }
+.readout { background: var(--surface-2); border-radius: 10px; padding: 10px 14px; display: grid; gap: 2px; }
+.readout .v { font-family: var(--font-mono); font-size: 1.35rem; font-weight: 500; }
+.readout .c { font-size: 0.8rem; color: var(--ink-2); line-height: 1.4; }
+
+details { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px; }
+details summary { cursor: pointer; font-weight: 500; }
+details[open] summary { margin-bottom: 12px; }
+pre { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.6; margin: 0; }
+.proposal { font-size: 1.08rem; max-width: var(--col); }
+.supports { grid-column: 2; font-size: 0.82rem; color: var(--ink-3); }
+.exp-head .verdict { grid-column: 2; }
+footer { margin-top: 64px; color: var(--ink-3); font-size: 0.85rem; max-width: var(--col); }
+</style>
+
+<div class="page">
+  <header class="hero">
+    <div class="eyebrow">Experiment report · Support ticket classification</div>
+    <h1>Ticket Intent Distillation</h1>
+    <p class="lede">We used Claude Opus 5.5 as a “teacher” to label support tickets, then trained a small model (ModernBERT) that runs locally to predict why a customer contacted support. On two public customer-support datasets with human answer keys, we tested whether this approach works and how to make it work best.</p>
+    <div class="meta"><span>2026-10-11</span><span>Yunkai Xiao</span><span>Data: BANKING77, ABCD</span><span>Code: <code>AokanaLab/ticket-classifier</code></span></div>
+  </header>
+
+  <div class="shell">
+    <nav class="toc" aria-label="Contents">
+      <div class="eyebrow toc-title">Contents</div>
+      <ol>
+        <li><a href="#summary">Summary</a></li>
+        <li><a href="#why">1. Why</a></li>
+        <li><a href="#solution">2. Proposed solution</a></li>
+        <li><a href="#design">3. How we validated it</a></li>
+        <li><a href="#round1">4. Evidence: baselines</a></li>
+        <li><a href="#experiments">4. Evidence: experiments</a></li>
+        <li><a href="#industry">5. Industry practice</a></li>
+        <li><a href="#cost">6. Cost and resources</a></li>
+        <li><a href="#limits">7. Limitations and risks</a></li>
+        <li><a href="#next">8. Next steps</a></li>
+        <li><a href="#appendix">Appendix</a></li>
+      </ol>
+    </nav>
+
+    <main>
+      <!-- Summary -->
+      <section id="summary">
+        <div class="summary">
+          <div class="eyebrow">Summary</div>
+          <p class="proposal"><strong>We propose</strong> classifying every support ticket with a small ModernBERT model trained on about 10k historical tickets labeled by Claude Opus 5.5. The fifth of tickets the small model is least sure about go to Opus. About 300 human-reviewed tickets per round keep the model’s confidence honest and measure its accuracy.</p>
+          <div class="tiles">
+            <div class="tile"><div class="big num">≈ Opus</div><div class="cap">Overall accuracy matches sending every ticket to Opus (92.0% / 91.2% on the two test sets)</div></div>
+            <div class="tile"><div class="big num">1/5</div><div class="cap">Only a fifth of the Opus calls; the small model takes about 15–35 ms per ticket on a local GPU</div></div>
+            <div class="tile"><div class="big num">$127</div><div class="cap">Total API spend for the whole study (Opus, Sonnet and Haiku on Bedrock, at list prices)</div></div>
+          </div>
+          <div class="eyebrow">Each part of the design is backed by an experiment</div>
+          <ol class="findings">
+            <li><span class="k">01</span><span><strong>Write a category guide before labeling.</strong> A definition and 2 examples per category raised Opus accuracy by 3.7 / 4.7 points and the student’s by about 4. <a href="#exp-a">Experiment A</a></span></li>
+            <li><span class="k">02</span><span><strong>Label about 10k tickets with Opus instead of 3k by hand.</strong> On BANKING77, 9.5k Opus labels gave 89.6%, above the 87.7% from 3,000 human labels. <a href="#exp-b">Experiment B</a></span></li>
+            <li><span class="k">03</span><span><strong>Calibrate on about 300 human-reviewed tickets.</strong> Calibration error drops by more than half compared with calibrating on Opus labels. <a href="#exp-c">Experiment C</a></span></li>
+            <li><span class="k">04</span><span><strong>Pick review tickets by model disagreement, but keep them in training.</strong> Disagreements are 6% of tickets and 26% of labeling errors; dropping them from training cost 0.6–1.0 points. <a href="#exp-d">Experiment D</a></span></li>
+            <li><span class="k">05</span><span><strong>Route by calibrated confidence: 80% student, 20% Opus.</strong> Up to an 80–85% student share, overall accuracy stays level with all-Opus. <a href="#simulator">Simulation</a></span></li>
+          </ol>
+          <p>This matches how the industry approaches the problem: a small model in production, LLMs as labelers and fallback, and a human-reviewed set for checks (<a href="#industry">Section 5</a>).</p>
+        </div>
+      </section>
+
+      <!-- 1. Why -->
+      <section id="why">
+        <div class="section-head"><div class="eyebrow">Section 1</div><h2>Why we did this</h2></div>
+        <div class="prose">
+          <p>We want the <strong>contact reason</strong> for every ticket: refund, shipping, account access, product defect, and so on. With that label we can route tickets automatically, track trends by issue type, and feed the most common problems back to the product team.</p>
+          <p>There are four common ways to get it, and each has a clear weakness:</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Approach</th><th>Accuracy</th><th>Cost per ticket</th><th>Latency</th><th>Data stays in AWS</th><th>Main problem</th></tr></thead>
+            <tbody>
+              <tr><td>Agents tag tickets by hand</td><td>High</td><td>Highest (people)</td><td>Minutes</td><td class="yes">Yes</td><td>Expensive, slow, inconsistent</td></tr>
+              <tr><td>Call an LLM (Opus) on every ticket</td><td>High (about 91–92%)</td><td class="num">$0.002–0.004</td><td>Seconds</td><td class="yes">Yes (Bedrock)</td><td>Cost and latency grow with volume</td></tr>
+              <tr><td>A “decision model” API such as Jev</td><td>Varies by task</td><td>Low</td><td>About 0.1–0.5 s</td><td class="no">No</td><td>Data leaves AWS; third-party benchmarks disagree</td></tr>
+              <tr><td><strong>Train our own small model</strong></td><td>Depends on the training data</td><td>Almost zero</td><td>About 20 ms</td><td class="yes">Yes</td><td>Needs a lot of labeled data</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>Our hypothesis:</strong> let Opus label historical tickets instead of people, then train a small model on those labels (this is called “distillation”). The small model handles most tickets and passes the uncertain ones to Opus. That would give us LLM-level accuracy at small-model speed and cost.
+        </div>
+        <div class="prose">
+          <p>To test the hypothesis we had to answer four questions:</p>
+          <ol>
+            <li><strong>How good is the teacher?</strong> What share of Opus labels are wrong?</li>
+            <li><strong>How much does the student lose?</strong> How far behind the teacher is a model trained on imperfect labels, and how far behind one trained on human labels?</li>
+            <li><strong>Can we trust its confidence?</strong> When the student says it is 90% sure, is it right 90% of the time? That decides whether we can route by confidence.</li>
+            <li><strong>How much human work is needed?</strong> Can one person do it?</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 2. Solution -->
+      <section id="solution">
+        <div class="section-head"><div class="eyebrow">Section 2</div><h2>The proposed solution</h2></div>
+        <div class="prose"><p>The small model classifies every new ticket. Confident predictions are used as-is and the rest go to Opus. People review a small sample each round, and their corrections drive calibration, evaluation and the next round of training.</p></div>
+        <figure>
+          <div class="arch">
+            <div class="arch-row">
+              <div class="node"><div class="t">New ticket</div><div class="d">Email or chat transcript, with personal data masked before classification</div></div>
+              <div class="node hl"><div class="t">ModernBERT student</div><div class="d">Runs on SageMaker or inside an existing service; about 20 ms per ticket at near-zero cost</div><div class="tag">Output: label + calibrated confidence</div></div>
+            </div>
+            <div class="arrow">↓ Route by confidence threshold</div>
+            <div class="arch-row">
+              <div class="branch"><div class="eyebrow">High confidence</div><div class="pct num" id="arch-share-hi">about 80%</div><div class="d">Use the student’s answer. This share is about 96% accurate.</div></div>
+              <div class="branch"><div class="eyebrow">Low confidence</div><div class="pct num" id="arch-share-lo">about 20%</div><div class="d">Send to Opus 5.5 on Bedrock (v2 prompt + medium), about $0.002–0.004 per ticket.</div></div>
+            </div>
+            <div class="arrow">↓ Periodically</div>
+            <div class="arch-row">
+              <div class="node"><div class="t">Human spot checks</div><div class="d">Review tickets where the student and Opus disagree first, plus a random sample; about 300 per round</div></div>
+              <div class="node"><div class="t">Feedback and retraining</div><div class="d">Reviewed tickets drive calibration and evaluation; for new categories or drift, relabel with Opus and retrain</div></div>
+            </div>
+          </div>
+        </figure>
+
+
+        <div class="prose"><h3>Why each part is there</h3><p>Every component answers one of the four questions from Section 1 and is backed by a measurement in Section 4.</p></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Component</th><th>Design decision</th><th>Evidence</th></tr></thead>
+            <tbody>
+              <tr><td>Category guide</td><td>Definition, how it differs from similar categories, and 2–3 real examples per category, written by people who know the business</td><td><a href="#exp-a">A</a>: teacher 88.3 → 92.0% / 86.5 → 91.2%</td></tr>
+              <tr><td>Opus as labeler</td><td>Opus 5.5 on Bedrock, v2 prompt, <code>medium</code> effort; Sonnet and Haiku were weaker teachers</td><td><a href="#round1">Round 1</a>, <a href="#exp-a">A</a></td></tr>
+              <tr><td>Training volume</td><td>Label about 10k tickets; more LLM labels beat fewer human labels</td><td><a href="#exp-b">B</a>: 86.5 → 89.6% / 89.0 → 90.3%</td></tr>
+              <tr><td>Human review set</td><td>About 300 tickets per round, model disagreements first plus a random sample; used to calibrate and to evaluate</td><td><a href="#exp-c">C</a>: ECE 0.054 → 0.022; <a href="#exp-d">D</a>: 6% of tickets, 26% of errors</td></tr>
+              <tr><td>Student model</td><td>ModernBERT-base fine-tuned on Opus labels, temperature-calibrated on the review set</td><td><a href="#exp-b">B</a>, <a href="#exp-c">C</a></td></tr>
+              <tr><td>Routing threshold</td><td>Student keeps its most confident 80%; Opus answers the rest</td><td><a href="#simulator">Simulation</a> below</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn"><strong>Tried and left out:</strong> filtering training data by Opus–Sonnet agreement (made the student worse, <a href="#exp-d">D</a>); Haiku as teacher (5–10 points below Opus); TF-IDF as the student (3–4 points below ModernBERT with the same labels).</div>
+        <div class="prose"><h3>Choosing the threshold: try it</h3>
+          <p>Drag the slider to change the share of tickets the student keeps (most confident first); Opus answers the rest. The numbers come from a simulation on the human-labeled test set, averaged over 3 seeds.</p>
+        </div>
+        <figure class="sim" id="simulator">
+          <div class="fig-head"><div class="fig-title">Student + Opus hybrid</div><div class="seg" role="group" aria-label="Choose dataset" data-ds-toggle></div></div>
+          <div class="sim-controls">
+            <label for="share">Share handled by the student: <strong class="num" id="share-label">80%</strong></label>
+            <input type="range" id="share" min="0" max="100" step="5" value="80">
+          </div>
+          <div class="readouts">
+            <div class="readout"><span class="c">Overall accuracy</span><span class="v num" id="ro-overall">–</span><span class="c" id="ro-overall-c"></span></div>
+            <div class="readout"><span class="c">Accuracy on the student’s share</span><span class="v num" id="ro-student">–</span><span class="c">Its most confident tickets</span></div>
+            <div class="readout"><span class="c">Opus calls per 10k tickets</span><span class="v num" id="ro-calls">–</span><span class="c" id="ro-calls-c"></span></div>
+            <div class="readout"><span class="c">Opus cost per 10k tickets</span><span class="v num" id="ro-cost">–</span><span class="c" id="ro-cost-c"></span></div>
+          </div>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--s-human)"></i>Overall accuracy</span>
+            <span><i class="sw" style="background:var(--s-student)"></i>Accuracy on the student’s share</span>
+            <span><i class="sw" style="background:var(--s-llm)"></i>All-Opus accuracy</span>
+          </div>
+          <div class="svg-wrap" id="chart-routing"></div>
+          <figcaption>Up to 80–85% student share, overall accuracy stays level with sending everything to Opus. Beyond that, the student starts taking tickets it is unsure about and overall accuracy drops.</figcaption>
+        </figure>
+      </section>
+
+      <!-- 3. Design -->
+      <section id="design">
+        <div class="section-head"><div class="eyebrow">Section 3</div><h2>How we validated it</h2></div>
+        <div class="prose">
+          <h3>Why public datasets first</h3>
+          <p>Answering those questions requires a <strong>human-labeled answer key</strong> to score against. Our own tickets have no human labels, and one person cannot label hundreds of them. So we validated the method on two English customer-support datasets that do have human labels, and will move it to our own data afterwards.</p>
+        </div>
+        <div class="panels">
+          <div class="panel node">
+            <div class="t">BANKING77</div>
+            <div class="d">Single-sentence questions to a bank’s support team. 77 fine-grained intents, many of them close in meaning (for example “my card hasn’t arrived” vs “how long does card delivery take”). Released by PolyAI under CC BY 4.0.</div>
+            <div class="tag">13,083 messages · training pool 10,003 · test 3,080</div>
+            <pre>"I am still waiting on my card?"
+→ card_arrival</pre>
+          </div>
+          <div class="panel node">
+            <div class="t">ABCD</div>
+            <div class="d">Multi-turn human-to-human chats with an online retailer’s support team, the closest match to real tickets. We merged the original 96 sub-flows into 52 intents (grouped under 10 top-level flows). Released by ASAPP under MIT.</div>
+            <div class="tag">10,042 conversations · train 8,034 · test 1,004</div>
+            <pre>Customer: I haven't recieved my package…
+Agent: …
+→ shipping_issue.missing</pre>
+          </div>
+        </div>
+
+        <div class="prose"><h3>How the data is split</h3>
+          <p>Each dataset is split as below. <strong>The test set is used only for scoring</strong> and never for training or tuning; its human labels are the answer key.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Split</th><th class="n">BANKING77</th><th class="n">ABCD</th><th>Purpose</th></tr></thead>
+            <tbody>
+              <tr><td><code>train</code></td><td class="n">3,000</td><td class="n">3,000</td><td>Stands in for “the number of tickets we can afford to label”</td></tr>
+              <tr><td><code>train_full</code></td><td class="n">9,503</td><td class="n">8,034</td><td>The whole training pool, to measure the effect of more data</td></tr>
+              <tr><td><code>dev</code></td><td class="n">500</td><td class="n">500</td><td>Picks the best epoch during training; the human labels of its first 300 rows play the “human review set” used for calibration</td></tr>
+              <tr><td><code>test</code></td><td class="n">3,080</td><td class="n">1,004</td><td>Official test set; human labels are the answer key</td></tr>
+              <tr><td><code>test_llm</code></td><td class="n">1,000</td><td class="n">1,004</td><td>Subset of test used to score zero-shot LLMs (to save API cost)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="prose"><h3>The pipeline</h3></div>
+        <figure>
+          <div class="flow">
+            <div class="node step"><div class="t">Write the category guide</div><div class="d">For each category: a definition, how it differs from similar ones, 2 examples</div><div class="tag">config/*_labels.json</div></div>
+            <div class="node step"><div class="t">Opus labels tickets</div><div class="d">Claude Opus 5.5 on Bedrock, real-time calls with prompt caching</div><div class="tag">src/llm_label.py</div></div>
+            <div class="node step hl"><div class="t">Train the student</div><div class="d">ModernBERT-base on a local RTX 4070 SUPER, 1–9 minutes</div><div class="tag">src/train_bert.py</div></div>
+            <div class="node step"><div class="t">Calibrate confidence</div><div class="d">Temperature scaling: one parameter fitted on 300 human-reviewed tickets</div><div class="tag">temperature scaling</div></div>
+            <div class="node step"><div class="t">Route by confidence</div><div class="d">Use confident predictions directly; send the rest to Opus</div><div class="tag">Section 2</div></div>
+          </div>
+          <figcaption>Each step maps to a script or config file in the project. Steps 2 and 4 are the ones the experiments set out to test.</figcaption>
+        </figure>
+
+        <div class="prose">
+          <h3>How we score</h3>
+          <ul>
+            <li><strong>Accuracy</strong>: share of predictions that match the human label. <strong>Macro-F1</strong>: F1 computed per category and then averaged, so weak small categories show up.</li>
+            <li><strong>Calibration error (ECE)</strong>: how far the model’s stated confidence is from its real accuracy, on average. 0.05 means 5 percentage points off. The lower it is, the more directly confidence can be used as a threshold.</li>
+            <li><strong>Coverage</strong>: share of tickets with confidence ≥ 0.9, and accuracy on that share. This is how much the small model could handle on its own.</li>
+            <li><strong>Every training configuration is run with 3 random seeds and averaged.</strong> Re-running the same setup moves accuracy by about 1 point, so single runs cannot tell apart differences of 1–2 points.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 3. Round 1 -->
+      <section id="round1">
+        <div class="section-head"><div class="eyebrow">Section 4 · Evidence</div><h2>Round 1: baselines</h2></div>
+        <div class="prose">
+          <p>The first round ran every baseline: a small model trained on human labels (the upper reference), each LLM classifying directly (zero-shot), and the simplest form of distillation, where Opus labels tickets seeing only the category names and the student trains on 3,000 of those labels.</p>
+        </div>
+        <figure>
+          <div class="fig-head">
+            <div class="fig-title">Accuracy on the human-labeled test set</div>
+            <div class="seg" role="group" aria-label="Choose dataset" data-ds-toggle></div>
+          </div>
+          <div class="legend">
+            <span><i class="sw" style="background:var(--s-human)"></i>Trained on human labels</span>
+            <span><i class="sw" style="background:var(--s-llm)"></i>LLM zero-shot</span>
+            <span><i class="sw" style="background:var(--s-student)"></i>Student (trained on Opus labels)</span>
+            <span><i class="sw" style="background:var(--s-other)"></i>TF-IDF (classic method)</span>
+          </div>
+          <div id="chart-round1"></div>
+          <figcaption>Whiskers show the standard deviation over 3 seeds. LLMs were scored on a subset of about 1,000 test tickets; all other methods on the full test set. Hover a dot for details.</figcaption>
+        </figure>
+        <div class="prose">
+          <p>Three observations from this round:</p>
+          <ul>
+            <li><strong>Opus is the best teacher</strong> (88.3% / 86.5%), clearly ahead of Sonnet 5.5 (about 84%) and Haiku 5.5 (79–82%). Haiku is dozens of times cheaper but not good enough to teach.</li>
+            <li><strong>The student trails the teacher</strong>: 82.8% / 85.2%, which is 5.5 / 1.3 points below the teacher and 4.9 / 6.5 points below a student trained on the same 3,000 tickets with human labels. The gap comes from the roughly 13% of Opus labels that are wrong.</li>
+            <li><strong>The student is overconfident</strong>: calibrated on Opus labels only, its calibration error is 3–4 times that of the human-label model.</li>
+          </ul>
+          <p>That led to the four experiments below: make the teacher more accurate (A), label more data (B), calibrate on a few human labels (C), and filter out suspicious labels (D).</p>
+        </div>
+      </section>
+
+      <!-- 4. Experiments -->
+      <section id="experiments">
+        <div class="section-head"><div class="eyebrow">Section 4 · Evidence</div><h2>Four experiments</h2></div>
+
+        <!-- A -->
+        <article class="exp" id="exp-a">
+          <div class="exp-head"><span class="exp-letter">A</span><h3>A better teacher: write category definitions</h3><span class="supports">Backs: category guide, Opus prompt and effort</span><span class="verdict good">Largest gain</span></div>
+          <div class="qdo">
+            <div><span class="eyebrow">Question</span><p>In round 1, Opus saw only the label names (BANKING77) or a one-line description (ABCD). Almost all of its mistakes were between categories with similar meanings.</p></div>
+            <div><span class="eyebrow">What we did</span><p>Wrote a one-line definition per category that spells out how it differs from similar ones, and added 2 real examples from the training pool (never from the test set). Then tried two reasoning-effort settings, <code>low</code> and <code>medium</code>.</p></div>
+          </div>
+          <figure>
+            <div class="fig-head">
+              <div class="fig-title">Opus 5.5 as teacher: prompt × effort</div>
+              <div class="seg" role="group" aria-label="Choose dataset" data-ds-toggle></div>
+            </div>
+            <div id="chart-teacher"></div>
+            <figcaption>The value label also shows API cost per 1,000 tickets. The prompt matters far more (+3 to +5 points) than effort (1 point or less). We picked v2 + medium as the teacher.</figcaption>
+          </figure>
+          <div class="prose"><p>Which confusions did the definitions fix? Below are the round-1 teacher’s most frequent mistakes on the 3,000 training tickets, and how often the same mistake happens with the new prompt:</p></div>
+          <figure>
+            <div class="fig-head"><div class="fig-title">Top confusions: error count with v1 → v2</div><div class="seg" role="group" aria-label="Choose dataset" data-ds-toggle></div></div>
+            <div class="table-wrap"><table id="table-confusions"></table></div>
+            <figcaption>“True label → predicted as”, counted on the 3,000 training tickets. Some confusions almost disappear (for example BANKING77’s get_physical_card → change_pin; in this dataset that category is really “where is the PIN for my new card”). Some pairs are inherently hard to separate and definitions help less.</figcaption>
+          </figure>
+          <div class="callout"><strong>Conclusion:</strong> the category guide is the highest-return investment in the whole approach. The teacher went from 88.3% / 86.5% to 92.0% / 91.2%, and the 3,000-ticket student from 82.8% / 85.2% to 86.5% / 89.0%. For our own tickets, this step needs people who know the business.</div>
+        </article>
+
+        <!-- B -->
+        <article class="exp" id="exp-b">
+          <div class="exp-head"><span class="exp-letter">B</span><h3>Label more data</h3><span class="supports">Backs: label about 10k tickets with Opus</span><span class="verdict good">Works</span></div>
+          <div class="qdo">
+            <div><span class="eyebrow">Question</span><p>About 10% of the teacher’s labels are wrong. Can more of these noisy labels make up for it?</p></div>
+            <div><span class="eyebrow">What we did</span><p>Labeled the whole training pool with Opus v2 + medium (9,503 BANKING77 tickets, 8,030 ABCD conversations) and compared against the 3,000-ticket student and against students trained on human labels.</p></div>
+          </div>
+          <figure>
+            <div class="fig-head"><div class="fig-title">Student accuracy vs amount of training data</div><div class="seg" role="group" aria-label="Choose dataset" data-ds-toggle></div></div>
+            <div class="legend">
+              <span><i class="sw" style="background:var(--s-human)"></i>Human labels</span>
+              <span><i class="sw" style="background:var(--s-student)"></i>Opus labels (v2 + medium)</span>
+              <span><i class="sw" style="background:var(--s-other)"></i>Opus labels (round 1, v1)</span>
+            </div>
+            <div class="svg-wrap" id="chart-volume"></div>
+            <figcaption>Vertical whiskers show the standard deviation over 3 seeds. The grey horizontal line is the teacher’s own accuracy on the test set (Opus v2 + medium).</figcaption>
+          </figure>
+          <div class="callout"><strong>Conclusion:</strong> going from 3,000 tickets to the full pool adds 3.1 / 1.3 points, for a final 89.6% / 90.3%, only 2.4 / 0.9 points behind the teacher. On BANKING77, <strong>9.5k Opus labels beat 3,000 human labels</strong>. Labeling 10k tickets with Opus costs $20–40, far less than labeling 3,000 by hand.</div>
+        </article>
+
+        <!-- C -->
+        <article class="exp" id="exp-c">
+          <div class="exp-head"><span class="exp-letter">C</span><h3>Calibrate on a few human labels</h3><span class="supports">Backs: the 300-ticket human review set, calibration</span><span class="verdict good">Required</span></div>
+          <div class="qdo">
+            <div><span class="eyebrow">Question</span><p>Routing depends on confidence. If the validation set used for calibration is also labeled by Opus, it carries Opus’s mistakes and the model ends up overconfident.</p></div>
+            <div><span class="eyebrow">What we did</span><p>Took the same trained model and handled its probabilities three ways: no calibration, calibration on Opus-labeled dev data, and calibration on 300 human labels (standing in for a human review set). Calibration fits a single temperature parameter, with no retraining.</p></div>
+          </div>
+          <figure>
+            <div class="fig-head"><div class="fig-title">Calibration error (ECE, lower is better)</div></div>
+            <div class="panels" id="chart-calib"></div>
+            <figcaption>Student trained on the full pool with Opus v2 + medium labels, averaged over 3 seeds. The bottom row is a model trained on all human labels, for reference.</figcaption>
+          </figure>
+          <div class="callout"><strong>Conclusion:</strong> 300 human-reviewed tickets cut calibration error from 0.054 / 0.062 to 0.022 / 0.023, more than half, close to the human-label model. After calibration, 77% / 79% of tickets have confidence ≥ 0.9, and those are about 96% accurate. <strong>Keep the 300-ticket human review</strong>; it is also what we evaluate the model on.</div>
+        </article>
+
+        <!-- D -->
+        <article class="exp" id="exp-d">
+          <div class="exp-head"><span class="exp-letter">D</span><h3>Filter suspicious labels: keep only what two teachers agree on</h3><span class="supports">Backs: how review tickets are chosen; why we do not filter training data</span><span class="verdict mixed">No help for training, useful for review</span></div>
+          <div class="qdo">
+            <div><span class="eyebrow">Question</span><p>Can a second model flag the tickets Opus probably got wrong, so we can drop them from the training data?</p></div>
+            <div><span class="eyebrow">What we did</span><p>Had Sonnet 5.5 label the training pool again with the same prompt, and trained the student only on tickets where both models agree.</p></div>
+          </div>
+          <figure>
+            <div class="fig-head"><div class="fig-title">Opus label accuracy, by whether Sonnet agrees</div><div class="seg" role="group" aria-label="Choose dataset" data-ds-toggle></div></div>
+            <div class="bars" id="chart-agree"></div>
+            <figcaption>Measured over the whole training pool against the human labels.</figcaption>
+          </figure>
+          <div class="prose">
+            <p>Filtering raised label accuracy from about 90% to 92%, yet the student came out <strong>0.6 / 1.0 points lower</strong> (89.0% vs 89.6%, 89.3% vs 90.3%). The 5–6% that gets filtered out is exactly the hardest tickets; the student saw fewer difficult cases, and cleaner labels did not make up for it.</p>
+            <p>The same data is valuable for something else: <strong>tickets where the two models disagree are only 6% of the data but hold 26% of Opus’s errors</strong>. Reviewing them finds errors 4–5 times faster than random sampling.</p>
+          </div>
+          <div class="callout"><strong>Conclusion:</strong> do not filter training data by agreement. Use agreement to <strong>decide which tickets people review</strong>: start with the ones the two models disagree on, add a random sample, and use that as the 300-ticket review set.</div>
+        </article>
+      </section>
+
+      <!-- Industry -->
+      <section id="industry">
+        <div class="section-head"><div class="eyebrow">Section 5</div><h2>How the industry does this</h2></div>
+        <div class="prose">
+          <p>Public write-ups describe five recurring patterns. Our design combines the last three and keeps the production shape of the first.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pattern</th><th>Examples</th><th>What they report</th><th>How it relates to our design</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Supervised classifier trained on agent tags</strong></td><td>Uber COTA (2018); Airbnb’s contact-reason detection in voice support</td><td>Uber: ML and NLP recommendations help resolve over 90% of inbound tickets. Airbnb: the predicted contact reason routes callers to self-service or to an agent.</td><td>Same production shape: a small model classifies every contact. We use Opus labels because we lack clean historical tags.</td></tr>
+              <tr><td><strong>Built-in intent detection from the help-desk vendor</strong></td><td>Zendesk Intelligent Triage</td><td>Intent, sentiment and language per ticket, with High / Medium / Low confidence and industry-specific intent lists. Practitioners advise running it in observation mode first and automating only high-confidence intents.</td><td>The “buy” option. Our shadow launch and confidence-based automation follow the same advice.</td></tr>
+              <tr><td><strong>LLM as annotator</strong></td><td>Gilardi et al., PNAS 2023; Mohta et al., NeurIPS 2023 workshop; Snorkel</td><td>Zero-shot ChatGPT beat crowd workers by about 25 points on four annotation tasks at roughly 1/30 of the cost. Models trained only on LLM labels consistently trailed models trained on human labels. Snorkel finds plain distillation rarely reaches production quality without extra expert signal.</td><td>We saw the same gap in round 1. The category guide (expert signal) and the human review set are the fixes these sources point to.</td></tr>
+              <tr><td><strong>Distillation into a small model</strong></td><td>Google, “Distilling step-by-step” (ACL 2023); TensorZero</td><td>A 770M T5 student beat a few-shot 540B PaLM using 80% of the training data. Vendors report 5–30× lower inference cost after fine-tuning small models on large-model outputs.</td><td>We use the simplest form (label-only distillation). Training on Opus’s reasoning as well is a possible upgrade.</td></tr>
+              <tr><td><strong>Cascade: cheap model first, large model as fallback</strong></td><td>FrugalGPT (Stanford, 2023); RouteLLM; AutoMix</td><td>Up to 98% cost savings at matched accuracy on benchmarks, 80% in one worked example. Savings depend on a well-calibrated stopping rule and on how much traffic is easy.</td><td>Our 80/20 routing is a two-stage cascade. Experiment C is the stopping rule’s calibration; the simulation measures our traffic mix.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <h3>Where we differ</h3>
+          <ul>
+            <li><strong>Data stays in our AWS account.</strong> Labeling and fallback run on Bedrock and the student runs on our own infrastructure, unlike external decision-model APIs or some vendor features.</li>
+            <li><strong>Our own taxonomy.</strong> Vendor intent lists are pre-built per industry; ours is written by the team, which is also what made the biggest difference in Experiment A.</li>
+            <li><strong>Small labeling budget.</strong> Many published systems start from years of agent tags. We start from zero labels and about 300 human reviews per round.</li>
+          </ul>
+        </div>
+        <div class="callout"><strong>Build vs buy:</strong> if our help desk already offers intent classification (for example Zendesk’s), score it on the same 300-ticket review set before building. The pipeline in this report gives a like-for-like benchmark for that decision.</div>
+        <details>
+          <summary>Sources for this section</summary>
+          <div class="prose" style="max-width:none">
+            <ul>
+              <li><a href="https://www.uber.com/blog/cota/">Uber Engineering: COTA, improving Uber customer care with NLP and machine learning (2018)</a></li>
+              <li><a href="https://airbnb.tech/ai-ml/listening-learning-and-helping-at-scale-how-machine-learning-transforms-airbnbs-voice-support-experience/">Airbnb Tech: how machine learning transforms Airbnb’s voice support experience</a></li>
+              <li><a href="https://internalnote.com/deep-dive-into-zendesk-intent-detection/">Internal Note: deep dive into Zendesk intent detection</a> and <a href="https://swifteq.com/post/zendesk-intelligent-triage">SwiftEQ: Zendesk Intelligent Triage guide</a> (practitioner write-ups)</li>
+              <li><a href="https://arxiv.org/abs/2303.15056">Gilardi, Alizadeh &amp; Kubli: ChatGPT outperforms crowd-workers for text-annotation tasks (PNAS 2023)</a></li>
+              <li><a href="https://proceedings.mlr.press/v239/mohta23a.html">Mohta et al.: Are large language models good annotators? (NeurIPS 2023 workshop)</a></li>
+              <li><a href="https://snorkel.ai/blog/llm-distillation-demystified-a-complete-guide/">Snorkel: LLM distillation demystified</a></li>
+              <li><a href="https://arxiv.org/abs/2305.02301">Hsieh et al.: Distilling step-by-step (ACL 2023)</a></li>
+              <li><a href="https://www.tensorzero.com/blog/distillation-programmatic-data-curation-smarter-llms-5-30x-cheaper-inference/">TensorZero: distillation with programmatic data curation</a> (vendor post)</li>
+              <li><a href="https://arxiv.org/abs/2305.05176">Chen, Zaharia &amp; Zou: FrugalGPT (2023)</a></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+
+      <!-- 6. Cost -->
+      <section id="cost">
+        <div class="section-head"><div class="eyebrow">Section 6</div><h2>Cost and resources</h2></div>
+        <figure>
+          <div class="fig-head"><div class="fig-title">API spend: $127 (estimated at Anthropic list prices; the AWS bill is authoritative)</div></div>
+          <div class="bars" id="chart-spend"></div>
+          <figcaption>At low / medium effort Opus writes only about 15–45 output tokens per ticket, so most of the cost is input. The category guide (system prompt) is served from the prompt cache, where reads cost 1/20 of the normal input price.</figcaption>
+        </figure>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Resource</th><th>Usage</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Local GPU (RTX 4070 SUPER, 12 GB)</td><td>1–9 min per training run</td><td>BANKING77 1–3 min; ABCD conversations are longer, 3–9 min. All 36 runs took about 2.5 hours.</td></tr>
+              <tr><td>Student inference latency</td><td class="num">About 15–35 ms / ticket</td><td>One ticket at a time; batched inference handles hundreds per second.</td></tr>
+              <tr><td>Labeling 10k tickets with Opus (estimate)</td><td class="num">$23–37</td><td>About $2.3 per 1k short messages, $3.7 per 1k conversations (v2 prompt + medium).</td></tr>
+              <tr><td>Production, per 10k tickets (80/20 routing)</td><td class="num">About $5–8</td><td>Only 2,000 tickets go to Opus; the student’s share is nearly free.</td></tr>
+              <tr><td>People</td><td>About 1–2 hours per round</td><td>Review about 300 tickets, starting with the ones the two models disagree on.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. Limits -->
+      <section id="limits">
+        <div class="section-head"><div class="eyebrow">Section 7</div><h2>Limitations and risks</h2></div>
+        <div class="prose">
+          <ul>
+            <li><strong>Public data is not our tickets.</strong> The categories, products and customer language differ. This validates the method; the numbers need to be re-measured on our own data.</li>
+            <li><strong>ABCD labels come from assigned scenarios.</strong> Each “customer” was given a task before the chat began, and some category boundaries are fairly arbitrary. That is why some Opus “mistakes” on ABCD are hard to avoid.</li>
+            <li><strong>English only.</strong> Our tickets are mostly English, so this is a small concern. Other languages would need a multilingual base model.</li>
+            <li><strong>One label per ticket.</strong> Real tickets can have several reasons; production may need multi-label output.</li>
+            <li><strong>Bedrock endpoint differences.</strong> The new Messages endpoint (mantle) currently serves Opus 5.5 but not Sonnet or Haiku 5.5, which need <code>global.</code> inference-profile IDs on the runtime endpoint. Bedrock also does not support Anthropic’s Batch API or structured outputs. The scripts already handle this.</li>
+            <li><strong>Jev and Cloudflare Clef were not tested.</strong> Both send data outside AWS. If we want a comparison, we can score them on the same test set later.</li>
+            <li><strong>Adversarial input.</strong> Research shows that adding natural-looking background text to the input can push classifiers like these to the wrong answer. Keep the low-confidence fallback to Opus or a person in production.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 8. Next -->
+      <section id="next">
+        <div class="section-head"><div class="eyebrow">Section 8</div><h2>Next steps: our own tickets</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Step</th><th>What</th><th>Who</th><th>Estimate</th></tr></thead>
+            <tbody>
+              <tr><td>1. Category guide</td><td>Agree on 10–30 contact reasons; for each, a definition, how it differs from similar ones, and 2–3 real examples; plus an “Other” category</td><td>Support lead + product</td><td>1–2 days</td></tr>
+              <tr><td>2. Data prep</td><td>Pull about 10k historical English tickets, mask personal data (emails, phone numbers, order IDs), split off a time-based test set</td><td>Engineering</td><td>1–2 days</td></tr>
+              <tr><td>3. Opus labeling</td><td>v2 prompt + medium; a second Sonnet pass to pick review candidates</td><td>Engineering (scripts exist)</td><td class="num">$40–65</td></tr>
+              <tr><td>4. Human review</td><td>About 300 tickets, disagreements first plus a random sample; used for calibration and evaluation</td><td>Support agents</td><td>1–2 hours</td></tr>
+              <tr><td>5. Train and evaluate</td><td>Train ModernBERT, calibrate, compare with Opus on the review set, choose the routing threshold</td><td>Engineering</td><td>Half a day</td></tr>
+              <tr><td>6. Shadow launch</td><td>Run alongside the current process for 1–2 weeks, logging only, then switch over once results hold</td><td>Engineering + support</td><td>1–2 weeks</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Appendix -->
+      <section id="appendix">
+        <div class="section-head"><div class="eyebrow">Appendix</div><h2>Full results and how to reproduce</h2></div>
+        <details>
+          <summary>All student models (mean ± std over 3 seeds)</summary>
+          <div class="seg" role="group" aria-label="Choose dataset" data-ds-toggle style="margin-bottom:12px"></div>
+          <div class="table-wrap"><table id="table-full"></table></div>
+        </details>
+        <details>
+          <summary>All zero-shot LLM results</summary>
+          <div class="seg" role="group" aria-label="Choose dataset" data-ds-toggle style="margin-bottom:12px"></div>
+          <div class="table-wrap"><table id="table-llm"></table></div>
+        </details>
+        <details>
+          <summary>How to reproduce</summary>
+          <div class="prose" style="max-width:none">
+            <p>The code lives in the <code>ticket-classifier/</code> folder of the AokanaLab repository; its <code>README.md</code> explains setup and each step, and <code>scripts/download_data.sh</code> fetches both datasets. Bedrock credentials go in a local <code>.env</code> file that is never committed. Commands run from the <code>ticket-classifier/</code> folder.</p>
+<pre>py src/prepare_data.py          # build the splits
+py src/build_guidelines.py      # category guide + examples (v2 prompt)
+py src/llm_label.py --dataset abcd --model opus --prompt v2 --effort medium --splits train_full,dev,test_llm
+py src/llm_label.py --dataset abcd --model sonnet --prompt v2 --effort medium --splits train_full,dev
+SEEDS="42 43 44" bash scripts/run_students.sh "abcd opus-v2-medium train_full"
+py src/report.py                # summary -> outputs/report.md</pre>
+          </div>
+        </details>
+        <details>
+          <summary>Glossary</summary>
+          <div class="prose" style="max-width:none">
+            <ul>
+              <li><strong>Distillation</strong>: training a small model (the student) on the outputs of a large model (the teacher).</li>
+              <li><strong>Zero-shot</strong>: no training; the LLM classifies directly from the list of categories.</li>
+              <li><strong>Temperature scaling</strong>: divide the model’s outputs by a constant before computing probabilities, with the constant fitted on a small trusted set. It changes confidence, not predictions.</li>
+              <li><strong>ECE</strong>: group predictions by confidence and take the weighted average gap between average confidence and actual accuracy in each group.</li>
+              <li><strong>Macro-F1</strong>: F1 computed for each category and then averaged, so every category counts equally.</li>
+            </ul>
+          </div>
+        </details>
+      </section>
+    </main>
+  </div>
+  <footer>Every number comes from <code>outputs/report_data.json</code>, computed directly from the experiment outputs. Generated 2026-10-11.</footer>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const D = {
+  banking77: {
+    name: "BANKING77",
+    round1: [
+      { g: "human", label: "Human labels · all 9,503", acc: 93.1, sd: 0.4, note: "ModernBERT trained on human labels (upper reference)" },
+      { g: "human", label: "Human labels · 3,000", acc: 87.7, sd: 0.9, note: "ModernBERT trained on human labels" },
+      { g: "llm", label: "Opus 5.5 zero-shot", acc: 88.3, note: "v1 prompt (label names only), low effort, $0.75 per 1k" },
+      { g: "llm", label: "Sonnet 5.5 zero-shot", acc: 84.5, note: "v1 prompt, $0.51 per 1k" },
+      { g: "llm", label: "Haiku 5.5 zero-shot", acc: 78.9, note: "v1 prompt, $0.03 per 1k" },
+      { g: "llm", label: "Haiku 4.5 zero-shot", acc: 76.1, note: "v1 prompt, $1.12 per 1k (no prompt cache)" },
+      { g: "student", label: "Student · Opus labels · 3,000", acc: 82.8, sd: 0.6, note: "ModernBERT trained on round-1 Opus labels" },
+      { g: "tfidf", label: "TF-IDF · human labels · 3,000", acc: 82.2, note: "Logistic regression" },
+      { g: "tfidf", label: "TF-IDF · Opus labels · 3,000", acc: 76.1, note: "Logistic regression" }
+    ],
+    teacher: [
+      { label: "v1 prompt · low", acc: 88.3, cost: 0.75 },
+      { label: "v1 prompt · medium", acc: 89.3, cost: 1.27 },
+      { label: "v2 prompt (definitions + examples) · low", acc: 91.7, cost: 1.92 },
+      { label: "v2 prompt (definitions + examples) · medium", acc: 92.0, cost: 2.34, pick: true }
+    ],
+    confusions: [
+      ["direct_debit_payment_not_recognised", "card_payment_not_recognised", 17, 8],
+      ["top_up_reverted", "top_up_failed", 12, 8],
+      ["get_physical_card", "change_pin", 12, 1],
+      ["beneficiary_not_allowed", "declined_transfer", 10, 6],
+      ["transfer_not_received_by_recipient", "transfer_timing", 9, 4],
+      ["pending_transfer", "transfer_timing", 9, 2],
+      ["top_up_by_bank_transfer_charge", "transfer_fee_charged", 9, 2],
+      ["declined_transfer", "declined_card_payment", 9, 9]
+    ],
+    volume: { nSmall: 3000, nFull: 9503, human: [[87.7, 0.9], [93.1, 0.4]], opus2: [[86.5, 0.3], [89.6, 0.1]], opus1: [82.8, 0.6], teacher: 92.0 },
+    calib: { uncal: 0.072, train: 0.054, human: 0.022, ref: 0.012, cov: 76.6, accCov: 95.7 },
+    agree: { rate: 93.9, accAgree: 92.2, accDis: 56.5, accAll: 90.0, errShare: 26.4, filtered: 89.0, unfiltered: 89.6 },
+    opusCost: 2.34,
+    routing: [[0,92.0,null],[5,92.0,100.0],[10,92.0,100.0],[15,92.0,100.0],[20,92.0,99.3],[25,92.0,98.9],[30,92.0,98.8],[35,92.0,98.9],[40,92.0,98.6],[45,92.03,98.4],[50,92.03,98.3],[55,92.03,98.1],[60,92.03,97.7],[65,92.03,97.4],[70,92.0,97.0],[75,91.97,96.6],[80,91.97,96.0],[85,91.9,95.5],[90,91.5,94.3],[95,90.93,92.6],[100,90.2,90.2]],
+    full: [
+      ["ModernBERT", "Human", "3,000", "87.7 ± 0.9", "87.7 ± 0.9", "0.016", "0.016", "71.4 / 97.6"],
+      ["ModernBERT", "Human", "9,503", "93.1 ± 0.4", "93.1 ± 0.5", "0.012", "0.012", "84.0 / 98.4"],
+      ["ModernBERT", "Opus v1", "3,000", "82.8 ± 0.6", "82.3 ± 0.6", "0.046", "0.030", "58.9 / 95.2"],
+      ["ModernBERT", "Opus v2", "3,000", "86.5 ± 0.3", "86.4 ± 0.3", "0.044", "0.030", "67.2 / 95.9"],
+      ["ModernBERT", "Opus v2", "9,503", "89.6 ± 0.1", "89.5 ± 0.1", "0.054", "0.022", "76.6 / 95.7"],
+      ["ModernBERT", "Opus v2 ∩ Sonnet", "8,926", "89.0 ± 0.1", "88.9 ± 0.2", "0.052", "0.023", "73.4 / 95.7"],
+      ["TF-IDF", "Human", "3,000", "82.2", "82.3", "–", "–", "–"],
+      ["TF-IDF", "Human", "9,503", "89.0", "89.0", "–", "–", "–"],
+      ["TF-IDF", "Opus v1", "3,000", "76.1", "75.6", "–", "–", "–"],
+      ["TF-IDF", "Opus v2", "3,000", "79.7", "79.7", "–", "–", "–"],
+      ["TF-IDF", "Opus v2", "9,503", "85.6", "85.6", "–", "–", "–"]
+    ],
+    llm: [
+      ["Opus 5.5 · v2 · medium", "92.0", "92.0", "$2.34"], ["Opus 5.5 · v2 · low", "91.7", "91.7", "$1.92"],
+      ["Opus 5.5 · v1 · medium", "89.3", "89.1", "$1.27"], ["Opus 5.5 · v1 · low", "88.3", "87.9", "$0.75"],
+      ["Sonnet 5.5 · v1 · low", "84.5", "83.5", "$0.51"], ["Haiku 5.5 · v1 · low", "78.9", "77.4", "$0.03"],
+      ["Haiku 4.5 · v1", "76.1", "73.9", "$1.12"]
+    ]
+  },
+  abcd: {
+    name: "ABCD",
+    round1: [
+      { g: "human", label: "Human labels · all 8,034", acc: 94.1, sd: 0.3, note: "ModernBERT trained on human labels (upper reference)" },
+      { g: "human", label: "Human labels · 3,000", acc: 91.7, sd: 0.4, note: "ModernBERT trained on human labels" },
+      { g: "llm", label: "Opus 5.5 zero-shot", acc: 86.5, note: "v1 prompt (one-line descriptions), low effort, $2.13 per 1k; 91.6% on the 10 top-level flows" },
+      { g: "llm", label: "Sonnet 5.5 zero-shot", acc: 84.4, note: "v1 prompt, $1.26 per 1k" },
+      { g: "llm", label: "Haiku 5.5 zero-shot", acc: 81.6, note: "v1 prompt, $0.06 per 1k" },
+      { g: "llm", label: "Haiku 4.5 zero-shot", acc: 81.8, note: "v1 prompt, $1.71 per 1k (no prompt cache)" },
+      { g: "student", label: "Student · Opus labels · 3,000", acc: 85.2, sd: 0.6, note: "ModernBERT trained on round-1 Opus labels" },
+      { g: "tfidf", label: "TF-IDF · human labels · 3,000", acc: 88.5, note: "Logistic regression (agent replies in the chat give away many keywords)" },
+      { g: "tfidf", label: "TF-IDF · Opus labels · 3,000", acc: 83.8, note: "Logistic regression" }
+    ],
+    teacher: [
+      { label: "v1 prompt · low", acc: 86.5, cost: 2.13 },
+      { label: "v1 prompt · medium", acc: 86.3, cost: 2.61 },
+      { label: "v2 prompt (definitions + examples) · low", acc: 90.9, cost: 3.39 },
+      { label: "v2 prompt (definitions + examples) · medium", acc: 91.2, cost: 3.73, pick: true }
+    ],
+    confusions: [
+      ["subscription_inquiry.status_due_amount", "subscription_inquiry.status_due_date", 29, 8],
+      ["shipping_issue.manage", "order_issue.manage_cancel", 27, 25],
+      ["single_item_query.product_question", "purchase_dispute.out_of_stock_one_item", 24, 17],
+      ["shipping_issue.manage", "manage_account.manage_change_address", 18, 15],
+      ["purchase_dispute.promo_code_out_of_date", "purchase_dispute.promo_code_invalid", 17, 7],
+      ["storewide_query.policy", "subscription_inquiry.status_questions", 17, 0],
+      ["storewide_query.pricing", "single_item_query.product_question", 15, 6],
+      ["shipping_issue.status", "order_issue.status_mystery_fee", 14, 8]
+    ],
+    volume: { nSmall: 3000, nFull: 8030, human: [[91.7, 0.4], [94.1, 0.3]], opus2: [[89.0, 0.8], [90.3, 0.3]], opus1: [85.2, 0.6], teacher: 91.2 },
+    calib: { uncal: 0.080, train: 0.062, human: 0.023, ref: 0.013, cov: 79.4, accCov: 95.9 },
+    agree: { rate: 94.9, accAgree: 92.6, accDis: 51.7, accAll: 90.5, errShare: 26.0, filtered: 89.3, unfiltered: 90.3 },
+    opusCost: 3.73,
+    routing: [[0,91.24,null],[5,91.24,100.0],[10,91.24,98.7],[15,91.2,98.2],[20,91.2,98.5],[25,91.2,98.4],[30,91.2,98.1],[35,91.2,98.1],[40,91.2,97.7],[45,91.2,97.6],[50,91.2,97.5],[55,91.2,97.2],[60,91.24,97.0],[65,91.24,96.8],[70,91.3,96.3],[75,91.27,96.1],[80,91.24,95.8],[85,91.2,95.3],[90,91.2,94.1],[95,90.97,92.6],[100,90.31,90.3]],
+    full: [
+      ["ModernBERT", "Human", "3,000", "91.7 ± 0.4", "89.3 ± 0.5", "0.021", "0.021", "80.2 / 98.0"],
+      ["ModernBERT", "Human", "8,034", "94.1 ± 0.3", "93.2 ± 0.4", "0.014", "0.013", "86.7 / 98.1"],
+      ["ModernBERT", "Opus v1", "3,000", "85.2 ± 0.6", "82.4 ± 0.7", "0.077", "0.027", "61.2 / 94.9"],
+      ["ModernBERT", "Opus v2", "3,000", "89.0 ± 0.8", "86.0 ± 0.7", "0.053", "0.023", "73.0 / 95.7"],
+      ["ModernBERT", "Opus v2", "8,030", "90.3 ± 0.3", "89.1 ± 0.6", "0.062", "0.023", "79.4 / 95.9"],
+      ["ModernBERT", "Opus v2 ∩ Sonnet", "7,617", "89.3 ± 0.5", "87.2 ± 0.9", "0.069", "0.022", "77.8 / 95.7"],
+      ["TF-IDF", "Human", "3,000", "88.5", "83.1", "–", "–", "–"],
+      ["TF-IDF", "Human", "8,034", "91.3", "89.0", "–", "–", "–"],
+      ["TF-IDF", "Opus v1", "3,000", "83.8", "79.4", "–", "–", "–"],
+      ["TF-IDF", "Opus v2", "3,000", "86.2", "80.7", "–", "–", "–"],
+      ["TF-IDF", "Opus v2", "8,030", "88.6", "85.8", "–", "–", "–"]
+    ],
+    llm: [
+      ["Opus 5.5 · v2 · medium", "91.2 (flows 94.3)", "89.0", "$3.73"], ["Opus 5.5 · v2 · low", "90.9 (flows 94.4)", "89.3", "$3.39"],
+      ["Opus 5.5 · v1 · medium", "86.3 (flows 91.7)", "83.2", "$2.61"], ["Opus 5.5 · v1 · low", "86.5 (flows 91.6)", "84.3", "$2.13"],
+      ["Sonnet 5.5 · v1 · low", "84.4 (flows 90.8)", "81.4", "$1.26"], ["Haiku 5.5 · v1 · low", "81.6 (flows 88.8)", "77.4", "$0.06"],
+      ["Haiku 4.5 · v1", "81.8 (flows 89.0)", "75.2", "$1.71"]
+    ]
+  }
+};
+const SPEND = [
+  { label: "Opus labels the full pool (exp. B)", v: 56.58, g: "llm" },
+  { label: "Sonnet labels the full pool (exp. D)", v: 36.88, g: "other" },
+  { label: "Round 1: Opus labels + all baselines", v: 17.86, g: "llm" },
+  { label: "Teacher comparison (exp. A)", v: 15.28, g: "llm" }
+];
+const COLORS = { human: "var(--s-human)", llm: "var(--s-llm)", student: "var(--s-student)", tfidf: "var(--s-other)", other: "var(--s-other)" };
+
+let ds = "banking77";
+try { const saved = localStorage.getItem("report-ds"); if (saved && D[saved]) ds = saved; } catch (e) {}
+
+const tip = document.getElementById("tip");
+function showTip(e, html) {
+  tip.innerHTML = html; tip.hidden = false;
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + pad, y = e.clientY + pad;
+  if (x + w > innerWidth - 8) x = e.clientX - w - pad;
+  if (y + h > innerHeight - 8) y = e.clientY - h - pad;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+}
+function hideTip() { tip.hidden = true; }
+function bindTip(el, html) {
+  el.addEventListener("mousemove", e => showTip(e, html));
+  el.addEventListener("mouseleave", hideTip);
+  el.addEventListener("focus", () => { const r = el.getBoundingClientRect(); showTip({ clientX: r.right, clientY: r.top }, html); });
+  el.addEventListener("blur", hideTip);
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* Dot plot with a truncated axis (dots, not bars, so a non-zero axis does not mislead). */
+function dotPlot(el, rows, { min, max, step, ref, refLabel, groups, suffix = "%", extra }) {
+  const pos = v => ((v - min) / (max - min)) * 100;
+  const ticks = []; for (let t = min; t <= max + 1e-9; t += step) ticks.push(t);
+  let html = '<div class="dot">';
+  let lastGroup = null;
+  rows.forEach((r, i) => {
+    if (groups && r.g !== lastGroup && groups[r.g]) { html += `<div class="dot-group">${esc(groups[r.g])}</div>`; lastGroup = r.g; }
+    const color = r.color || COLORS[r.g] || "var(--s-other)";
+    const grid = ticks.map(t => `<i class="grid" style="left:${pos(t)}%"></i>`).join("");
+    const refLine = ref != null ? `<i class="ref" style="left:${pos(ref)}%"></i>` : "";
+    const wh = r.sd ? `<i class="whisker" style="left:${pos(r.acc - r.sd)}%;width:${pos(r.acc + r.sd) - pos(r.acc - r.sd)}%;background:${color}"></i>` : "";
+    const val = `${r.acc.toFixed(1)}${suffix}${r.sd ? " ± " + r.sd.toFixed(1) : ""}${extra ? extra(r) : ""}`;
+    html += `<div class="dot-row hit"><div class="dot-label">${esc(r.label)}</div><div class="track">${grid}${refLine}${wh}<span class="mark" tabindex="0" data-i="${i}" style="left:${pos(r.acc)}%;background:${color}${r.dim ? ";opacity:.55" : ""}"></span><span class="val num${pos(r.acc) > 62 ? " left" : ""}" style="left:${pos(r.acc)}%">${val}</span></div></div>`;
+  });
+  html += `<div class="axis-row"><div></div><div class="axis">${ticks.map(t => `<span style="left:${pos(t)}%">${t}</span>`).join("")}</div></div>`;
+  if (ref != null && refLabel) html += `<div class="axis-row"><div></div><div class="axis" style="height:auto"><span style="left:${pos(ref)}%;white-space:nowrap">↑ ${esc(refLabel)}</span></div></div>`;
+  html += "</div>";
+  el.innerHTML = html;
+  el.querySelectorAll(".mark").forEach(m => {
+    const r = rows[+m.dataset.i];
+    bindTip(m, `<strong>${esc(r.label)}</strong><br>Accuracy ${r.acc.toFixed(1)}%${r.sd ? " (± " + r.sd.toFixed(1) + ", 3 seeds)" : ""}${r.note ? "<br>" + esc(r.note) : ""}`);
+  });
+}
+
+/* Zero-based horizontal bars. */
+function barList(el, rows, { max, fmt, labelWidth }) {
+  el.innerHTML = rows.map((r, i) => `<div class="bar-row"><div class="dot-label">${esc(r.label)}</div><div class="bar-track"><span class="bar" tabindex="0" data-i="${i}" style="width:${(r.v / max) * 82}%;background:${r.color || COLORS[r.g]}"></span><span class="val num" style="left:${(r.v / max) * 82}%">${fmt(r.v)}</span></div></div>`).join("");
+  el.querySelectorAll(".bar").forEach(b => { const r = rows[+b.dataset.i]; bindTip(b, `<strong>${esc(r.label)}</strong><br>${fmt(r.v)}${r.note ? "<br>" + esc(r.note) : ""}`); });
+}
+
+function renderRound1() {
+  const d = D[ds];
+  dotPlot(document.getElementById("chart-round1"), d.round1, {
+    min: 70, max: 96, step: 5,
+    groups: { human: "TRAINED ON HUMAN LABELS (REFERENCE)", llm: "LLM ZERO-SHOT (NO TRAINING)", student: "STUDENT TRAINED ON ROUND-1 OPUS LABELS", tfidf: "CLASSIC METHOD" }
+  });
+}
+
+function renderTeacher() {
+  const d = D[ds];
+  const rows = d.teacher.map(t => ({ label: t.label, acc: t.acc, color: t.pick ? "var(--s-llm)" : "var(--s-other)", note: `About $${t.cost.toFixed(2)} per 1,000 tickets${t.pick ? "; chosen as the teacher" : ""}`, cost: t.cost }));
+  dotPlot(document.getElementById("chart-teacher"), rows, { min: 84, max: 94, step: 2, extra: r => ` · $${r.cost.toFixed(2)}/1k` });
+}
+
+function renderConfusions() {
+  const d = D[ds];
+  const t = document.getElementById("table-confusions");
+  t.innerHTML = `<thead><tr><th>True label</th><th>Predicted as</th><th class="n">v1 errors</th><th class="n">v2 errors</th><th class="n">Change</th></tr></thead><tbody>` +
+    d.confusions.map(([g, p, a, b]) => `<tr><td><code>${esc(g)}</code></td><td><code>${esc(p)}</code></td><td class="n">${a}</td><td class="n">${b}</td><td class="n">${b < a ? "−" + Math.round((1 - b / a) * 100) + "%" : "0%"}</td></tr>`).join("") + "</tbody>";
+}
+
+function renderVolume() {
+  const d = D[ds].volume;
+  const W = 640, H = 300, L = 56, R = 210, T = 20, B = 40;
+  const ymin = 80, ymax = 96;
+  const x = [L + 40, W - R];
+  const y = v => T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Student accuracy vs amount of training data">`;
+  for (let t = ymin; t <= ymax; t += 4) s += `<line x1="${L}" x2="${W - R + 10}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`;
+  s += `<text x="${x[0]}" y="${H - 14}" text-anchor="middle">3,000 tickets</text><text x="${x[1]}" y="${H - 14}" text-anchor="middle">All ${d.nFull.toLocaleString()}</text>`;
+  s += `<line x1="${L}" x2="${W - R + 10}" y1="${y(d.teacher)}" y2="${y(d.teacher)}" stroke="var(--ink-3)"/><text class="lbl" x="${W - R + 16}" y="${y(d.teacher) + 4}" style="fill:var(--ink-2)">Teacher (Opus) ${d.teacher.toFixed(1)}%</text>`;
+  const series = [["human", "var(--s-human)", d.human, "Human labels"], ["opus2", "var(--s-student)", d.opus2, "Opus labels v2"]];
+  const endLabels = [];
+  series.forEach(([k, c, pts, name]) => {
+    s += `<line x1="${x[0]}" x2="${x[1]}" y1="${y(pts[0][0])}" y2="${y(pts[1][0])}" stroke="${c}" stroke-width="2"/>`;
+    pts.forEach(([v, sd], i) => {
+      s += `<line x1="${x[i]}" x2="${x[i]}" y1="${y(v - sd)}" y2="${y(v + sd)}" stroke="${c}" stroke-width="2" opacity=".6"/>`;
+      s += `<circle class="pt" cx="${x[i]}" cy="${y(v)}" r="6" fill="${c}" stroke="var(--surface)" stroke-width="2" tabindex="0" data-tip="${esc(name)} · ${i ? "all" : "3,000"}: ${v.toFixed(1)}% ± ${sd.toFixed(1)}"/>`;
+      if (i === 0) s += `<text x="${x[0] - 12}" y="${y(v) + 4}" text-anchor="end" style="fill:var(--ink)">${v.toFixed(1)}</text>`;
+    });
+    endLabels.push({ y: y(pts[1][0]), text: `${name} ${pts[1][0].toFixed(1)}%`, c });
+  });
+  // keep end labels apart from each other and from the teacher label
+  endLabels.sort((a, b) => a.y - b.y);
+  const taken = [y(d.teacher)];
+  endLabels.forEach(l => { let yy = l.y; taken.forEach(t => { if (Math.abs(yy - t) < 16) yy = t + (yy >= t ? 16 : -16); }); taken.push(yy); s += `<text class="lbl" x="${x[1] + 14}" y="${yy + 4}">${esc(l.text)}</text>`; });
+  const [v1, sd1] = d.opus1;
+  s += `<circle class="pt" cx="${x[0]}" cy="${y(v1)}" r="6" fill="var(--s-other)" stroke="var(--surface)" stroke-width="2" tabindex="0" data-tip="Round-1 Opus labels (v1) · 3,000: ${v1.toFixed(1)}% ± ${sd1.toFixed(1)}"/><text x="${x[0] - 12}" y="${y(v1) + 4}" text-anchor="end" style="fill:var(--ink)">${v1.toFixed(1)}</text>`;
+  s += `</svg>`;
+  const el = document.getElementById("chart-volume");
+  el.innerHTML = s;
+  el.querySelectorAll(".pt").forEach(p => bindTip(p, esc(p.dataset.tip)));
+}
+
+function renderCalib() {
+  const el = document.getElementById("chart-calib");
+  el.innerHTML = ["banking77", "abcd"].map(k => `<div class="panel"><div class="panel-title">${D[k].name}</div><div class="bars" data-calib="${k}"></div><div class="dot-label">After calibration, <strong class="num">${D[k].calib.cov}%</strong> of tickets have confidence ≥ 0.9, and they are <strong class="num">${D[k].calib.accCov}%</strong> accurate</div></div>`).join("");
+  el.querySelectorAll("[data-calib]").forEach(b => {
+    const c = D[b.dataset.calib].calib;
+    barList(b, [
+      { label: "No calibration", v: c.uncal, color: "var(--s-other)", note: "Raw model probabilities" },
+      { label: "Calibrated on Opus labels", v: c.train, color: "var(--s-other)", note: "The dev labels also come from Opus and carry its errors" },
+      { label: "Calibrated on 300 human labels", v: c.human, color: "var(--s-student)", note: "Stands in for the human review set" },
+      { label: "Reference: human-label model", v: c.ref, color: "var(--s-human)", note: "Trained on all human labels, calibrated on human labels" }
+    ], { max: 0.09, fmt: v => v.toFixed(3) });
+  });
+}
+
+function renderAgree() {
+  const a = D[ds].agree;
+  barList(document.getElementById("chart-agree"), [
+    { label: `Both agree (${a.rate.toFixed(1)}% of tickets)`, v: a.accAgree, color: "var(--s-student)", note: "Accuracy of Opus labels on these tickets" },
+    { label: "All tickets", v: a.accAll, color: "var(--s-other)", note: "Overall accuracy of Opus labels" },
+    { label: `They disagree (${(100 - a.rate).toFixed(1)}% of tickets)`, v: a.accDis, color: "var(--s-llm)", note: `Only ${(100 - a.rate).toFixed(1)}% of tickets, but ${a.errShare}% of Opus errors` }
+  ], { max: 100, fmt: v => v.toFixed(1) + "%" });
+}
+
+function renderRouting() {
+  const d = D[ds];
+  const share = +document.getElementById("share").value;
+  const row = d.routing.find(r => r[0] === share);
+  const allOpus = d.routing[0][1];
+  document.getElementById("share-label").textContent = share + "%";
+  document.getElementById("ro-overall").textContent = row[1].toFixed(1) + "%";
+  document.getElementById("ro-overall-c").textContent = `All Opus: ${allOpus.toFixed(1)}% (${(row[1] - allOpus >= 0 ? "+" : "") + (row[1] - allOpus).toFixed(1)})`;
+  document.getElementById("ro-student").textContent = row[2] == null ? "–" : row[2].toFixed(1) + "%";
+  const calls = Math.round(10000 * (1 - share / 100));
+  document.getElementById("ro-calls").textContent = calls.toLocaleString();
+  document.getElementById("ro-calls-c").textContent = `All Opus: 10,000`;
+  document.getElementById("ro-cost").textContent = "$" + (calls / 1000 * d.opusCost).toFixed(1);
+  document.getElementById("ro-cost-c").textContent = `All Opus: $${(10 * d.opusCost).toFixed(1)}`;
+  document.getElementById("arch-share-hi").textContent = `about ${share}%`;
+  document.getElementById("arch-share-lo").textContent = `about ${100 - share}%`;
+
+  const W = 640, H = 280, L = 48, R = 20, T = 16, B = 36, ymin = 88, ymax = 100;
+  const X = v => L + (v / 100) * (W - L - R), Y = v => T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Student share vs accuracy">`;
+  for (let t = ymin; t <= ymax; t += 2) s += `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--rule)"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${t}%</text>`;
+  for (let t = 0; t <= 100; t += 20) s += `<text x="${X(t)}" y="${H - 14}" text-anchor="middle">${t}%</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${Y(allOpus)}" y2="${Y(allOpus)}" stroke="var(--s-llm)" stroke-width="1.5"/>`;
+  const path = (idx) => d.routing.filter(r => r[idx] != null).map((r, i) => `${i ? "L" : "M"}${X(r[0]).toFixed(1)},${Y(Math.max(ymin, r[idx])).toFixed(1)}`).join("");
+  s += `<path d="${path(2)}" fill="none" stroke="var(--s-student)" stroke-width="2"/>`;
+  s += `<path d="${path(1)}" fill="none" stroke="var(--s-human)" stroke-width="2"/>`;
+  s += `<line x1="${X(share)}" x2="${X(share)}" y1="${T}" y2="${H - B}" stroke="var(--ink-3)"/>`;
+  if (row[2] != null) s += `<circle cx="${X(share)}" cy="${Y(row[2])}" r="5" fill="var(--s-student)" stroke="var(--surface)" stroke-width="2"/>`;
+  s += `<circle cx="${X(share)}" cy="${Y(row[1])}" r="5" fill="var(--s-human)" stroke="var(--surface)" stroke-width="2"/>`;
+  s += `<text x="${W - R}" y="${H - 2}" text-anchor="end">Share handled by the student →</text>`;
+  s += `<rect class="hitbox" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
+  s += `</svg>`;
+  const el = document.getElementById("chart-routing");
+  el.innerHTML = s;
+  const svg = el.querySelector("svg"), hb = el.querySelector(".hitbox");
+  hb.addEventListener("mousemove", e => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const loc = p.matrixTransform(svg.getScreenCTM().inverse());
+    const sh = Math.max(0, Math.min(100, Math.round(((loc.x - L) / (W - L - R)) * 20) * 5));
+    const r = d.routing.find(q => q[0] === sh);
+    showTip(e, `Student share ${sh}%<br>Overall accuracy ${r[1].toFixed(1)}%${r[2] != null ? "<br>On the student's share " + r[2].toFixed(1) + "%" : ""}`);
+  });
+  hb.addEventListener("mouseleave", hideTip);
+  hb.addEventListener("click", e => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const loc = p.matrixTransform(svg.getScreenCTM().inverse());
+    document.getElementById("share").value = Math.max(0, Math.min(100, Math.round(((loc.x - L) / (W - L - R)) * 20) * 5));
+    renderRouting();
+  });
+}
+
+function renderSpend() {
+  barList(document.getElementById("chart-spend"), SPEND.map(s => ({ label: s.label, v: s.v, g: s.g })), { max: 60, fmt: v => "$" + v.toFixed(2) });
+}
+
+function renderTables() {
+  const d = D[ds];
+  document.getElementById("table-full").innerHTML = `<thead><tr><th>Method</th><th>Training labels</th><th class="n">Training size</th><th class="n">Accuracy %</th><th class="n">Macro-F1 %</th><th class="n">ECE (Opus-label calib.)</th><th class="n">ECE (human-300 calib.)</th><th class="n">Coverage / acc. @≥0.9 %</th></tr></thead><tbody>` +
+    d.full.map(r => `<tr>${r.map((c, i) => `<td class="${i >= 2 ? "n" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  document.getElementById("table-llm").innerHTML = `<thead><tr><th>Model · prompt · effort</th><th class="n">Accuracy %</th><th class="n">Macro-F1 %</th><th class="n">Cost per 1k</th></tr></thead><tbody>` +
+    d.llm.map(r => `<tr>${r.map((c, i) => `<td class="${i ? "n" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+}
+
+function renderToggles() {
+  document.querySelectorAll("[data-ds-toggle]").forEach(g => {
+    g.innerHTML = Object.keys(D).map(k => `<button type="button" data-ds="${k}" aria-pressed="${k === ds}">${D[k].name}</button>`).join("");
+  });
+}
+function renderAll() {
+  renderToggles(); renderRound1(); renderTeacher(); renderConfusions(); renderVolume(); renderAgree(); renderRouting(); renderTables();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ds]");
+  if (!b) return;
+  ds = b.dataset.ds;
+  try { localStorage.setItem("report-ds", ds); } catch (err) {}
+  renderAll();
+});
+document.getElementById("share").addEventListener("input", renderRouting);
+renderCalib(); renderSpend(); renderAll();
+
+// Highlight the current section in the contents rail
+const links = [...document.querySelectorAll("nav.toc a")];
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id)); });
+}, { rootMargin: "-20% 0px -70% 0px" });
+document.querySelectorAll("main > section").forEach(s => io.observe(s));
+</script>

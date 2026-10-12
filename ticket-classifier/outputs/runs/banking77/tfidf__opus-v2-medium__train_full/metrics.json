@@ -1,0 +1,82 @@
+{
+  "run": "tfidf__opus-v2-medium__train_full",
+  "dataset": "banking77",
+  "labels": "opus-v2-medium",
+  "train_split": "train_full",
+  "n_train": 9503,
+  "majority": {
+    "test": {
+      "n": 3080,
+      "accuracy": 0.012987012987012988,
+      "macro_f1": 0.000333000333000333
+    }
+  },
+  "tfidf_logreg": {
+    "test": {
+      "n": 3080,
+      "accuracy": 0.8564935064935065,
+      "macro_f1": 0.8560617898751306,
+      "ece": 0.13069671896080048,
+      "coverage": [
+        {
+          "threshold": 0.5,
+          "coverage": 0.7866883116883117,
+          "accuracy_on_covered": 0.9290136194799835
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.6311688311688312,
+          "accuracy_on_covered": 0.9614197530864198
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.525974025974026,
+          "accuracy_on_covered": 0.9734567901234568
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.3577922077922078,
+          "accuracy_on_covered": 0.985480943738657
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.22694805194805195,
+          "accuracy_on_covered": 0.9928469241773963
+        }
+      ]
+    },
+    "test_llm": {
+      "n": 1000,
+      "accuracy": 0.861,
+      "macro_f1": 0.8594932055410244,
+      "ece": 0.13373333973447,
+      "coverage": [
+        {
+          "threshold": 0.5,
+          "coverage": 0.792,
+          "accuracy_on_covered": 0.9318181818181818
+        },
+        {
+          "threshold": 0.7,
+          "coverage": 0.628,
+          "accuracy_on_covered": 0.9601910828025477
+        },
+        {
+          "threshold": 0.8,
+          "coverage": 0.522,
+          "accuracy_on_covered": 0.9770114942528736
+        },
+        {
+          "threshold": 0.9,
+          "coverage": 0.359,
+          "accuracy_on_covered": 0.9832869080779945
+        },
+        {
+          "threshold": 0.95,
+          "coverage": 0.237,
+          "accuracy_on_covered": 0.9915611814345991
+        }
+      ]
+    }
+  }
+}
