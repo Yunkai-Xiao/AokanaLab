@@ -84,6 +84,7 @@
   },
   "configs": {
     "msp|gen": {
+      "n_runs": 3,
       "alert_size": 4.0,
       "detection_rate": 0.8333333333333334,
       "median_complaints": 30.666666666666668,
@@ -91,6 +92,7 @@
       "flag_rate_known": 0.15444990222747682
     },
     "energy|gen": {
+      "n_runs": 3,
       "alert_size": 4.0,
       "detection_rate": 0.7999999999999999,
       "median_complaints": 31.333333333333332,
@@ -98,6 +100,7 @@
       "flag_rate_known": 0.15787340915385556
     },
     "maha|gen": {
+      "n_runs": 3,
       "alert_size": 4.0,
       "detection_rate": 0.7333333333333334,
       "median_complaints": 27.166666666666668,
@@ -105,6 +108,7 @@
       "flag_rate_known": 0.16198868620304097
     },
     "knn_gen|gen": {
+      "n_runs": 3,
       "alert_size": 4.0,
       "detection_rate": 0.41111111111111115,
       "median_complaints": 25.0,
@@ -112,6 +116,7 @@
       "flag_rate_known": 0.19355830391927428
     },
     "combo|gen": {
+      "n_runs": 3,
       "alert_size": 4.0,
       "detection_rate": 0.5111111111111111,
       "median_complaints": 30.666666666666668,
@@ -119,6 +124,7 @@
       "flag_rate_known": 0.15876432951332256
     },
     "msp|clf": {
+      "n_runs": 3,
       "alert_size": 4.0,
       "detection_rate": 1.0,
       "median_complaints": 12.666666666666666,
@@ -126,11 +132,20 @@
       "flag_rate_known": 0.15444990222747682
     },
     "knn_clf|clf": {
+      "n_runs": 3,
       "alert_size": 4.0,
       "detection_rate": 0.9888888888888889,
       "median_complaints": 15.333333333333334,
       "median_windows": 5.0,
       "flag_rate_known": 0.17803821301957382
+    },
+    "llm_none|gen": {
+      "n_runs": 1,
+      "alert_size": 4.0,
+      "detection_rate": 0.06666666666666667,
+      "median_complaints": 40.5,
+      "median_windows": 8.5,
+      "flag_rate_known": 0.009237875288683603
     }
   },
   "volume_baseline": {

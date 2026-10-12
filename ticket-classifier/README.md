@@ -6,6 +6,7 @@ and recommends a production design: a ModernBERT student handles ~80% of tickets
 and ~300 human-reviewed tickets per round calibrate and evaluate the model.
 
 - **Report** (narrative, charts, recommendation): [`report/index.html`](report/index.html)
+- **Follow-up: new-issue detection** (do new complaint types surface on their own?): [`NOVELTY.md`](NOVELTY.md)
 - **All numbers**: [`outputs/report.md`](outputs/report.md) and [`outputs/report_data.json`](outputs/report_data.json)
 
 | Dataset | Content | Intents |

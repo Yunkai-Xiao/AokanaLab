@@ -1,0 +1,2475 @@
+{
+  "run": "tfidf__holdout0",
+  "dataset": "banking77",
+  "holdout": [
+    "automatic_top_up",
+    "exchange_rate",
+    "get_disposable_virtual_card",
+    "pending_transfer",
+    "receiving_money",
+    "reverted_card_payment?",
+    "topping_up_by_card",
+    "transfer_into_account"
+  ],
+  "test_known_accuracy": 0.8634057971014493,
+  "per_ticket": {
+    "msp": {
+      "auroc": 0.8459378265412749,
+      "recall_novel_at_flag": 0.5940438871473355,
+      "fpr_known_at_flag": 0.11775362318840579
+    },
+    "energy": {
+      "auroc": 0.7472422879469356,
+      "recall_novel_at_flag": 0.4161442006269592,
+      "fpr_known_at_flag": 0.1246376811594203
+    },
+    "maha": {
+      "auroc": 0.6068353607287265,
+      "recall_novel_at_flag": 0.25940438871473354,
+      "fpr_known_at_flag": 0.1463768115942029
+    },
+    "knn_clf": {
+      "auroc": 0.6594103516423606,
+      "recall_novel_at_flag": 0.25391849529780564,
+      "fpr_known_at_flag": 0.10543478260869565
+    },
+    "knn_gen": {
+      "auroc": 0.7566997751124438,
+      "recall_novel_at_flag": 0.4122257053291536,
+      "fpr_known_at_flag": 0.10760869565217392
+    },
+    "combo": {
+      "auroc": 0.8402493355594931,
+      "recall_novel_at_flag": 0.5352664576802508,
+      "fpr_known_at_flag": 0.10289855072463767
+    }
+  },
+  "cascade": {
+    "novel_confident_share": 0.14890282131661442,
+    "known_confident_share": 0.6992753623188406
+  },
+  "stream": {
+    "window": 300,
+    "ramp_step": 2,
+    "burn_in": 4,
+    "span": 3,
+    "flag_quantile": 0.85,
+    "new_burst": 0.5,
+    "fa_target": 0.01
+  },
+  "configs": {
+    "msp|gen": {
+      "operating_point": {
+        "alert_size": 5,
+        "false_alarm_rate": 0.0017857142857142857,
+        "detection_rate": 0.975,
+        "median_complaints": 42.0,
+        "median_windows": 6.0
+      },
+      "curve": [
+        {
+          "alert_size": 4,
+          "false_alarm_rate": 0.0125,
+          "detection_rate": 0.975,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 5,
+          "false_alarm_rate": 0.0017857142857142857,
+          "detection_rate": 0.975,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 6,
+          "false_alarm_rate": 0.0017857142857142857,
+          "detection_rate": 0.975,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 7,
+          "false_alarm_rate": 0.0017857142857142857,
+          "detection_rate": 0.95,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 8,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.925,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 9,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.9,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 10,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.9,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 11,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.9,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 12,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.9,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 13,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.85,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 14,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.85,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 15,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.85,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 16,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.85,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 17,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.85,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 18,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.8,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 19,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.8,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 20,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.775,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 21,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.75,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 22,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.75,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 23,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.7,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 24,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.7,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 25,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.65,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 26,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.55,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 27,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.475,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 28,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.475,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 29,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.35,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 30,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 31,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.275,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 32,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.25,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 33,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.25,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 34,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.25,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 35,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.25,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 36,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.2,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 37,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.2,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 38,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.175,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 39,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 40,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 41,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 42,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 43,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 44,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 45,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 46,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 47,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 48,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 49,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 50,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 51,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 52,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 53,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 54,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 55,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 56,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 57,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 58,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 59,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 60,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        }
+      ],
+      "flag_rate_known": 0.11521739130434783
+    },
+    "energy|gen": {
+      "operating_point": {
+        "alert_size": 8,
+        "false_alarm_rate": 0.0,
+        "detection_rate": 0.55,
+        "median_complaints": 30.0,
+        "median_windows": 5.0
+      },
+      "curve": [
+        {
+          "alert_size": 4,
+          "false_alarm_rate": 0.02142857142857143,
+          "detection_rate": 0.6,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 5,
+          "false_alarm_rate": 0.017857142857142856,
+          "detection_rate": 0.6,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 6,
+          "false_alarm_rate": 0.010714285714285714,
+          "detection_rate": 0.6,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 7,
+          "false_alarm_rate": 0.010714285714285714,
+          "detection_rate": 0.575,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 8,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.55,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 9,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.525,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 10,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.475,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 11,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.475,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 12,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.475,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 13,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.475,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 14,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.425,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 15,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.425,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 16,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.35,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 17,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.35,
+          "median_complaints": 49.0,
+          "median_windows": 6.5
+        },
+        {
+          "alert_size": 18,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 19,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 20,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 21,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 22,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 23,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 24,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 25,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.3,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 26,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.25,
+          "median_complaints": 64.0,
+          "median_windows": 7.5
+        },
+        {
+          "alert_size": 27,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.225,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 28,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.225,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 29,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.2,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 30,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.2,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 31,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.15,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 32,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 33,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 34,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 35,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 36,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 37,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 38,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 39,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 40,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 41,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 42,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 43,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 91.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 44,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 91.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 45,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 91.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 46,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 91.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 47,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 48,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 49,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 50,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 51,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 52,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 53,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 54,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 55,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 56,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 57,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 58,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 59,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 60,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        }
+      ],
+      "flag_rate_known": 0.12971014492753624
+    },
+    "maha|gen": {
+      "operating_point": {
+        "alert_size": 13,
+        "false_alarm_rate": 0.007142857142857143,
+        "detection_rate": 0.425,
+        "median_complaints": 72.0,
+        "median_windows": 8.0
+      },
+      "curve": [
+        {
+          "alert_size": 4,
+          "false_alarm_rate": 0.11964285714285715,
+          "detection_rate": 0.575,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 5,
+          "false_alarm_rate": 0.11964285714285715,
+          "detection_rate": 0.575,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 6,
+          "false_alarm_rate": 0.11964285714285715,
+          "detection_rate": 0.575,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 7,
+          "false_alarm_rate": 0.11964285714285715,
+          "detection_rate": 0.575,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 8,
+          "false_alarm_rate": 0.11785714285714285,
+          "detection_rate": 0.55,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 9,
+          "false_alarm_rate": 0.10535714285714286,
+          "detection_rate": 0.55,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 10,
+          "false_alarm_rate": 0.0625,
+          "detection_rate": 0.525,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 11,
+          "false_alarm_rate": 0.0375,
+          "detection_rate": 0.425,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 12,
+          "false_alarm_rate": 0.0125,
+          "detection_rate": 0.425,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 13,
+          "false_alarm_rate": 0.007142857142857143,
+          "detection_rate": 0.425,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 14,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.4,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 15,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.375,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 16,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 17,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.3,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 18,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.3,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 19,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.3,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 20,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.275,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 21,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.225,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 22,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.2,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 23,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.175,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 24,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.175,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 25,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.15,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 26,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 27,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 28,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 29,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 30,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 31,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 32,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 33,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 34,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 35,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 36,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 37,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.0,
+          "median_complaints": null,
+          "median_windows": null
+        }
+      ],
+      "flag_rate_known": 0.15217391304347827
+    },
+    "knn_gen|gen": {
+      "operating_point": {
+        "alert_size": 4,
+        "false_alarm_rate": 0.0,
+        "detection_rate": 0.75,
+        "median_complaints": 30.0,
+        "median_windows": 5.0
+      },
+      "curve": [
+        {
+          "alert_size": 4,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.75,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 5,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.725,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 6,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.725,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 7,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.725,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 8,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.7,
+          "median_complaints": 36.0,
+          "median_windows": 5.5
+        },
+        {
+          "alert_size": 9,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.7,
+          "median_complaints": 36.0,
+          "median_windows": 5.5
+        },
+        {
+          "alert_size": 10,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.7,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 11,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.675,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 12,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.625,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 13,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.625,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 14,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.575,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 15,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.575,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 16,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.575,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 17,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.55,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 18,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.55,
+          "median_complaints": 64.0,
+          "median_windows": 7.5
+        },
+        {
+          "alert_size": 19,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.525,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 20,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.5,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 21,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.5,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 22,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.475,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 23,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.475,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 24,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.475,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 25,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.4,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 26,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.375,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 27,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.35,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 28,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.3,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 29,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.275,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 30,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.2,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 31,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 32,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 33,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 34,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 35,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 36,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 37,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 38,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 39,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 40,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 41,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 42,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 43,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 44,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 45,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 46,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 47,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 48,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.0,
+          "median_complaints": null,
+          "median_windows": null
+        }
+      ],
+      "flag_rate_known": 0.10942028985507246
+    },
+    "combo|gen": {
+      "operating_point": {
+        "alert_size": 4,
+        "false_alarm_rate": 0.0,
+        "detection_rate": 0.825,
+        "median_complaints": 30.0,
+        "median_windows": 5.0
+      },
+      "curve": [
+        {
+          "alert_size": 4,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.825,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 5,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.8,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 6,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.8,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 7,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.8,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 8,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.8,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 9,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.725,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 10,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.7,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 11,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.675,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 12,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.625,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 13,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.6,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 14,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.6,
+          "median_complaints": 36.0,
+          "median_windows": 5.5
+        },
+        {
+          "alert_size": 15,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.55,
+          "median_complaints": 30.0,
+          "median_windows": 5.0
+        },
+        {
+          "alert_size": 16,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.525,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 17,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.5,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 18,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.5,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 19,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.5,
+          "median_complaints": 42.0,
+          "median_windows": 6.0
+        },
+        {
+          "alert_size": 20,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.5,
+          "median_complaints": 49.0,
+          "median_windows": 6.5
+        },
+        {
+          "alert_size": 21,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.5,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 22,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.5,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 23,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.5,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 24,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.5,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 25,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.45,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 26,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.45,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 27,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.425,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 28,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.425,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 29,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.425,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 30,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.4,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 31,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.375,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 32,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 33,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.275,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 34,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.225,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 35,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.225,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 36,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.175,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 37,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.175,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 38,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 39,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 40,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 41,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 42,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 43,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 44,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 45,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 46,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 47,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 48,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 49,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 81.0,
+          "median_windows": 8.5
+        },
+        {
+          "alert_size": 50,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 51,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 52,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 53,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 54,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 55,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 56,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 57,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 58,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.0,
+          "median_complaints": null,
+          "median_windows": null
+        }
+      ],
+      "flag_rate_known": 0.10072463768115943
+    },
+    "msp|clf": {
+      "operating_point": {
+        "alert_size": 4,
+        "false_alarm_rate": 0.007142857142857143,
+        "detection_rate": 0.925,
+        "median_complaints": 56.0,
+        "median_windows": 7.0
+      },
+      "curve": [
+        {
+          "alert_size": 4,
+          "false_alarm_rate": 0.007142857142857143,
+          "detection_rate": 0.925,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 5,
+          "false_alarm_rate": 0.0035714285714285713,
+          "detection_rate": 0.925,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 6,
+          "false_alarm_rate": 0.0035714285714285713,
+          "detection_rate": 0.925,
+          "median_complaints": 56.0,
+          "median_windows": 7.0
+        },
+        {
+          "alert_size": 7,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.9,
+          "median_complaints": 64.0,
+          "median_windows": 7.5
+        },
+        {
+          "alert_size": 8,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.9,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 9,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.875,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 10,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.825,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 11,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.8,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 12,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.775,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 13,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.75,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 14,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.675,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 15,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.65,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 16,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.625,
+          "median_complaints": 72.0,
+          "median_windows": 8.0
+        },
+        {
+          "alert_size": 17,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.6,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 18,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.575,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 19,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.575,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 20,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.55,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 21,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.55,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 22,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.55,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 23,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.525,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 24,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.525,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 25,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.475,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 26,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.45,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 27,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.4,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 28,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.375,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 29,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.35,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 30,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.35,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 31,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 32,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.3,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 33,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.3,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 34,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.3,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 35,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.25,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 36,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.25,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 37,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.25,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 38,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.25,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 39,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.175,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 40,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.175,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 41,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.175,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 42,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.15,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 43,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.15,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 44,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.15,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 45,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.15,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 46,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 47,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 48,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 49,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 50,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 51,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 52,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 53,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 54,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 55,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 56,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 57,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 58,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 59,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 60,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        }
+      ],
+      "flag_rate_known": 0.11521739130434783
+    },
+    "knn_clf|clf": {
+      "operating_point": {
+        "alert_size": 4,
+        "false_alarm_rate": 0.0,
+        "detection_rate": 0.375,
+        "median_complaints": 90.0,
+        "median_windows": 9.0
+      },
+      "curve": [
+        {
+          "alert_size": 4,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.375,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 5,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.375,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 6,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.375,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 7,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.35,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 8,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.325,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 9,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.3,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 10,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.275,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 11,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.25,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 12,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.225,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 13,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.175,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 14,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.15,
+          "median_complaints": 100.0,
+          "median_windows": 9.5
+        },
+        {
+          "alert_size": 15,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 16,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 17,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 90.0,
+          "median_windows": 9.0
+        },
+        {
+          "alert_size": 18,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 19,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.125,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 20,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 21,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 22,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 23,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 24,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.1,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 25,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.075,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 26,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 27,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.05,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 28,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 29,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.025,
+          "median_complaints": 110.0,
+          "median_windows": 10.0
+        },
+        {
+          "alert_size": 30,
+          "false_alarm_rate": 0.0,
+          "detection_rate": 0.0,
+          "median_complaints": null,
+          "median_windows": null
+        }
+      ],
+      "flag_rate_known": 0.10652173913043478
+    }
+  },
+  "volume_baseline": {
+    "threshold": 45.0,
+    "detection_rate": 0.95,
+    "median_complaints": 56.0
+  }
+}

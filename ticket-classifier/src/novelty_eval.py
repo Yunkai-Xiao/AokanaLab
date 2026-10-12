@@ -299,20 +299,22 @@ def collect_alerts(op, nulls, inj, ids, gold, conf) -> dict:
 
 
 def summarize(dataset: str, backend: str, runs: list[dict]) -> None:
-    keys = [k for k in runs[0]["configs"] if all(k in r["configs"] for r in runs)]
+    keys = list(dict.fromkeys(k for r in runs for k in r["configs"]))  # LLM flags may exist for some runs only
 
     def mean(xs):
         xs = [x for x in xs if x is not None]
         return float(np.mean(xs)) if xs else None
     table = {}
     for k in keys:
-        ops = [r["configs"][k]["operating_point"] for r in runs]
+        with_k = [r for r in runs if k in r["configs"]]
+        ops = [r["configs"][k]["operating_point"] for r in with_k]
         table[k] = {
+            "n_runs": len(with_k),
             "alert_size": mean([o and o["alert_size"] for o in ops]),
             "detection_rate": mean([o["detection_rate"] if o else 0.0 for o in ops]),
             "median_complaints": mean([o and o["median_complaints"] for o in ops]),
             "median_windows": mean([o and o["median_windows"] for o in ops]),
-            "flag_rate_known": mean([r["configs"][k]["flag_rate_known"] for r in runs]),
+            "flag_rate_known": mean([r["configs"][k]["flag_rate_known"] for r in with_k]),
         }
     scores = sorted({s for r in runs for s in r["per_ticket"]})
     per_ticket = {}
@@ -350,14 +352,14 @@ def summarize(dataset: str, backend: str, runs: list[dict]) -> None:
               f"grows by {RAMP_STEP[dataset]} tickets per window "
               f"({100 * RAMP_STEP[dataset] / st['window']:.1f}% of traffic in its first window). "
               f"Alert size chosen for <= {100 * st['fa_target']:.0f}% false-alarm windows on streams without a new intent.", "",
-              "| Flag | Cluster on | Alert size | Detected | Complaints before alert (median) | Windows after start |",
-              "|---|---|---|---|---|---|"]
+              "| Flag | Cluster on | Alert size | Detected | Complaints before alert (median) | Windows after start | Holdout sets |",
+              "|---|---|---|---|---|---|---|"]
     for k, m in table.items():
         flag, emb = k.split("|")
         fmt = lambda x, f: "–" if x is None else f.format(x)  # noqa: E731
         lines.append(f"| {SCORE_NAMES[flag]} | {'general' if emb == 'gen' else 'student'} | "
                      f"{fmt(m['alert_size'], '{:.0f}')} | {fmt(m['detection_rate'] and 100 * m['detection_rate'], '{:.0f}%')} | "
-                     f"{fmt(m['median_complaints'], '{:.0f}')} | {fmt(m['median_windows'], '{:.1f}')} |")
+                     f"{fmt(m['median_complaints'], '{:.0f}')} | {fmt(m['median_windows'], '{:.1f}')} | {m['n_runs']} |")
     vb = summary["volume_baseline"]
     if vb["detection_rate"] is not None:
         lines += ["", f"Volume baseline (alert when low-confidence tickets in a window exceed the 99th percentile of "
@@ -373,11 +375,15 @@ def main() -> None:
     ap.add_argument("--backend", default="bert")
     ap.add_argument("--holdouts", default="*", help='e.g. "0" to evaluate one holdout set only')
     ap.add_argument("--configs", default=None, help='comma-separated subset, e.g. "msp|gen,combo|gen"')
+    ap.add_argument("--summary-only", action="store_true", help="rebuild the summary from existing results.json")
     args = ap.parse_args()
     wanted = args.configs.split(",") if args.configs else None
     run_dirs = sorted((NOVELTY_DIR / args.dataset).glob(f"{args.backend}__holdout{args.holdouts}"))
     runs = []
     for d in run_dirs:
+        if args.summary_only:
+            runs.append(json.loads((d / "results.json").read_text(encoding="utf-8")))
+            continue
         print(f"evaluating {d.name} ...")
         runs.append(evaluate_run(d, args.dataset, wanted))
     summarize(args.dataset, args.backend, runs)

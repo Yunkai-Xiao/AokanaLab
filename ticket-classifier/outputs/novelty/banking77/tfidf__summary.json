@@ -1,0 +1,150 @@
+{
+  "dataset": "banking77",
+  "backend": "tfidf",
+  "runs": [
+    "tfidf__holdout0",
+    "tfidf__holdout1",
+    "tfidf__holdout2"
+  ],
+  "holdouts": {
+    "tfidf__holdout0": [
+      "automatic_top_up",
+      "exchange_rate",
+      "get_disposable_virtual_card",
+      "pending_transfer",
+      "receiving_money",
+      "reverted_card_payment?",
+      "topping_up_by_card",
+      "transfer_into_account"
+    ],
+    "tfidf__holdout1": [
+      "beneficiary_not_allowed",
+      "card_not_working",
+      "card_payment_not_recognised",
+      "exchange_charge",
+      "top_up_by_card_charge",
+      "top_up_limits",
+      "transaction_charged_twice",
+      "virtual_card_not_working"
+    ],
+    "tfidf__holdout2": [
+      "balance_not_updated_after_cheque_or_cash_deposit",
+      "card_about_to_expire",
+      "card_acceptance",
+      "cash_withdrawal_not_recognised",
+      "declined_cash_withdrawal",
+      "exchange_charge",
+      "get_physical_card",
+      "pending_card_payment"
+    ]
+  },
+  "test_known_accuracy": 0.8629227053140096,
+  "cascade": {
+    "novel_confident_share": 0.05754989470546378,
+    "known_confident_share": 0.4956521739130435
+  },
+  "per_ticket": {
+    "combo": {
+      "auroc": 0.8587885457285447,
+      "recall_novel_at_flag": 0.5424129036290556,
+      "fpr_known_at_flag": 0.10132850241545893
+    },
+    "energy": {
+      "auroc": 0.7953400413227865,
+      "recall_novel_at_flag": 0.48225268204575905,
+      "fpr_known_at_flag": 0.12536231884057972
+    },
+    "knn_clf": {
+      "auroc": 0.6918095071709706,
+      "recall_novel_at_flag": 0.279267914495067,
+      "fpr_known_at_flag": 0.11050724637681159
+    },
+    "knn_gen": {
+      "auroc": 0.7729209428581426,
+      "recall_novel_at_flag": 0.42087058508183167,
+      "fpr_known_at_flag": 0.1106280193236715
+    },
+    "maha": {
+      "auroc": 0.669555027466064,
+      "recall_novel_at_flag": 0.3246818426223308,
+      "fpr_known_at_flag": 0.1532608695652174
+    },
+    "msp": {
+      "auroc": 0.8657930620942201,
+      "recall_novel_at_flag": 0.6262773172811252,
+      "fpr_known_at_flag": 0.11570048309178743
+    }
+  },
+  "stream": {
+    "window": 300,
+    "ramp_step": 2,
+    "burn_in": 4,
+    "span": 3,
+    "flag_quantile": 0.85,
+    "new_burst": 0.5,
+    "fa_target": 0.01
+  },
+  "configs": {
+    "msp|gen": {
+      "n_runs": 3,
+      "alert_size": 4.333333333333333,
+      "detection_rate": 0.9083333333333332,
+      "median_complaints": 51.333333333333336,
+      "median_windows": 6.666666666666667,
+      "flag_rate_known": 0.11280193236714976
+    },
+    "energy|gen": {
+      "n_runs": 3,
+      "alert_size": 5.333333333333333,
+      "detection_rate": 0.6749999999999999,
+      "median_complaints": 48.0,
+      "median_windows": 6.333333333333333,
+      "flag_rate_known": 0.1289855072463768
+    },
+    "maha|gen": {
+      "n_runs": 3,
+      "alert_size": 7.0,
+      "detection_rate": 0.5166666666666667,
+      "median_complaints": 64.0,
+      "median_windows": 7.5,
+      "flag_rate_known": 0.15869565217391304
+    },
+    "knn_gen|gen": {
+      "n_runs": 3,
+      "alert_size": 4.0,
+      "detection_rate": 0.75,
+      "median_complaints": 47.333333333333336,
+      "median_windows": 6.333333333333333,
+      "flag_rate_known": 0.10990338164251208
+    },
+    "combo|gen": {
+      "n_runs": 3,
+      "alert_size": 4.0,
+      "detection_rate": 0.8250000000000001,
+      "median_complaints": 42.666666666666664,
+      "median_windows": 6.0,
+      "flag_rate_known": 0.10144927536231885
+    },
+    "msp|clf": {
+      "n_runs": 3,
+      "alert_size": 4.0,
+      "detection_rate": 0.8083333333333335,
+      "median_complaints": 56.0,
+      "median_windows": 7.0,
+      "flag_rate_known": 0.11280193236714976
+    },
+    "knn_clf|clf": {
+      "n_runs": 3,
+      "alert_size": 4.0,
+      "detection_rate": 0.2833333333333333,
+      "median_complaints": 81.0,
+      "median_windows": 8.5,
+      "flag_rate_known": 0.10990338164251208
+    }
+  },
+  "volume_baseline": {
+    "threshold": 44.666666666666664,
+    "detection_rate": 0.9249999999999999,
+    "median_complaints": 46.666666666666664
+  }
+}

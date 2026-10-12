@@ -18,14 +18,15 @@ Student accuracy on known-intent test tickets: 90.0%. New-intent tickets the stu
 
 300 normal tickets per window; the new intent starts after 4 windows and grows by 2 tickets per window (0.7% of traffic in its first window). Alert size chosen for <= 1% false-alarm windows on streams without a new intent.
 
-| Flag | Cluster on | Alert size | Detected | Complaints before alert (median) | Windows after start |
-|---|---|---|---|---|---|
-| low confidence (1 - max prob) | general | 4 | 100% | 17 | 3.7 |
-| energy score | general | 4 | 100% | 17 | 3.7 |
-| Mahalanobis (student emb.) | general | 4 | 100% | 20 | 4.0 |
-| kNN distance, general emb. | general | 7 | 92% | 23 | 4.3 |
-| low confidence + kNN general | general | 6 | 100% | 17 | 3.7 |
-| low confidence (1 - max prob) | student | 4 | 100% | 20 | 4.0 |
-| kNN distance, student emb. | student | 7 | 96% | 20 | 4.0 |
+| Flag | Cluster on | Alert size | Detected | Complaints before alert (median) | Windows after start | Holdout sets |
+|---|---|---|---|---|---|---|
+| low confidence (1 - max prob) | general | 4 | 100% | 17 | 3.7 | 3 |
+| energy score | general | 4 | 100% | 17 | 3.7 | 3 |
+| Mahalanobis (student emb.) | general | 4 | 100% | 20 | 4.0 | 3 |
+| kNN distance, general emb. | general | 7 | 92% | 23 | 4.3 | 3 |
+| low confidence + kNN general | general | 6 | 100% | 17 | 3.7 | 3 |
+| low confidence (1 - max prob) | student | 4 | 100% | 20 | 4.0 | 3 |
+| kNN distance, student emb. | student | 7 | 96% | 20 | 4.0 | 3 |
+| LLM says 'none of the above' | general | 4 | 90% | 36 | 5.5 | 1 |
 
 Volume baseline (alert when low-confidence tickets in a window exceed the 99th percentile of normal windows, no clustering): detected 98%, median 34 complaints before alert.
