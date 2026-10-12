@@ -251,12 +251,12 @@ def scene_signals(c, t, dur):
         chip_x += wbox + 16
 
     # the same signals, counted across every conversation
-    kc = ease_out(prog(t, 4.2, 4.8)) * a
+    kc = ease_out(prog(t, 5.4, 6.0)) * a
     c.text("RC  ·  ACROSS ALL CONVERSATIONS THIS WEEK", (lx, 680), font("mono", 13), DIM, kc, anchor="lm")
     rows = [("Premature delivery scan", 48612), ("Refund delay after return", 31207),
             ("Damaged in transit", 19884), ("Address change after dispatch", 12950)]
     for i, (name, n) in enumerate(rows):
-        st = 4.35 + i * 0.15
+        st = 5.6 + i * 0.3
         kr = ease_out(prog(t, st, st + 0.6))
         y = 722 + i * 40
         hi = i == 0
@@ -316,14 +316,14 @@ def scene_tools(c, t, dur):
     x0, x1, y0 = 520, 1400, 832
     c.line((x0, y0 - 28), (x1, y0 - 28), DIM, a * 0.6, width=1)
     lf = font("mono", 16)
-    shown = [i for i in range(len(calls)) if t >= 2.1 + i * 0.32]
+    shown = [i for i in range(len(calls)) if t >= 2.1 + i * 0.55]
     for row, i in enumerate(shown):
-        kl = ease_out(prog(t, 2.1 + i * 0.32, 2.4 + i * 0.32))
+        kl = ease_out(prog(t, 2.1 + i * 0.55, 2.4 + i * 0.55))
         y = y0 + row * 34
         call, res = calls[i]
         c.text("›", (x0, y), lf, ACCENT, a * kl, anchor="lm")
         c.text(call, (x0 + 24, y), lf, MUTED, a * kl, anchor="lm")
-        kres = ease_out(prog(t, 2.35 + i * 0.32, 2.6 + i * 0.32))
+        kres = ease_out(prog(t, 2.45 + i * 0.55, 2.75 + i * 0.55))
         c.text(res, (x1, y), lf, FG, a * kres, anchor="rm")
 
 
@@ -498,21 +498,21 @@ def scene_report(c, t, dur):
     ]
     yy = py0 + 182
     for i, (s, wfrac) in enumerate(findings):
-        ki = ease_out(prog(t, 2.3 + i * 0.22, 2.8 + i * 0.22))
+        ki = ease_out(prog(t, 2.3 + i * 0.6, 2.8 + i * 0.6))
         pt(f"{i + 1}", (m, yy), font("mono", 15), faint, ki)
         pt(s, (m + 28, yy), font("semi", 18), INK, ki)
         c.rrect((m + 28, yy + 22, m + 28 + (mr - m - 28) * wfrac, yy + 28), 3, fill=rule, a=ka * ki, under=PAPER)
         yy += 56
 
     # chart: export-timeout mentions, last eight weeks, with the release marked
-    kc = ease_out(prog(t, 3.1, 3.5))
+    kc = ease_out(prog(t, 4.4, 4.8))
     cy0, cy1 = py0 + 395, py0 + 490
     pt("MISSING-PACKAGE CONTACTS  ·  LAST 8 WEEKS", (m, py0 + 362), font("mono", 12), grey, kc)
     c.line((m, cy1), (mr, cy1), rule, ka * kc, width=1, under=PAPER)
     vals = [410, 380, 445, 430, 470, 1260, 2390, 3412]
     xs = [m + 10 + i * (mr - m - 90) / 7 for i in range(8)]
     ys = [cy1 - 8 - (v / 3412) * (cy1 - cy0 - 12) for v in vals]
-    kd = prog(t, 3.3, 4.3)
+    kd = prog(t, 4.6, 5.8)
     rx = xs[6] - 0.5 * (xs[6] - xs[5])
     c.line((rx, cy0 - 6), (rx, cy1), (205, 202, 195), ka * kc, width=1, under=PAPER)
     pt("routing change", (rx - 8, cy0 + 2), font("mono", 11), grey, kc, anchor="rm")
@@ -528,10 +528,10 @@ def scene_report(c, t, dur):
     c.poly(pts, (90, 104, 160), ka * kc, width=2, under=PAPER)
     if kd >= 1:
         c.dot((xs[-1], ys[-1]), 4, (90, 104, 160), ka, under=PAPER)
-        pt("48.6k", (xs[-1] + 14, ys[-1]), font("mono", 14), INK, ease_out(prog(t, 4.3, 4.6)))
+        pt("48.6k", (xs[-1] + 14, ys[-1]), font("mono", 14), INK, ease_out(prog(t, 5.8, 6.1)))
 
     # evidence, traceable back to the conversations
-    ke = ease_out(prog(t, 4.3, 4.8))
+    ke = ease_out(prog(t, 6.6, 7.1))
     ey = py0 + 535
     c.line((m, ey - 8), (m, ey + 56), (90, 104, 160), ka * ke, width=2, under=PAPER)
     pt("EVIDENCE", (m + 18, ey), font("mono", 12), grey, ke)
@@ -540,7 +540,7 @@ def scene_report(c, t, dur):
     pt("+ 2,140 similar contacts  ·  3 delivery stations  ·  view sources ›",
        (m + 18, ey + 52), font("mono", 12), grey, ke)
 
-    kr = ease_out(prog(t, 4.9, 5.5))
+    kr = ease_out(prog(t, 8.0, 8.6))
     ry = py0 + 630
     c.rrect((m, ry, mr, ry + 72), 6, fill=(232, 236, 250), a=ka * kr, under=PAPER)
     pt("RECOMMENDATION", (m + 22, ry + 23), font("mono", 12), (90, 104, 160), kr)
@@ -577,22 +577,22 @@ def scene_decision(c, t, dur):
 
 
 def scene_close(c, t, dur):
-    a1 = fade(t, 0.4, 1.6, 3.4, 4.2)
+    a1 = fade(t, 0.4, 1.6, 4.4, 5.2)
     c.text("These were all hard problems, once.", (W / 2, 540), font("light", 58), FG, a1)
-    a2 = fade(t, 4.6, 5.8, dur - 0.6, dur)
+    a2 = fade(t, 5.6, 6.8, dur - 0.6, dur)
     c.text("CS Deep Research", (W / 2, 540), font("semi", 54), FG, a2)
 
 
 SCENES = [
-    (scene_open, 4.2),
-    (scene_transcripts, 5.6),
-    (scene_signals, 6.6),
-    (scene_tools, 6.0),
-    (scene_subagents, 6.0),
-    (scene_system, 8.5),
-    (scene_report, 8.0),
-    (scene_decision, 6.0),
-    (scene_close, 8.0),
+    (scene_open, 5.0),
+    (scene_transcripts, 7.0),
+    (scene_signals, 12.0),
+    (scene_tools, 10.5),
+    (scene_subagents, 9.5),
+    (scene_system, 12.0),
+    (scene_report, 15.0),
+    (scene_decision, 8.5),
+    (scene_close, 9.5),
 ]
 TOTAL = sum(d for _, d in SCENES)
 
