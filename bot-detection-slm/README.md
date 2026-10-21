@@ -1,0 +1,90 @@
+# Bot detection SLM: is this customer a person or an AI?
+
+Can a small local model tell whether a customer-service message was written by a human or by an AI (an LLM, or an
+AI agent acting as the customer)? This project fine-tunes Qwen3.5-0.8B with LoRA on one RTX 4070 SUPER and
+compares it with a character n-gram baseline on the private botdet dataset.
+
+- **Report** (findings, ROC curves, per-tier and per-family breakdowns): [`report/index.html`](report/index.html)
+- **Model**: [`model/qwen35-0.8b-botdet-lora/`](model/qwen35-0.8b-botdet-lora/) (LoRA adapter + model card)
+- **All numbers**: [`outputs/report.md`](outputs/report.md) and [`outputs/report_data.json`](outputs/report_data.json)
+
+## Results (AUROC, full splits)
+
+| Model | val | test_id | held-out model | held-out source | external |
+|---|---|---|---|---|---|
+| TF-IDF char 1–4-gram + LR, target message only | 0.936 | 0.940 | 0.926 | 0.838 | 0.655 |
+| **Qwen3.5-0.8B + LoRA** (60k examples, ~1 h) | 0.964 | 0.965 | 0.954 | **0.910** | 0.670 |
+| Ensemble (LR on both logits, fitted on val) | 0.968 | 0.969 | 0.960 | 0.912 | 0.680 |
+
+Held-out source (a human dataset never seen in training) and external (other authors' synthetic customers) are the
+real tests. Recall at 0.1% and 1% FPR is in the report.
+
+## Data
+
+The dataset is private and is never committed (`data/` is git-ignored). Download `botdet-dataset.tar.gz` from the
+team Drive folder into `data/raw/`, then:
+
+```bash
+tar -xzf data/raw/botdet-dataset.tar.gz -C data     # -> data/botdet/{dataset,scripts,mac_run,...}
+```
+
+## Setup
+
+Linux or WSL2 with an NVIDIA GPU. Qwen3.5's linear-attention layers need `flash-linear-attention`; on native
+Windows it does not build, so everything here runs in WSL2 Ubuntu. `causal-conv1d` is optional (it needs nvcc;
+without it transformers uses a PyTorch fallback for the short convolution).
+
+```bash
+uv venv ~/venvs/botdet --python 3.12 && source ~/venvs/botdet/bin/activate
+uv pip install torch --torch-backend=auto
+uv pip install -r requirements.txt
+```
+
+## Pipeline
+
+Commands run from this folder.
+
+```bash
+python src/baseline_tfidf.py                        # TF-IDF baseline on the target message (CPU, ~5 min)
+python src/baseline_tfidf.py --input full           # same on the whole prompt
+python scripts/bench_lora.py --model Qwen/Qwen3.5-0.8B --batch 8   # throughput / memory check
+python src/train_lora.py --model Qwen/Qwen3.5-0.8B --train-n 60000 --name q08b_60k   # ~1 h
+python src/eval_lora.py --name q08b_60k             # every split -> outputs/runs/q08b_60k/
+python src/eval_lora.py --name q08b_zeroshot --model Qwen/Qwen3.5-0.8B --zero-shot
+python src/report.py                                # -> outputs/report.md
+python scripts/build_report_data.py                 # -> outputs/report_data.json + report/index.html
+```
+
+Score new conversations with the released adapter:
+
+```bash
+python src/predict.py --input my_chats.jsonl --output my_scores.jsonl
+```
+
+## Notes
+
+- **Objective.** The model reads the dataset's prompt rendered with the chat template and
+  `add_generation_prompt=True`; the score is softmax over the next-token logits of `ai` and `human`. Training
+  minimises cross-entropy on exactly that two-way choice, using only the last prompt token's hidden state, so the
+  full-vocabulary logits are never computed.
+- **Checkpoints are chosen by val AUROC**, evaluated every 250 steps on 3,000 balanced val examples.
+- **Keep inference batches small on a 12 GB card under Windows.** At batch 32 the allocator reserved all VRAM,
+  WDDM spilled into shared memory and scoring fell from ~110 to ~14 examples/s (`scripts/bench_score.py`).
+- **The data is a proxy.** The human side is crowd workers on scripted tasks (2017–2021). Re-validate on real
+  transcripts and set the threshold there before relying on the model.
+
+## Layout
+
+```
+src/common.py            paths, data loading, AUROC / recall-at-FPR / per-tier and per-family metrics
+src/slm.py               prompt encoding, model loading, LoRA targets, the two-token scorer, batched scoring
+src/baseline_tfidf.py    TF-IDF + logistic regression baseline
+src/train_lora.py        LoRA training with periodic val AUROC
+src/eval_lora.py         score every split with an adapter (or zero-shot)
+src/predict.py           score new conversations
+src/report.py            outputs/report.md
+scripts/                 benchmarks and the report builder
+report/template.html     report page; build_report_data.py fills it into report/index.html
+model/                   released LoRA adapter
+outputs/runs/<run>/      args, training log, metrics (per-example scores are git-ignored)
+```

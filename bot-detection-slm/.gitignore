@@ -1,0 +1,7 @@
+# The dataset is private (see data/README.md); data/ is also covered by the repo-level ignore.
+data/
+
+# Per-example scores and raw checkpoints; the released adapter lives in model/
+outputs/runs/*/scores/
+outputs/runs/*/best_adapter/
+outputs/runs/*/last_adapter/
