@@ -1,0 +1,9 @@
+# Install torch first with a CUDA build: uv pip install torch --torch-backend=auto
+transformers>=5.20
+peft>=0.21
+accelerate
+flash-linear-attention>=0.5.2
+scikit-learn
+numpy
+pandas
+tqdm

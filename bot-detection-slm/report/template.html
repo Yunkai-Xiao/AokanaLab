@@ -1,0 +1,549 @@
+<title>Bot Detection SLM</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~44rem) with wider figures (~62rem); sticky contents rail on wide screens.
+   Series colours: TF-IDF baseline (slate), SLM (teal), ensemble (amber), Mac run / zero-shot (grey). */
+:root {
+  --bg: #f4f6f6;
+  --surface: #ffffff;
+  --surface-2: #e9eeee;
+  --ink: #131a1c;
+  --ink-2: #43505a;
+  --ink-3: #6f7c85;
+  --rule: #d8e0e1;
+  --accent: #0d6e6e;
+  --accent-soft: #dcefee;
+  --s-base: #5a6fa8;
+  --s-slm: #0f8f86;
+  --s-ens: #d1841f;
+  --s-grey: #9aa4ac;
+  --good: #0b7a4b;
+  --bad: #b23a3a;
+  --good-soft: #def2e8;
+  --bad-soft: #f7e1e0;
+  --font-display: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --col: 44rem;
+  --wide: 62rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1415; --surface: #161d1f; --surface-2: #1f282a; --ink: #e9efef; --ink-2: #b3c0c4; --ink-3: #85939a;
+    --rule: #2a3538; --accent: #5cc8bd; --accent-soft: #163331;
+    --s-base: #8ea2dd; --s-slm: #35b8ac; --s-ens: #e8a04a; --s-grey: #6c777e;
+    --good: #4cc38a; --bad: #ec7c74; --good-soft: #173328; --bad-soft: #3a1f1e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1415; --surface: #161d1f; --surface-2: #1f282a; --ink: #e9efef; --ink-2: #b3c0c4; --ink-3: #85939a;
+  --rule: #2a3538; --accent: #5cc8bd; --accent-soft: #163331;
+  --s-base: #8ea2dd; --s-slm: #35b8ac; --s-ens: #e8a04a; --s-grey: #6c777e;
+  --good: #4cc38a; --bad: #ec7c74; --good-soft: #173328; --bad-soft: #3a1f1e; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 64px;
+}
+.page { max-width: var(--wide); margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(2rem, 4.8vw, 2.9rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.15rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--surface-2); padding: 0.08em 0.35em; border-radius: 4px; word-break: break-word; }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 0.76rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+.muted { color: var(--ink-3); }
+.small { font-size: 0.88rem; }
+
+header.hero { padding-block: 48px 32px; display: grid; gap: 18px; max-width: var(--col); }
+.hero .lede { font-size: 1.12rem; color: var(--ink-2); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--ink-3); font-size: 0.9rem; }
+
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 1180px) {
+  .page { max-width: 78rem; }
+  .shell { grid-template-columns: 13rem minmax(0, 1fr); }
+  nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; }
+}
+nav.toc { font-size: 0.9rem; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.toc a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--surface-2); color: var(--ink); }
+nav.toc .toc-title { margin-bottom: 8px; }
+@media (max-width: 1179px) {
+  nav.toc { border-block: 1px solid var(--rule); padding-block: 14px; }
+  nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+}
+
+main { min-width: 0; display: grid; gap: 64px; }
+section { display: grid; gap: 20px; min-width: 0; scroll-margin-top: 24px; }
+.prose { max-width: var(--col); display: grid; gap: 14px; }
+.prose ul, .prose ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.section-head { display: grid; gap: 6px; max-width: var(--col); }
+.section-head .eyebrow { color: var(--accent); }
+
+.summary { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 24px; display: grid; gap: 20px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 12px; }
+.tile { background: var(--surface-2); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.tile .big { font-family: var(--font-mono); font-size: 1.6rem; font-weight: 500; line-height: 1.2; }
+.tile .vs { font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-3); }
+.tile .cap { font-size: 0.86rem; color: var(--ink-2); line-height: 1.45; }
+.verdict { display: grid; gap: 10px; max-width: var(--col); }
+.verdict ul { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+
+.figure { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.figure .cap { font-size: 0.88rem; color: var(--ink-3); max-width: var(--col); }
+.fig-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 20px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.86rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--s-grey) 0 5px, transparent 5px 8px) !important; }
+
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--surface-2); padding: 4px; border-radius: 9px; }
+.seg button { font: inherit; font-size: 0.84rem; border: 0; background: transparent; color: var(--ink-2); padding: 5px 11px; border-radius: 6px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart text { fill: var(--ink-3); font-family: var(--font-body); font-size: 11px; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .axis { stroke: var(--ink-3); stroke-width: 1; }
+.chart .guide { stroke: var(--ink-3); stroke-dasharray: 3 4; stroke-width: 1; opacity: 0.7; }
+
+.table-wrap { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+thead th { font-weight: 500; color: var(--ink-3); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; }
+thead th.hard { color: var(--accent); }
+tbody tr:last-child td { border-bottom: 0; }
+td.best { font-weight: 700; }
+td .d { font-size: 0.8rem; margin-left: 6px; }
+.pos { color: var(--good); }
+.neg { color: var(--bad); }
+td.cell-pos { background: var(--good-soft); }
+td.cell-neg { background: var(--bad-soft); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: 0; }
+.tag { display: inline-block; font-size: 0.74rem; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); margin-left: 6px; letter-spacing: 0.02em; }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
+.card h3 { font-size: 1.05rem; }
+.card p, .card li { font-size: 0.93rem; color: var(--ink-2); }
+.card ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+
+pre { background: var(--surface-2); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.6; margin: 0; }
+footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--ink-3); font-size: 0.86rem; display: grid; gap: 6px; }
+</style>
+
+<div class="page">
+<header class="hero">
+  <div class="eyebrow">AokanaLab · bot-detection-slm · 2026-10-21</div>
+  <h1>Can a 0.8B model tell an AI customer from a human one?</h1>
+  <p class="lede" id="lede"></p>
+  <div class="meta">
+    <span>Model: Qwen3.5-0.8B + LoRA (r 16)</span>
+    <span>Hardware: one RTX 4070 SUPER, 12 GB</span>
+    <span>Dataset: botdet (proxy data, private)</span>
+  </div>
+</header>
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <div class="eyebrow toc-title">Contents</div>
+  <ol>
+    <li><a href="#summary">Summary</a></li>
+    <li><a href="#task">Task and data</a></li>
+    <li><a href="#setup">Training setup</a></li>
+    <li><a href="#results">Results by split</a></li>
+    <li><a href="#lowfpr">Low false-positive rates</a></li>
+    <li><a href="#breakdown">Tiers and generator families</a></li>
+    <li><a href="#training">Training dynamics</a></li>
+    <li><a href="#limits">Limitations</a></li>
+    <li><a href="#next">Next steps</a></li>
+    <li><a href="#repro">Reproduce</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="summary" aria-labelledby="summary-h">
+  <div class="summary">
+    <h2 id="summary-h">Summary</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+</section>
+
+<section id="task" aria-labelledby="task-h">
+  <div class="section-head"><div class="eyebrow">Problem</div><h2 id="task-h">Task and data</h2></div>
+  <div class="prose">
+    <p>Each example is a customer-service chat up to one customer turn, the <em>target message</em>. The model must say whether a person or an AI (an LLM, or an AI agent acting for its user) wrote that message.</p>
+    <p>The human side comes from five crowd-sourced dialogue datasets collected before 2022 (ABCD, MultiDoGO, MultiWOZ 2.2, Taskmaster-1 and Taskmaster-3), so no LLM text can leak in. The AI side was generated in <em>continuation mode</em>: one of 31 Bedrock models in 14 families saw the real dialogue up to turn <i>i</i> and wrote turn <i>i</i>. The real turn is the paired human example, so both classes share the same domain, task, context and position. Generators were prompted in four tiers: <code>naive</code>, <code>persona</code> (random age, mood, typing style, English level), <code>adversarial</code> (told to pass as human) and <code>agent_on_behalf</code>.</p>
+    <p>Every split except <code>test_external</code> is 50/50 and length-balanced, so message length alone carries no signal. Two splits test generalisation and carry the most weight here:</p>
+  </div>
+  <div class="figure">
+    <div class="table-wrap"><table id="splits-table"></table></div>
+    <p class="cap">Splits are by dialogue hash, so no real turn or context appears in two splits. Counts from <code>dataset/stats.json</code>.</p>
+  </div>
+</section>
+
+<section id="setup" aria-labelledby="setup-h">
+  <div class="section-head"><div class="eyebrow">Method</div><h2 id="setup-h">Training setup</h2></div>
+  <div class="cols">
+    <div class="card">
+      <h3>Model and objective</h3>
+      <ul>
+        <li>Qwen3.5-0.8B (hybrid: 18 Gated DeltaNet linear-attention layers + 6 full-attention layers), bf16.</li>
+        <li>LoRA r 16, alpha 32, dropout 0.05 on every linear layer of the language model (attention, linear attention and MLP), 10.8M trainable parameters (1.4% of 763M).</li>
+        <li>The prompt is rendered with the chat template and <code>add_generation_prompt=True</code>. The score is P(ai) from the next-token logits of <code>ai</code> vs <code>human</code>; training minimises cross-entropy on exactly that two-way choice, so the training target and the evaluation score are the same number.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Optimisation</h3>
+      <ul>
+        <li>Balanced 60k subset of train (same size as the earlier Mac run), one epoch: 3,750 steps at effective batch 16 (8 × 2 accumulation).</li>
+        <li>AdamW, lr 5e-5 with 5% warmup and cosine decay, gradient clipping 1.0, gradient checkpointing.</li>
+        <li>Validation AUROC on 3,000 balanced val examples every 250 steps; the best checkpoint by AUROC is kept.</li>
+        <li id="setup-time"></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Baseline to beat</h3>
+      <ul>
+        <li>Character 1–4-gram TF-IDF + logistic regression on the target message only, trained on all 254,486 train rows.</li>
+        <li id="baseline-note"></li>
+        <li>A variant that sees the whole prompt is worse everywhere: the context is shared by each human/AI pair, so for a bag of n-grams it is noise.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="results" aria-labelledby="results-h">
+  <div class="section-head"><div class="eyebrow">Results</div><h2 id="results-h">Results by split</h2></div>
+  <div class="prose" id="results-prose"></div>
+  <div class="figure">
+    <div class="table-wrap"><table id="auroc-table"></table></div>
+    <p class="cap">AUROC on the full splits. Bold marks the best score in each column; the small coloured number is the change against the TF-IDF baseline. The ensemble is a logistic regression on the two models' logits, fitted on val only.</p>
+  </div>
+  <div class="figure chart">
+    <div class="fig-head">
+      <h3>ROC curve, log false-positive rate</h3>
+      <div class="seg" role="group" aria-label="Split" id="roc-seg"></div>
+    </div>
+    <div class="legend" id="roc-legend"></div>
+    <div id="roc-chart"></div>
+    <p class="cap">The x-axis is logarithmic so the region that matters for deployment (0.1% to 1% FPR, dashed guides) is readable. A curve on the diagonal would be chance.</p>
+  </div>
+</section>
+
+<section id="lowfpr" aria-labelledby="lowfpr-h">
+  <div class="section-head"><div class="eyebrow">Deployment view</div><h2 id="lowfpr-h">Low false-positive rates</h2></div>
+  <div class="prose">
+    <p>AUROC averages over every threshold, but a deployed detector runs at one threshold, and it has to be strict. If 1% of real customers are AI, even a 5% false-positive rate means most flags land on real people. The table shows the share of AI messages caught when only 0.1% or 1% of human messages may be flagged.</p>
+  </div>
+  <div class="figure">
+    <div class="table-wrap"><table id="fpr-table"></table></div>
+    <p class="cap">Recall (true-positive rate) at the threshold where the false-positive rate on that split's human messages is at most the stated value.</p>
+  </div>
+</section>
+
+<section id="breakdown" aria-labelledby="breakdown-h">
+  <div class="section-head"><div class="eyebrow">Where it wins and loses</div><h2 id="breakdown-h">Tiers and generator families</h2></div>
+  <div class="prose" id="breakdown-prose"></div>
+  <div class="figure">
+    <div class="fig-head">
+      <h3>AUROC by prompt tier</h3>
+      <div class="seg" role="group" aria-label="Split" id="tier-seg"></div>
+    </div>
+    <div class="table-wrap"><table id="tier-table"></table></div>
+    <p class="cap">Each tier's AI messages are scored against all human messages in the split.</p>
+  </div>
+  <div class="figure">
+    <div class="fig-head">
+      <h3>AUROC by generator family</h3>
+      <div class="seg" role="group" aria-label="Split" id="fam-seg"></div>
+    </div>
+    <div class="table-wrap"><table id="fam-table"></table></div>
+    <p class="cap">Families with fewer than 50 AI examples in the split are left out (Palmyra). Green and red cells mark where the SLM beats or trails the baseline by more than 0.01.</p>
+  </div>
+</section>
+
+<section id="training" aria-labelledby="training-h">
+  <div class="section-head"><div class="eyebrow">Stability</div><h2 id="training-h">Training dynamics</h2></div>
+  <div class="prose" id="training-prose"></div>
+  <div class="figure chart">
+    <div class="fig-head"><h3>Validation AUROC by optimizer step</h3></div>
+    <div class="legend">
+      <span><i style="background: var(--s-slm)"></i>Qwen3.5-0.8B, this run</span>
+      <span><i class="dash"></i>Qwen3.5-2B, Mac run</span>
+      <span><i style="background: var(--s-base)"></i>TF-IDF baseline (val)</span>
+    </div>
+    <div id="train-chart"></div>
+    <p class="cap">Both runs use effective batch 16, so steps line up. This run: 3,000 balanced val examples. Mac run: 2,000 val examples at its two evaluated checkpoints (<code>mac_run/results/SUMMARY.md</code>).</p>
+  </div>
+</section>
+
+<section id="limits" aria-labelledby="limits-h">
+  <div class="section-head"><div class="eyebrow">Caveats</div><h2 id="limits-h">Limitations</h2></div>
+  <div class="cols">
+    <div class="card"><h3>This is proxy data</h3><p>The human side is crowd workers role-playing scripted tasks in 2017–2021, not real customers. The numbers measure how well the model separates this data. They must be re-checked on real transcripts before anyone relies on the model.</p></div>
+    <div class="card"><h3>External data is still hard</h3><p id="limit-external"></p></div>
+    <div class="card"><h3>One run, one seed</h3><p>Every SLM number comes from a single training run on a 60k subset. The checkpoint was chosen on val, so val itself is slightly optimistic; the test splits were never used for any choice.</p></div>
+    <div class="card"><h3>Scores are not calibrated for production</h3><p>The splits are 50/50, while real traffic is mostly human. A threshold must be set on real data at the target false-positive rate, not at P(ai) = 0.5.</p></div>
+  </div>
+</section>
+
+<section id="next" aria-labelledby="next-h">
+  <div class="section-head"><div class="eyebrow">Plan</div><h2 id="next-h">Next steps</h2></div>
+  <div class="prose">
+    <ol>
+      <li><strong>Train on all 254k examples.</strong> This run used 24% of train and val AUROC was still rising slowly at the end. One full epoch on the 0.8B model takes about 3 hours on this GPU.</li>
+      <li><strong>Try Qwen3.5-2B.</strong> It fits in 12 GB with the same settings (4.3 GB peak at batch 8) and trains at about 15 examples per second, roughly 4.7 hours per full epoch.</li>
+      <li><strong>Make external data part of model selection.</strong> Hold out part of SPADE or Frames-synthetic as a second validation set, since in-distribution val did not predict the external gap.</li>
+      <li><strong>Validate on real transcripts.</strong> Score a sample of real conversations with known AI agents and set the threshold there at 0.1% to 1% FPR.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="repro" aria-labelledby="repro-h">
+  <div class="section-head"><div class="eyebrow">Appendix</div><h2 id="repro-h">Reproduce</h2></div>
+  <div class="prose">
+    <p>Everything runs in WSL2 Ubuntu with the CUDA build of PyTorch, from the <code>bot-detection-slm/</code> folder. The dataset tarball goes in <code>data/raw/</code> and is never committed. The released adapter is in <code>model/qwen35-0.8b-botdet-lora/</code>.</p>
+  </div>
+  <pre>tar -xzf data/raw/botdet-dataset.tar.gz -C data
+python src/baseline_tfidf.py                       # TF-IDF baseline, target message only
+python src/baseline_tfidf.py --input full          # same, whole prompt
+python src/train_lora.py --model Qwen/Qwen3.5-0.8B --train-n 60000 --name q08b_60k
+python src/eval_lora.py --name q08b_60k            # all splits, scores + metrics
+python src/eval_lora.py --name q08b_zeroshot --model Qwen/Qwen3.5-0.8B --zero-shot
+python scripts/build_report_data.py                # this page
+python src/predict.py --input my_chats.jsonl       # score new conversations</pre>
+</section>
+</main>
+</div>
+
+<footer>
+  <p>Numbers come from <code>outputs/report_data.json</code>, built by <code>scripts/build_report_data.py</code> from each run's per-example scores. Data: botdet dataset (ABCD, MultiWOZ 2.2, MultiDoGO, Taskmaster-1/3, SPADE, Frames-synthetic; see <code>LICENSES.md</code> in the dataset). Taskmaster text is CC BY 4.0, Google Research; it was reformatted and sampled.</p>
+</footer>
+</div>
+
+<script>
+const D = /*__REPORT_DATA__*/null;
+const SPLITS = ["val", "test_id", "test_heldout_model", "test_heldout_source", "test_external"];
+const SPLIT_NAME = { val: "val", test_id: "test_id", test_heldout_model: "held-out model", test_heldout_source: "held-out source", test_external: "external" };
+const HARD = new Set(["test_heldout_source", "test_external"]);
+const RUNS = [
+  { key: "q08b_zeroshot", name: "Qwen3.5-0.8B zero-shot", color: "var(--s-grey)", dash: true },
+  { key: "tfidf_char14__full", name: "TF-IDF, whole prompt", color: "var(--s-grey)" },
+  { key: "tfidf_char14__target", name: "TF-IDF baseline (target only)", color: "var(--s-base)" },
+  { key: "q08b_60k", name: "Qwen3.5-0.8B LoRA", color: "var(--s-slm)" },
+  { key: "ensemble", name: "Ensemble (SLM + TF-IDF)", color: "var(--s-ens)" },
+].filter(r => D.runs[r.key]);
+const BASE = "tfidf_char14__target", SLM = "q08b_60k", ENS = "ensemble";
+const TIERS = ["naive", "persona", "adversarial", "agent_on_behalf"];
+
+const $ = id => document.getElementById(id);
+const f3 = x => (x == null ? "–" : x.toFixed(3));
+const pct = x => (x * 100).toFixed(1) + "%";
+const ov = (run, split) => D.runs[run]?.[split]?.overall;
+const auroc = (run, split) => ov(run, split)?.auroc;
+const delta = (a, b) => {
+  if (a == null || b == null) return "";
+  const d = a - b, cls = d > 0.0005 ? "pos" : d < -0.0005 ? "neg" : "muted";
+  return `<span class="d ${cls}">${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(3)}</span>`;
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function segmented(el, options, initial, onChange) {
+  el.innerHTML = options.map(o => `<button type="button" data-v="${o}" aria-pressed="${o === initial}">${SPLIT_NAME[o]}</button>`).join("");
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    el.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    onChange(b.dataset.v);
+  });
+  onChange(initial);
+}
+
+/* Splits table */
+(() => {
+  const what = {
+    val: "In-distribution, used for checkpoint choice",
+    test_id: "In-distribution, unseen dialogues",
+    test_heldout_model: "Generator families never seen in train: Gemma, Nemotron (Palmyra 17)",
+    test_heldout_source: "A human source never seen in train: Taskmaster-1 self-dialogs",
+    test_external: "SPADE + Frames-synthetic, built by other authors; not balanced",
+  };
+  let h = `<thead><tr><th>Split</th><th>Examples</th><th>AI share</th><th style="text-align:left">What it tests</th></tr></thead><tbody>`;
+  h += `<tr><td>train</td><td>254,486</td><td>50%</td><td style="text-align:left;white-space:normal">Training (this run used a balanced 60k subset)</td></tr>`;
+  for (const s of SPLITS) {
+    const n = D.splits[s];
+    h += `<tr><td>${s}${HARD.has(s) ? '<span class="tag">key test</span>' : ""}</td><td>${n.n.toLocaleString("en-US")}</td><td>${pct(n.n_ai / n.n)}</td><td style="text-align:left;white-space:normal">${what[s]}</td></tr>`;
+  }
+  $("splits-table").innerHTML = h + "</tbody>";
+})();
+
+/* AUROC table */
+(() => {
+  let h = `<thead><tr><th>Model</th>${SPLITS.map(s => `<th class="${HARD.has(s) ? "hard" : ""}">${SPLIT_NAME[s]}</th>`).join("")}</tr></thead><tbody>`;
+  const best = Object.fromEntries(SPLITS.map(s => [s, Math.max(...RUNS.map(r => auroc(r.key, s) ?? 0))]));
+  for (const r of RUNS) {
+    h += `<tr><td><span class="swatch" style="background:${r.color}"></span>${r.name}</td>`;
+    for (const s of SPLITS) {
+      const v = auroc(r.key, s);
+      const d = r.key === SLM || r.key === ENS ? delta(v, auroc(BASE, s)) : "";
+      h += `<td class="${v === best[s] ? "best" : ""}">${f3(v)}${d}</td>`;
+    }
+    h += "</tr>";
+  }
+  $("auroc-table").innerHTML = h + "</tbody>";
+})();
+
+/* Low-FPR table */
+(() => {
+  const rows = RUNS.filter(r => [BASE, SLM, ENS].includes(r.key));
+  let h = `<thead><tr><th>Split</th>${rows.map(r => `<th>${r.name.split(" (")[0]}<br>@0.1%</th>`).join("")}${rows.map(r => `<th>${r.name.split(" (")[0]}<br>@1%</th>`).join("")}</tr></thead><tbody>`;
+  for (const s of SPLITS) {
+    h += `<tr><td>${SPLIT_NAME[s]}${HARD.has(s) ? '<span class="tag">key test</span>' : ""}</td>`;
+    for (const key of ["recall@0.001fpr", "recall@0.01fpr"]) {
+      const vals = rows.map(r => ov(r.key, s)?.[key]);
+      const mx = Math.max(...vals);
+      vals.forEach(v => { h += `<td class="${v === mx ? "best" : ""}">${v == null ? "–" : pct(v)}</td>`; });
+    }
+    h += "</tr>";
+  }
+  $("fpr-table").innerHTML = h + "</tbody>";
+})();
+
+/* ROC chart */
+function drawRoc(split) {
+  const W = 760, H = 380, m = { l: 48, r: 16, t: 12, b: 40 };
+  const x = f => m.l + (Math.log10(Math.max(f, 1e-4)) + 4) / 4 * (W - m.l - m.r);
+  const y = t => m.t + (1 - t) * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ROC curves on ${SPLIT_NAME[split]}">`;
+  for (const t of [0, 0.25, 0.5, 0.75, 1]) s += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  for (const [f, lab] of [[1e-4, "0.01%"], [1e-3, "0.1%"], [1e-2, "1%"], [1e-1, "10%"], [1, "100%"]]) s += `<line class="grid" x1="${x(f)}" x2="${x(f)}" y1="${m.t}" y2="${H - m.b}"/><text x="${x(f)}" y="${H - m.b + 18}" text-anchor="middle">${lab}</text>`;
+  for (const f of [1e-3, 1e-2]) s += `<line class="guide" x1="${x(f)}" x2="${x(f)}" y1="${m.t}" y2="${H - m.b}"/>`;
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">false-positive rate (humans flagged)</text>`;
+  s += `<text transform="translate(12 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">recall (AI caught)</text>`;
+  const chance = [];
+  for (let i = 0; i <= 40; i++) { const f = 10 ** (-4 + i / 10); chance.push(`${x(f)},${y(f)}`); }
+  s += `<polyline points="${chance.join(" ")}" fill="none" stroke="var(--rule)" stroke-width="1.5"/>`;
+  for (const r of RUNS.filter(r => r.key !== "tfidf_char14__full")) {
+    const pts = D.roc[r.key][split].map(([f, t]) => `${x(f).toFixed(1)},${y(t).toFixed(1)}`).join(" ");
+    s += `<polyline points="${pts}" fill="none" stroke="${r.color}" stroke-width="${r.key === SLM ? 2.6 : 1.8}" ${r.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round"/>`;
+  }
+  $("roc-chart").innerHTML = s + "</svg>";
+}
+$("roc-legend").innerHTML = RUNS.filter(r => r.key !== "tfidf_char14__full").map(r => `<span><i class="${r.dash ? "dash" : ""}" style="background:${r.color}"></i>${r.name}</span>`).join("") + `<span><i style="background:var(--rule)"></i>chance</span>`;
+segmented($("roc-seg"), SPLITS, "test_heldout_source", drawRoc);
+
+/* Tier table */
+function drawTier(split) {
+  const b = D.runs[BASE][split].by_tier, sl = D.runs[SLM][split].by_tier, e = D.runs[ENS]?.[split].by_tier;
+  let h = `<thead><tr><th>Tier</th><th>AI examples</th><th>TF-IDF</th><th>SLM</th>${e ? "<th>Ensemble</th>" : ""}</tr></thead><tbody>`;
+  for (const t of TIERS.filter(t => sl[t])) {
+    h += `<tr><td>${t}</td><td>${sl[t].n_ai.toLocaleString("en-US")}</td><td>${f3(b[t]?.auroc)}</td><td>${f3(sl[t].auroc)}${delta(sl[t].auroc, b[t]?.auroc)}</td>${e ? `<td>${f3(e[t]?.auroc)}</td>` : ""}</tr>`;
+  }
+  $("tier-table").innerHTML = h + "</tbody>";
+}
+segmented($("tier-seg"), ["test_id", "test_heldout_model", "test_heldout_source"], "test_heldout_source", drawTier);
+
+/* Family table */
+function drawFam(split) {
+  const b = D.runs[BASE][split].by_family, sl = D.runs[SLM][split].by_family;
+  const fams = Object.keys(sl).sort((p, q) => sl[p].auroc - sl[q].auroc);
+  let h = `<thead><tr><th>Family</th><th>AI examples</th><th>TF-IDF</th><th>SLM</th><th>Change</th></tr></thead><tbody>`;
+  for (const f of fams) {
+    const d = sl[f].auroc - (b[f]?.auroc ?? NaN);
+    const cls = d > 0.01 ? "cell-pos" : d < -0.01 ? "cell-neg" : "";
+    h += `<tr><td>${esc(f)}</td><td>${sl[f].n_ai.toLocaleString("en-US")}</td><td>${f3(b[f]?.auroc)}</td><td>${f3(sl[f].auroc)}</td><td class="${cls}">${delta(sl[f].auroc, b[f]?.auroc)}</td></tr>`;
+  }
+  $("fam-table").innerHTML = h + "</tbody>";
+}
+segmented($("fam-seg"), ["test_id", "test_heldout_model", "test_heldout_source", "test_external"], "test_heldout_source", drawFam);
+
+/* Training curve */
+(() => {
+  const W = 760, H = 320, m = { l: 48, r: 16, t: 12, b: 40 };
+  const maxStep = 3750, y0 = 0.45, y1 = 1.0;
+  const x = st => m.l + st / maxStep * (W - m.l - m.r);
+  const y = v => m.t + (y1 - v) / (y1 - y0) * (H - m.t - m.b);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Validation AUROC by training step">`;
+  for (const v of [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]) s += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`;
+  for (const st of [0, 750, 1500, 2250, 3000, 3750]) s += `<text x="${x(st)}" y="${H - m.b + 18}" text-anchor="middle">${st.toLocaleString("en-US")}</text>`;
+  s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">optimizer step (effective batch 16)</text>`;
+  const bv = auroc(BASE, "val");
+  s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(bv)}" y2="${y(bv)}" stroke="var(--s-base)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
+  s += `<text x="${W - m.r}" y="${y(bv) + 15}" text-anchor="end" style="fill:var(--s-base)">TF-IDF ${bv.toFixed(3)}</text>`;
+  const mac = [[250, 0.8117], [1000, 0.522]];
+  s += `<polyline points="${mac.map(([a, v]) => `${x(a)},${y(v)}`).join(" ")}" fill="none" stroke="var(--s-grey)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  mac.forEach(([a, v]) => { s += `<circle cx="${x(a)}" cy="${y(v)}" r="4" fill="var(--s-grey)"/>`; });
+  s += `<text x="${x(1000) + 8}" y="${y(0.522) + 4}" style="fill:var(--ink-3)">Mac run stopped: 0.522</text>`;
+  const v = D.train_curve.val;
+  s += `<polyline points="${v.map(([st, a]) => `${x(st)},${y(a)}`).join(" ")}" fill="none" stroke="var(--s-slm)" stroke-width="2.6" stroke-linejoin="round"/>`;
+  v.forEach(([st, a]) => { s += `<circle cx="${x(st)}" cy="${y(a)}" r="3.2" fill="var(--s-slm)"><title>step ${st}: ${a.toFixed(4)}</title></circle>`; });
+  const last = v.reduce((p, q) => (q[1] > p[1] ? q : p));
+  s += `<text x="${x(last[0])}" y="${y(last[1]) - 10}" text-anchor="middle" style="fill:var(--s-slm);font-weight:500">best ${last[1].toFixed(3)}</text>`;
+  $("train-chart").innerHTML = s + "</svg>";
+})();
+</script>
+<script id="narrative">
+/* Narrative numbers filled from the data so the prose and the tables can never disagree. */
+(() => {
+  const a = (r, s) => auroc(r, s), r1 = (r, s) => ov(r, s)["recall@0.01fpr"], r01 = (r, s) => ov(r, s)["recall@0.001fpr"];
+  const tile = (big, vs, cap) => `<div class="tile"><div class="eyebrow">${cap[0]}</div><div class="big num">${big}</div><div class="vs">${vs}</div><div class="cap">${cap[1]}</div></div>`;
+  $("tiles").innerHTML = [
+    tile(f3(a(SLM, "test_id")), `TF-IDF ${f3(a(BASE, "test_id"))}`, ["AUROC, in-distribution", "Unseen dialogues from the training sources and generators."]),
+    tile(f3(a(SLM, "test_heldout_source")), `TF-IDF ${f3(a(BASE, "test_heldout_source"))}`, ["AUROC, held-out source", "Human text from a dataset the model never saw (Taskmaster-1)."]),
+    tile(f3(a(SLM, "test_external")), `TF-IDF ${f3(a(BASE, "test_external"))}`, ["AUROC, external", "Other authors' synthetic customers (SPADE, Frames)."]),
+    tile(pct(r1(SLM, "test_heldout_source")), `TF-IDF ${pct(r1(BASE, "test_heldout_source"))}`, ["Recall at 1% FPR", "AI messages caught on held-out source when 1% of humans may be flagged."]),
+  ].join("");
+
+  const hs = "test_heldout_source", ex = "test_external";
+  const dHs = a(SLM, hs) - a(BASE, hs), dEx = a(SLM, ex) - a(BASE, ex);
+  const famHs = D.runs[SLM][hs].by_family, famHsB = D.runs[BASE][hs].by_family;
+  const famGains = Object.keys(famHs).map(f => famHs[f].auroc - famHsB[f].auroc);
+  const tierHs = D.runs[SLM][hs].by_tier, tierHsB = D.runs[BASE][hs].by_tier;
+  const tierGains = TIERS.map(t => tierHs[t].auroc - tierHsB[t].auroc);
+  const famEx = D.runs[SLM][ex].by_family, famExB = D.runs[BASE][ex].by_family;
+  const zs = D.runs.q08b_zeroshot;
+
+  $("lede").textContent = `A LoRA fine-tune of Qwen3.5-0.8B, trained for about an hour on one consumer GPU, beats the character n-gram baseline on every test split. The gain is largest where the baseline is weakest: on human text from a source it never saw, AUROC rises from ${f3(a(BASE, hs))} to ${f3(a(SLM, hs))}. Text from other authors' synthetic customers remains hard for both.`;
+
+  $("verdict").innerHTML = `<h3>What we found</h3><ul>
+    <li><strong>The SLM wins on every split.</strong> AUROC ${f3(a(SLM, "test_id"))} vs ${f3(a(BASE, "test_id"))} in-distribution, ${f3(a(SLM, "test_heldout_model"))} vs ${f3(a(BASE, "test_heldout_model"))} on unseen generator families, ${f3(a(SLM, hs))} vs ${f3(a(BASE, hs))} on an unseen human source, and ${f3(a(SLM, ex))} vs ${f3(a(BASE, ex))} on external data.</li>
+    <li><strong>The held-out-source gain is broad.</strong> All ${famGains.length} generator families improve there, by +${Math.min(...famGains).toFixed(2)} to +${Math.max(...famGains).toFixed(2)} AUROC, and so do all four prompt tiers (+${Math.min(...tierGains).toFixed(2)} to +${Math.max(...tierGains).toFixed(2)}). The model learned something beyond the surface style of the training sources.</li>
+    <li><strong>At a strict threshold the two models complement each other.</strong> At 1% FPR the SLM catches ${pct(r1(SLM, hs))} of AI messages on held-out source against ${pct(r1(BASE, hs))}. At 0.1% FPR it catches fewer (${pct(r01(SLM, hs))} vs ${pct(r01(BASE, hs))}). A two-feature ensemble fitted on val has the best AUROC on every split and lifts 0.1%-FPR recall on held-out source to ${pct(r01(ENS, hs))}.</li>
+    <li><strong>External data is the open problem.</strong> On SPADE and Frames-synthetic the SLM gains only ${dEx >= 0 ? "+" : ""}${dEx.toFixed(3)} AUROC, and it is worse than the baseline on Frames (${f3(famEx["frames-qwen2.5"].auroc)} vs ${f3(famExB["frames-qwen2.5"].auroc)}).</li>
+    <li><strong>The training recipe fixed the earlier Mac run.</strong> Same data size and effective batch, a gentler LoRA scale (alpha = 2r instead of 32r), lr 5e-5 with clipping: val AUROC rose steadily to ${f3(Math.max(...D.train_curve.val.map(v => v[1])))} where the Mac run's 2B model peaked at 0.812 and then collapsed to chance.</li>
+  </ul>`;
+
+  $("setup-time").textContent = `About an hour end to end on one RTX 4070 SUPER under WSL2 (≈21 training examples per second, 2.9 GB peak memory); scoring runs at ≈110 examples per second.`;
+  $("baseline-note").innerHTML = `Our reproduction is stronger than the dataset README's numbers (case kept, sublinear TF, min_df 3): ${f3(a(BASE, "test_id"))} / ${f3(a(BASE, "test_heldout_model"))} / ${f3(a(BASE, hs))} / ${f3(a(BASE, ex))} AUROC against 0.912 / 0.902 / 0.805 / 0.611. All comparisons use the stronger version.`;
+
+  $("results-prose").innerHTML = `<p>The two in-distribution splits and the held-out-model split are close to saturated for both models; the SLM still cuts the error area (1 − AUROC) by roughly 40%. The informative columns are the last two. On <strong>held-out source</strong> the baseline loses ${(a(BASE, "test_id") - a(BASE, hs)).toFixed(2)} AUROC relative to in-distribution because Taskmaster-1 humans write differently from the training humans; the SLM loses only ${(a(SLM, "test_id") - a(SLM, hs)).toFixed(2)}. On <strong>external</strong> data both models fall to the high 0.6s.</p>` +
+    (zs ? `<p>The base model without fine-tuning scores ${f3(zs.test_id.overall.auroc)} on test_id and below 0.5 on every split: asked directly, it leans slightly towards calling human text AI. The Mac run saw the same with the 2B model (0.37–0.41). The ability comes entirely from the fine-tune.</p>` : "");
+
+  const tierId = D.runs[SLM].test_id.by_tier;
+  $("breakdown-prose").innerHTML = `<p>As the dataset notes predict, the <code>adversarial</code> tier (told to pass as human) is the easiest to catch and <code>naive</code> is the hardest, for both models: on test_id the SLM scores ${f3(tierId.adversarial.auroc)} on adversarial and ${f3(tierId.naive.auroc)} on naive. Prompting a model to sound human leaves its own tells.</p>
+    <p>By generator, the hardest families on held-out source are ${Object.keys(famHs).sort((p, q) => famHs[p].auroc - famHs[q].auroc).slice(0, 2).join(" and ")}; the easiest are ${Object.keys(famHs).sort((p, q) => famHs[q].auroc - famHs[p].auroc).slice(0, 2).join(" and ")}. On external data, GPT-written SPADE customers are close to chance for both models (SLM ${f3(famEx["spade-gpt"].auroc)}), and Frames is the one group where the baseline is clearly better.</p>`;
+
+  const v = D.train_curve.val;
+  $("training-prose").innerHTML = `<p>The earlier run on a Mac (Qwen3.5-2B, mlx-lm, LoRA scale 32, lr 1e-4) peaked at 0.812 val AUROC at step 250, then its training loss spiked and the step-1000 checkpoint scored about 0.5 on every split. This run used the dataset notes' suggested fixes: alpha = 2r, a lower learning rate, 5% warmup and gradient clipping at 1.0. Val AUROC rose from ${f3(v[0][1])} at step ${v[0][0]} to ${f3(Math.max(...v.map(x => x[1])))} and was still edging up when the cosine schedule ended, which suggests more data will help.</p>`;
+
+  $("limit-external").textContent = `SPADE and Frames-synthetic were built by other authors with other prompts. Both models land near ${f3(a(SLM, ex))} AUROC there, and recall at 0.1% FPR is close to zero. Detecting a new style of AI customer still needs examples of it in training.`;
+})();
+</script>

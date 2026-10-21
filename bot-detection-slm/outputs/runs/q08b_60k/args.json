@@ -1,0 +1,19 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "name": "q08b_60k",
+  "train_n": 60000,
+  "epochs": 1.0,
+  "max_len": 768,
+  "batch": 8,
+  "accum": 2,
+  "lr": 5e-05,
+  "warmup": 0.05,
+  "r": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "eval_every": 250,
+  "val_n": 3000,
+  "max_steps": 0,
+  "no_grad_ckpt": false,
+  "seed": 42
+}
