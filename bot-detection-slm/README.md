@@ -8,6 +8,7 @@ botdet dataset.
 - **Report** (findings, ROC curves, per-tier and per-family breakdowns): [`report/index.html`](report/index.html)
 - **Model**: [`model/qwen35-0.8b-botdet-lora/`](model/qwen35-0.8b-botdet-lora/) (LoRA adapter + model card)
 - **All numbers**: [`outputs/report.md`](outputs/report.md) and [`outputs/report_data.json`](outputs/report_data.json)
+- **Published results for context** (RAID, UChicago Booth audit, SPADE, Turing test): [`research/industry_comparison.md`](research/industry_comparison.md)
 
 ## Results (AUROC, full splits)
 
@@ -22,6 +23,11 @@ Held-out source (a human dataset never seen in training) and external (other aut
 real tests. At 1% FPR the full model catches 43.0% of AI messages on held-out source (baseline 21.4%); at 0.1% FPR,
 18.6% (baseline 7.5%). The ensemble adds too little to justify a second model. The released adapter is the
 full-data run.
+
+**Does a bigger base model help?** Qwen3.5-2B on the same 60k subset and settings (run `q2b_60k`, ~1.3 h, half the
+inference speed) scores 0.969 / 0.957 / 0.921 / 0.704 on test_id / held-out model / held-out source / external: better
+than 0.8B on 60k everywhere, most on external (+0.035), but still below 0.8B on all 254k. A full-data 2B run (~5.5 h)
+has not been done.
 
 ## Data
 

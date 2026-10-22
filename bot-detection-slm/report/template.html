@@ -173,6 +173,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule);
     <li><a href="#lowfpr">Low false-positive rates</a></li>
     <li><a href="#breakdown">Tiers and generator families</a></li>
     <li><a href="#training">Training dynamics</a></li>
+    <li><a href="#industry">Published results</a></li>
     <li><a href="#limits">Limitations</a></li>
     <li><a href="#next">Next steps</a></li>
     <li><a href="#repro">Reproduce</a></li>
@@ -294,6 +295,34 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule);
     </div>
     <div id="train-chart"></div>
     <p class="cap">All runs use effective batch 16, so steps line up; the 60k runs end at step 3,750. Our runs: 3,000 balanced val examples. Mac run: 2,000 val examples at its two evaluated checkpoints (<code>mac_run/results/SUMMARY.md</code>).</p>
+  </div>
+</section>
+
+<section id="industry" aria-labelledby="industry-h">
+  <div class="section-head"><div class="eyebrow">Context</div><h2 id="industry-h">How this compares with published results</h2></div>
+  <div class="prose">
+    <p>There is no shared benchmark for spotting AI customers in support chats, so there is no single industry accuracy figure to beat. The closest published results use different metrics and, above all, much longer text. Our target messages are single customer turns: the median is 7–8 words on test_id and held-out source and 16 on external, and practically none reach 50 words. The widely quoted near-perfect detector numbers are measured on passages of 50 words or more.</p>
+  </div>
+  <div class="figure">
+    <div class="table-wrap"><table id="industry-table">
+      <thead><tr><th>Source</th><th style="text-align:left">Setting</th><th style="text-align:left">Result</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://arxiv.org/abs/2405.07940">RAID</a>, ACL 2024</td><td style="text-align:left;white-space:normal">Long text, 11 generators, 12 detectors, threshold at 5% FPR</td><td style="text-align:left;white-space:normal">Average accuracy without attacks: Originality 85.0%, Binoculars 79.6%, GPTZero 66.5%. Few detectors work below 1% FPR; a new generator or decoding setting can push error past 95%.</td></tr>
+        <tr><td><a href="https://bfi.uchicago.edu/wp-content/uploads/2025/09/BFI_WP_2025-116.pdf">UChicago Booth</a>, 2025</td><td style="text-align:left;white-space:normal">Independent audit, 1,992 passages, GPT-4.1, Claude and Gemini text</td><td style="text-align:left;white-space:normal">Pangram near-zero FPR and FNR, also under 50 words. OriginalityAI and GPTZero not suitable for text under 50 words.</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2503.15044">SPADE</a>, LLMSEC 2025</td><td style="text-align:left;white-space:normal">Synthetic users in support dialogues; the source of our external split</td><td style="text-align:left;white-space:normal">Macro-F1 0.63–0.91 from one user utterance, 0.80–0.98 from four. Training on one generation framework and testing on another: 0.73.</td></tr>
+        <tr><td><a href="https://arxiv.org/abs/2503.23674">Jones &amp; Bergen</a>, 2025</td><td style="text-align:left;white-space:normal">Humans judge after 5-minute chats</td><td style="text-align:left;white-space:normal">GPT-4.5 with a humanlike persona was picked as the human 73% of the time. Human review alone does not catch good AI customers.</td></tr>
+        <tr id="industry-ours"></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Metrics differ between rows (accuracy at a fixed FPR, macro-F1, AUROC, judge choice rate), so this is context rather than a leaderboard. Full notes and sources: <code>research/industry_comparison.md</code>.</p>
+  </div>
+  <div class="prose">
+    <ul>
+      <li><strong>In-distribution, this model is at the level of the best published single-turn results</strong>, on shorter messages and at a strict 1% false-positive rate.</li>
+      <li><strong>The drop on external data is the pattern every study finds.</strong> RAID and SPADE both report large losses on unseen generators or data sources; SPADE's own cross-framework score is about 0.73, close to our result on their data.</li>
+      <li><strong>Production AI-agent detection is not text-only.</strong> Bot-management products combine network, browser and behavioural signals; a text classifier is best used as one layer next to them.</li>
+      <li><strong>Scoring whole conversations should help.</strong> SPADE's accuracy rises steadily from one to four customer utterances. Our dataset cannot measure this, because only the target turn of each dialogue is AI-written.</li>
+    </ul>
   </div>
 </section>
 
@@ -559,6 +588,8 @@ segmented($("fam-seg"), ["test_id", "test_heldout_model", "test_heldout_source",
   const v = D.train_curves.q08b_60k.val, vf = D.train_curves.q08b_full?.val;
   $("training-prose").innerHTML = `<p>The earlier run on a Mac (Qwen3.5-2B, mlx-lm, LoRA scale 32, lr 1e-4) peaked at 0.812 val AUROC at step 250, then its training loss spiked and the step-1000 checkpoint scored about 0.5 on every split. Our runs used the dataset notes' suggested fixes: alpha = 2r, a lower learning rate, 5% warmup and gradient clipping at 1.0. The 60k run rose from ${f3(v[0][1])} at step ${v[0][0]} to ${f3(Math.max(...v.map(x => x[1])))} and was still edging up when its schedule ended.</p>` +
     (vf ? `<p>The full run used the same recipe over 15,905 steps. It passed the 60k run's best by step 6,000 and kept improving slowly to ${f3(Math.max(...vf.map(x => x[1])))} at step ${vf.reduce((p, q) => (q[1] > p[1] ? q : p))[0].toLocaleString("en-US")}, with no instability.</p>` : "");
+
+  $("industry-ours").innerHTML = `<td><strong>This project</strong></td><td style="text-align:left;white-space:normal">Single customer turns, median 7–8 words; Qwen3.5-0.8B + LoRA on all 254k examples</td><td style="text-align:left;white-space:normal">AUROC ${f3(a(SLM, "test_id"))} in-distribution (${pct(r1(SLM, "test_id"))} recall at 1% FPR), ${f3(a(SLM, hs))} on an unseen human source (${pct(r1(SLM, hs))}), ${f3(a(SLM, ex))} on SPADE + Frames, never seen in training (${pct(r1(SLM, ex))}).</td>`;
 
   $("limit-external").textContent = `SPADE and Frames-synthetic were built by other authors with other prompts. The SLM reaches ${f3(a(SLM, ex))} AUROC there and catches ${pct(r1(SLM, ex))} of AI messages at 1% FPR, far less than in-distribution. Detecting a new style of AI customer still needs examples of it in training.`;
 })();
