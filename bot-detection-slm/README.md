@@ -31,6 +31,16 @@ has not been done.
 
 ## Data
 
+Each example is a real customer-service conversation up to one customer turn, and the question is whether a human or an
+AI wrote that turn. Human turns come from five crowd-sourced typed dialogue datasets collected before 2022 (ABCD,
+MultiDoGO, MultiWOZ 2.2, Taskmaster-1 self-dialogs, Taskmaster-3). AI turns were generated in continuation mode: one of
+31 Bedrock models from 14 families saw the real conversation up to that turn and wrote it, under one of four prompt
+tiers (`naive`, `persona`, `adversarial` = told to pass as human, `agent_on_behalf`). The real turn is the paired
+human example, so both classes share context, domain and position. Splits are by conversation; Gemma, Nemotron and
+Palmyra are held out as unseen generators, Taskmaster-1 as an unseen human source, and every split is length-balanced.
+`test_external` uses SPADE and Frames-synthetic from another group. The report's
+[Task and data](report/index.html#task) section has the full construction.
+
 The dataset is private and is never committed (`data/` is git-ignored). Download `botdet-dataset.tar.gz` from the
 team Drive folder into `data/raw/`, then:
 

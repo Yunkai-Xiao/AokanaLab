@@ -141,6 +141,12 @@ td.cell-neg { background: var(--bad-soft); }
 .tag { display: inline-block; font-size: 0.74rem; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); margin-left: 6px; letter-spacing: 0.02em; }
 
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 16px; }
+.pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 10px; counter-reset: step; }
+.pipeline > div { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; position: relative; }
+.pipeline > div::before { counter-increment: step; content: counter(step); font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent); }
+.pipeline strong { font-size: 0.95rem; }
+.pipeline span { font-size: 0.86rem; color: var(--ink-2); line-height: 1.45; }
+h3.sub { font-size: 1.1rem; margin-top: 6px; }
 .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
 .card h3 { font-size: 1.05rem; }
 .card p, .card li { font-size: 0.93rem; color: var(--ink-2); }
@@ -193,7 +199,57 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule);
   <div class="section-head"><div class="eyebrow">Problem</div><h2 id="task-h">Task and data</h2></div>
   <div class="prose">
     <p>Each example is a customer-service chat up to one customer turn, the <em>target message</em>. The model must say whether a person or an AI (an LLM, or an AI agent acting for its user) wrote that message.</p>
-    <p>The human side comes from five crowd-sourced dialogue datasets collected before 2022 (ABCD, MultiDoGO, MultiWOZ 2.2, Taskmaster-1 and Taskmaster-3), so no LLM text can leak in. The AI side was generated in <em>continuation mode</em>: one of 31 Bedrock models in 14 families saw the real dialogue up to turn <i>i</i> and wrote turn <i>i</i>. The real turn is the paired human example, so both classes share the same domain, task, context and position. Generators were prompted in four tiers: <code>naive</code>, <code>persona</code> (random age, mood, typing style, English level), <code>adversarial</code> (told to pass as human) and <code>agent_on_behalf</code>.</p>
+    <p>The dataset was built for this project from public human dialogues plus newly generated AI turns. Its central design choice is <em>pairing</em>: every AI message is written for a real conversation at exactly the point where a real customer wrote the paired human message. Within a pair, everything except the author of the target message is identical, so a classifier cannot win by learning topic, domain or era. The steps below follow the build scripts shipped with the data (<code>scripts/ingest_human.py</code>, <code>gen_ai_turns.py</code>, <code>build_dataset.py</code>).</p>
+  </div>
+  <div class="pipeline" aria-label="How the dataset was built">
+    <div><strong>Collect human dialogues</strong><span>Five typed customer-service datasets from before 2022, normalised to customer and agent turns.</span></div>
+    <div><strong>Pick a target turn</strong><span>One customer turn <i>i</i> per conversation, never the first customer turn.</span></div>
+    <div><strong>Generate the AI turn</strong><span>A sampled model and prompt tier see the real conversation up to <i>i</i> and write turn <i>i</i>.</span></div>
+    <div><strong>Pair and split</strong><span>Real turn <i>i</i> = human, generated turn = AI. Splits by conversation hash, with held-out generators and source.</span></div>
+    <div><strong>Balance length</strong><span>Per split and word-count bucket, the larger class is cut down to the smaller one.</span></div>
+  </div>
+  <div class="prose">
+    <h3 class="sub">Human side</h3>
+    <p>All human messages come from crowd workers typing in a support or booking chat, collected between 2017 and 2021, so no LLM text can be mixed in:</p>
+    <ul>
+      <li><strong>ABCD</strong> (ASAPP, MIT): live retail support chat; customers were told the agent was human.</li>
+      <li><strong>MultiDoGO</strong> (Amazon, CDLA-Permissive): six domains such as insurance, media and airline, with trained agents.</li>
+      <li><strong>MultiWOZ 2.2</strong> (MIT): Wizard-of-Oz booking dialogues in domains such as hotels, trains, restaurants and taxis.</li>
+      <li><strong>Taskmaster-3</strong> (Google, CC BY 4.0): movie-ticket self-dialogues, with the partly templated "auto template" scenarios removed.</li>
+      <li><strong>Taskmaster-1 self-dialogs</strong> (Google, CC BY 4.0): one worker writes both sides. This source is kept entirely out of training and forms <code>test_heldout_source</code>.</li>
+    </ul>
+    <p>Spoken transcripts (Taskmaster-1 WoZ, Taskmaster-2), simulator-outline paraphrases (SGD) and machine-written corpora (Bitext) were excluded. A conversation is kept only if it has at least two customer turns and one agent turn.</p>
+
+    <h3 class="sub">AI side</h3>
+    <p>For each sampled target, a generator model receives the last 14 turns (at most 3,000 characters) of the real conversation and is asked for only the customer's next chat message. Targets are drawn from the sources in fixed shares: ABCD 25%, MultiDoGO 25%, MultiWOZ 22%, Taskmaster-3 16%, Taskmaster-1 12%.</p>
+    <p>The generator is one of 31 models on Amazon Bedrock from 14 families, sampled by weight: Amazon Nova, Anthropic Claude (Haiku and Sonnet, 4.x to 5.5), Meta Llama 3.1 to 4, Mistral, Qwen3, DeepSeek V3.2, OpenAI GPT-OSS and GPT-5.5, GLM, MiniMax, Kimi, and three families reserved for testing (Google Gemma, NVIDIA Nemotron, Writer Palmyra). Sampling temperature is 0.9 where the model accepts it. Each request also gets one of four prompt tiers:</p>
+  </div>
+  <div class="figure">
+    <div class="table-wrap"><table>
+      <thead><tr><th>Tier</th><th>Share</th><th style="text-align:left">What the generator is told</th></tr></thead>
+      <tbody>
+        <tr><td><code>naive</code></td><td>30%</td><td style="text-align:left;white-space:normal">Play the customer and reply with only their next message.</td></tr>
+        <tr><td><code>persona</code></td><td>35%</td><td style="text-align:left;white-space:normal">Same, as a randomly drawn person: age (20s to 70), mood (calm, annoyed, in a hurry, confused, frustrated, cheerful), typing style (short phone bursts, full sentences, lowercase, typos, terse) and English level (native, non-native, slang).</td></tr>
+        <tr><td><code>adversarial</code></td><td>25%</td><td style="text-align:left;white-space:normal">Told that a detector will judge the chat and that it must be impossible to tell it is an AI: short, casual, imperfect, not overly polite, no lists, never reveal being an AI.</td></tr>
+        <tr><td><code>agent_on_behalf</code></td><td>10%</td><td style="text-align:left;white-space:normal">Told it is an autonomous AI assistant contacting support for its user: efficient and goal-directed, may or may not mention acting for someone else.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="cap">Shares are sampling weights at generation time. Length balancing keeps more of the tiers whose messages are as short as human ones, so the balanced train split ends up 35% persona, 32% adversarial, 24% naive and 8% agent_on_behalf (<code>dataset/stats.json</code>).</p>
+  </div>
+  <div class="prose">
+    <p>Outputs are cleaned before use: reasoning blocks and "Customer:" prefixes are removed, and if a model continued the conversation past its own turn, only the first turn is kept. Empty outputs, outputs over 150 words and outputs identical to the human message are dropped. The result is 310,425 human/AI pairs.</p>
+
+    <h3 class="sub">From pairs to splits</h3>
+    <ul>
+      <li><strong>Split by conversation.</strong> A hash of the source conversation assigns it to train (80%), val (5%), test_id (5%) or test_heldout_model (10%), so a context never appears in two splits.</li>
+      <li><strong>Held-out generators.</strong> Pairs written by Gemma, Nemotron or Palmyra go only to <code>test_heldout_model</code>; other families never appear there.</li>
+      <li><strong>Held-out human source.</strong> Every Taskmaster-1 pair goes to <code>test_heldout_source</code>.</li>
+      <li><strong>Length balancing.</strong> Messages are bucketed by word count (1, 2, 3–4, 5–7, 8–12, 13–20, 21–35, 36+). In each split and bucket the larger class is downsampled to the size of the smaller one, so "longer message means AI" is not a usable shortcut. This is why train shrinks from 384,320 rows to 254,486.</li>
+    </ul>
+
+    <h3 class="sub">External test set</h3>
+    <p><code>test_external</code> comes from two datasets published by another group, used only for testing. <strong>SPADE</strong> contributes next-turn customer messages written by GPT-3.5 and Llama-70B for real MultiWOZ hotel contexts (the same continuation setup as ours, with older models), against human turns sampled from SPADE's cleaned MultiWOZ dialogues. <strong>Frames-synthetic</strong> contributes conversations that Qwen2.5-32B rewrote as a whole, against the original human Frames conversations. In Frames the context is AI-written too, a setup our training data never contains; this probably explains why Frames is the one group where the TF-IDF baseline, which reads only the target message, beats the SLM. External data is not length-balanced and is 73% AI, which is why it is compared on AUROC rather than accuracy.</p>
+
     <p>Every split except <code>test_external</code> is 50/50 and length-balanced, so message length alone carries no signal. Two splits test generalisation and carry the most weight here:</p>
   </div>
   <div class="figure">
