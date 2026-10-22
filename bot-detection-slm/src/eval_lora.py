@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 
 from peft import PeftModel
@@ -45,10 +46,11 @@ def main() -> None:
         ids, encoded, _ = encoded_split(tok, model_id, split, args.max_len)
         rows = load_cls(split)
         assert [r["id"] for r in rows] == ids, f"{split}: sft and cls rows are not aligned"
-        scores = score(scorer, encoded, pad)
-        results[split] = evaluate_split(rows, scores)
+        logits = score(scorer, encoded, pad)
+        results[split] = evaluate_split(rows, logits, threshold=0.0)
         write_jsonl(run_dir / "scores" / f"{split}.jsonl",
-                    [{"id": r["id"], "label": r["label"], "score": s} for r, s in zip(rows, scores)])
+                    [{"id": r["id"], "label": r["label"], "logit": z, "score": 1 / (1 + math.exp(-z))}
+                     for r, z in zip(rows, logits)])
         print(format_row(split, results[split]), f"({time.time() - t0:.0f}s)", flush=True)
 
     write_json(run_dir / f"metrics_{args.adapter if not args.zero_shot else 'zeroshot'}.json",

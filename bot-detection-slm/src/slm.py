@@ -105,7 +105,11 @@ def length_batches(lengths: list[int], batch_size: int, shuffle: bool, seed: int
 @torch.no_grad()
 def score(scorer: Scorer, encoded: list[list[int]], pad_id: int, batch_size: int = 8,
           max_tokens: int = 4096) -> list[float]:
-    """P(ai) for each encoded prompt. Batches are length-sorted and capped at max_tokens padded tokens.
+    """logit(ai) - logit(human) for each encoded prompt; P(ai) is its sigmoid.
+
+    Rank by the logit, not by P(ai): a confident model pushes many logits past ~17, where float32 sigmoid
+    returns exactly 1.0, and a large tie at 1.0 that includes a few humans hides the low-FPR end of the ROC.
+    Batches are length-sorted and capped at max_tokens padded tokens.
 
     Small batches on purpose: at batch 32 / 12k tokens the allocator reserved all 12 GB on an RTX 4070 SUPER,
     Windows spilled into shared memory and throughput fell from ~110 to ~14 ex/s (scripts/bench_score.py).
@@ -124,8 +128,8 @@ def score(scorer: Scorer, encoded: list[list[int]], pad_id: int, batch_size: int
         ids, mask = collate([encoded[k] for k in chunk], pad_id, device)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             logit = scorer(ids, mask)
-        for k, p in zip(chunk, torch.sigmoid(logit).tolist()):
-            out[k] = p
+        for k, z in zip(chunk, logit.tolist()):
+            out[k] = z
         i = j
     scorer.train(was_training)
     return out

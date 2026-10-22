@@ -66,7 +66,8 @@ def recall_at_fpr(labels: np.ndarray, scores: np.ndarray, fpr_target: float) -> 
     return float(tpr[ok].max()) if ok.any() else 0.0
 
 
-def detection_metrics(labels, scores) -> dict:
+def detection_metrics(labels, scores, threshold: float = 0.5) -> dict:
+    """AUROC, recall at FPR_POINTS and accuracy at `threshold` (0.5 for probabilities, 0.0 for logits)."""
     labels = np.asarray(labels)
     scores = np.asarray(scores, dtype=np.float64)
     out = {"n": int(len(labels)), "n_ai": int(labels.sum())}
@@ -74,7 +75,7 @@ def detection_metrics(labels, scores) -> dict:
         out["auroc"] = float(roc_auc_score(labels, scores))
         for p in FPR_POINTS:
             out[f"recall@{p:g}fpr"] = recall_at_fpr(labels, scores, p)
-    out["acc@0.5"] = float(((scores >= 0.5) == labels.astype(bool)).mean())
+    out["acc@0.5"] = float(((scores >= threshold) == labels.astype(bool)).mean())
     return out
 
 
@@ -100,9 +101,9 @@ def breakdown(rows: list[dict], scores, key: str, min_n: int = 50) -> dict:
     return out
 
 
-def evaluate_split(rows: list[dict], scores) -> dict:
+def evaluate_split(rows: list[dict], scores, threshold: float = 0.5) -> dict:
     labels = [r["label"] for r in rows]
-    return {"overall": detection_metrics(labels, scores),
+    return {"overall": detection_metrics(labels, scores, threshold),
             "by_tier": breakdown(rows, scores, "tier"),
             "by_family": breakdown(rows, scores, "family")}
 

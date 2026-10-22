@@ -18,6 +18,7 @@
   --accent-soft: #dcefee;
   --s-base: #5a6fa8;
   --s-slm: #0f8f86;
+  --s-slm2: #7cc4bd;
   --s-ens: #d1841f;
   --s-grey: #9aa4ac;
   --good: #0b7a4b;
@@ -34,14 +35,14 @@
   :root:not([data-theme="light"]) {
     --bg: #0f1415; --surface: #161d1f; --surface-2: #1f282a; --ink: #e9efef; --ink-2: #b3c0c4; --ink-3: #85939a;
     --rule: #2a3538; --accent: #5cc8bd; --accent-soft: #163331;
-    --s-base: #8ea2dd; --s-slm: #35b8ac; --s-ens: #e8a04a; --s-grey: #6c777e;
+    --s-base: #8ea2dd; --s-slm: #35b8ac; --s-slm2: #2b6f69; --s-ens: #e8a04a; --s-grey: #6c777e;
     --good: #4cc38a; --bad: #ec7c74; --good-soft: #173328; --bad-soft: #3a1f1e; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0f1415; --surface: #161d1f; --surface-2: #1f282a; --ink: #e9efef; --ink-2: #b3c0c4; --ink-3: #85939a;
   --rule: #2a3538; --accent: #5cc8bd; --accent-soft: #163331;
-  --s-base: #8ea2dd; --s-slm: #35b8ac; --s-ens: #e8a04a; --s-grey: #6c777e;
+  --s-base: #8ea2dd; --s-slm: #35b8ac; --s-slm2: #2b6f69; --s-ens: #e8a04a; --s-grey: #6c777e;
   --good: #4cc38a; --bad: #ec7c74; --good-soft: #173328; --bad-soft: #3a1f1e; color-scheme: dark;
 }
 
@@ -214,9 +215,9 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule);
     <div class="card">
       <h3>Optimisation</h3>
       <ul>
-        <li>Balanced 60k subset of train (same size as the earlier Mac run), one epoch: 3,750 steps at effective batch 16 (8 × 2 accumulation).</li>
+        <li>Two runs, one epoch each at effective batch 16 (8 × 2 accumulation): a balanced <strong>60k subset</strong> (the earlier Mac run's size, 3,750 steps) and <strong>all 254,486 examples</strong> (15,905 steps).</li>
         <li>AdamW, lr 5e-5 with 5% warmup and cosine decay, gradient clipping 1.0, gradient checkpointing.</li>
-        <li>Validation AUROC on 3,000 balanced val examples every 250 steps; the best checkpoint by AUROC is kept.</li>
+        <li>Validation AUROC on 3,000 balanced val examples every 250 steps (60k run) or 500 steps (full run); the best checkpoint by AUROC is kept.</li>
         <li id="setup-time"></li>
       </ul>
     </div>
@@ -286,13 +287,13 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule);
   <div class="prose" id="training-prose"></div>
   <div class="figure chart">
     <div class="fig-head"><h3>Validation AUROC by optimizer step</h3></div>
-    <div class="legend">
+    <div class="legend" id="train-legend">
       <span><i style="background: var(--s-slm)"></i>Qwen3.5-0.8B, this run</span>
       <span><i class="dash"></i>Qwen3.5-2B, Mac run</span>
       <span><i style="background: var(--s-base)"></i>TF-IDF baseline (val)</span>
     </div>
     <div id="train-chart"></div>
-    <p class="cap">Both runs use effective batch 16, so steps line up. This run: 3,000 balanced val examples. Mac run: 2,000 val examples at its two evaluated checkpoints (<code>mac_run/results/SUMMARY.md</code>).</p>
+    <p class="cap">All runs use effective batch 16, so steps line up; the 60k runs end at step 3,750. Our runs: 3,000 balanced val examples. Mac run: 2,000 val examples at its two evaluated checkpoints (<code>mac_run/results/SUMMARY.md</code>).</p>
   </div>
 </section>
 
@@ -301,8 +302,8 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule);
   <div class="cols">
     <div class="card"><h3>This is proxy data</h3><p>The human side is crowd workers role-playing scripted tasks in 2017–2021, not real customers. The numbers measure how well the model separates this data. They must be re-checked on real transcripts before anyone relies on the model.</p></div>
     <div class="card"><h3>External data is still hard</h3><p id="limit-external"></p></div>
-    <div class="card"><h3>One run, one seed</h3><p>Every SLM number comes from a single training run on a 60k subset. The checkpoint was chosen on val, so val itself is slightly optimistic; the test splits were never used for any choice.</p></div>
-    <div class="card"><h3>Scores are not calibrated for production</h3><p>The splits are 50/50, while real traffic is mostly human. A threshold must be set on real data at the target false-positive rate, not at P(ai) = 0.5.</p></div>
+    <div class="card"><h3>One seed per run</h3><p>Each SLM number comes from a single training run (one on a 60k subset, one on all of train). The checkpoint was chosen on val, so val itself is slightly optimistic; the test splits were never used for any choice.</p></div>
+    <div class="card"><h3>Scores are not calibrated for production</h3><p>The splits are 50/50, while real traffic is mostly human. A threshold must be set on real data at the target false-positive rate, not at P(ai) = 0.5. Set it on the raw logit: the model is confident enough that P(ai) rounds to exactly 1.0 for thousands of messages, which hides the strictest thresholds (an earlier version of this report read 0.1%-FPR recall off rounded probabilities and understated it).</p></div>
   </div>
 </section>
 
@@ -310,8 +311,7 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule);
   <div class="section-head"><div class="eyebrow">Plan</div><h2 id="next-h">Next steps</h2></div>
   <div class="prose">
     <ol>
-      <li><strong>Train on all 254k examples.</strong> This run used 24% of train and val AUROC was still rising slowly at the end. One full epoch on the 0.8B model takes about 3 hours on this GPU.</li>
-      <li><strong>Try Qwen3.5-2B.</strong> It fits in 12 GB with the same settings (4.3 GB peak at batch 8) and trains at about 15 examples per second, roughly 4.7 hours per full epoch.</li>
+      <li><strong>Try Qwen3.5-2B on all of train.</strong> Going from 60k to 254k examples was the largest single gain, especially on external data, so a bigger model is the next lever. 2B fits in 12 GB with the same settings (4.3 GB peak at batch 8) and trains at about 15 examples per second, roughly 4.7 hours per epoch.</li>
       <li><strong>Make external data part of model selection.</strong> Hold out part of SPADE or Frames-synthetic as a second validation set, since in-distribution val did not predict the external gap.</li>
       <li><strong>Validate on real transcripts.</strong> Score a sample of real conversations with known AI agents and set the threshold there at 0.1% to 1% FPR.</li>
     </ol>
@@ -326,8 +326,10 @@ footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--rule);
   <pre>tar -xzf data/raw/botdet-dataset.tar.gz -C data
 python src/baseline_tfidf.py                       # TF-IDF baseline, target message only
 python src/baseline_tfidf.py --input full          # same, whole prompt
-python src/train_lora.py --model Qwen/Qwen3.5-0.8B --train-n 60000 --name q08b_60k
+python src/train_lora.py --model Qwen/Qwen3.5-0.8B --train-n 60000 --name q08b_60k        # ~1 h
+python src/train_lora.py --model Qwen/Qwen3.5-0.8B --name q08b_full --eval-every 500      # ~3.7 h
 python src/eval_lora.py --name q08b_60k            # all splits, scores + metrics
+python src/eval_lora.py --name q08b_full
 python src/eval_lora.py --name q08b_zeroshot --model Qwen/Qwen3.5-0.8B --zero-shot
 python scripts/build_report_data.py                # this page
 python src/predict.py --input my_chats.jsonl       # score new conversations</pre>
@@ -349,10 +351,12 @@ const RUNS = [
   { key: "q08b_zeroshot", name: "Qwen3.5-0.8B zero-shot", color: "var(--s-grey)", dash: true },
   { key: "tfidf_char14__full", name: "TF-IDF, whole prompt", color: "var(--s-grey)" },
   { key: "tfidf_char14__target", name: "TF-IDF baseline (target only)", color: "var(--s-base)" },
-  { key: "q08b_60k", name: "Qwen3.5-0.8B LoRA", color: "var(--s-slm)" },
+  { key: "q08b_60k", name: "Qwen3.5-0.8B LoRA, 60k", color: D.primary === "q08b_60k" ? "var(--s-slm)" : "var(--s-slm2)" },
+  { key: "q08b_full", name: "Qwen3.5-0.8B LoRA, all 254k", color: "var(--s-slm)" },
   { key: "ensemble", name: "Ensemble (SLM + TF-IDF)", color: "var(--s-ens)" },
 ].filter(r => D.runs[r.key]);
-const BASE = "tfidf_char14__target", SLM = "q08b_60k", ENS = "ensemble";
+const BASE = "tfidf_char14__target", SLM = D.primary, ENS = "ensemble";
+const IS_SLM = k => k === "q08b_60k" || k === "q08b_full";
 const TIERS = ["naive", "persona", "adversarial", "agent_on_behalf"];
 
 const $ = id => document.getElementById(id);
@@ -387,7 +391,7 @@ function segmented(el, options, initial, onChange) {
     test_external: "SPADE + Frames-synthetic, built by other authors; not balanced",
   };
   let h = `<thead><tr><th>Split</th><th>Examples</th><th>AI share</th><th style="text-align:left">What it tests</th></tr></thead><tbody>`;
-  h += `<tr><td>train</td><td>254,486</td><td>50%</td><td style="text-align:left;white-space:normal">Training (this run used a balanced 60k subset)</td></tr>`;
+  h += `<tr><td>train</td><td>254,486</td><td>50%</td><td style="text-align:left;white-space:normal">Training (one run on a balanced 60k subset, one on all of it)</td></tr>`;
   for (const s of SPLITS) {
     const n = D.splits[s];
     h += `<tr><td>${s}${HARD.has(s) ? '<span class="tag">key test</span>' : ""}</td><td>${n.n.toLocaleString("en-US")}</td><td>${pct(n.n_ai / n.n)}</td><td style="text-align:left;white-space:normal">${what[s]}</td></tr>`;
@@ -403,7 +407,7 @@ function segmented(el, options, initial, onChange) {
     h += `<tr><td><span class="swatch" style="background:${r.color}"></span>${r.name}</td>`;
     for (const s of SPLITS) {
       const v = auroc(r.key, s);
-      const d = r.key === SLM || r.key === ENS ? delta(v, auroc(BASE, s)) : "";
+      const d = IS_SLM(r.key) || r.key === ENS ? delta(v, auroc(BASE, s)) : "";
       h += `<td class="${v === best[s] ? "best" : ""}">${f3(v)}${d}</td>`;
     }
     h += "</tr>";
@@ -427,7 +431,8 @@ function segmented(el, options, initial, onChange) {
   $("fpr-table").innerHTML = h + "</tbody>";
 })();
 
-/* ROC chart */
+/* ROC chart: zero-shot, baseline, the primary SLM and the ensemble */
+const ROC_RUNS = RUNS.filter(r => ["q08b_zeroshot", BASE, SLM, ENS].includes(r.key));
 function drawRoc(split) {
   const W = 760, H = 380, m = { l: 48, r: 16, t: 12, b: 40 };
   const x = f => m.l + (Math.log10(Math.max(f, 1e-4)) + 4) / 4 * (W - m.l - m.r);
@@ -441,13 +446,13 @@ function drawRoc(split) {
   const chance = [];
   for (let i = 0; i <= 40; i++) { const f = 10 ** (-4 + i / 10); chance.push(`${x(f)},${y(f)}`); }
   s += `<polyline points="${chance.join(" ")}" fill="none" stroke="var(--rule)" stroke-width="1.5"/>`;
-  for (const r of RUNS.filter(r => r.key !== "tfidf_char14__full")) {
+  for (const r of ROC_RUNS) {
     const pts = D.roc[r.key][split].map(([f, t]) => `${x(f).toFixed(1)},${y(t).toFixed(1)}`).join(" ");
     s += `<polyline points="${pts}" fill="none" stroke="${r.color}" stroke-width="${r.key === SLM ? 2.6 : 1.8}" ${r.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round"/>`;
   }
   $("roc-chart").innerHTML = s + "</svg>";
 }
-$("roc-legend").innerHTML = RUNS.filter(r => r.key !== "tfidf_char14__full").map(r => `<span><i class="${r.dash ? "dash" : ""}" style="background:${r.color}"></i>${r.name}</span>`).join("") + `<span><i style="background:var(--rule)"></i>chance</span>`;
+$("roc-legend").innerHTML = ROC_RUNS.map(r => `<span><i class="${r.dash ? "dash" : ""}" style="background:${r.color}"></i>${r.name}</span>`).join("") + `<span><i style="background:var(--rule)"></i>chance</span>`;
 segmented($("roc-seg"), SPLITS, "test_heldout_source", drawRoc);
 
 /* Tier table */
@@ -478,12 +483,14 @@ segmented($("fam-seg"), ["test_id", "test_heldout_model", "test_heldout_source",
 /* Training curve */
 (() => {
   const W = 760, H = 320, m = { l: 48, r: 16, t: 12, b: 40 };
-  const maxStep = 3750, y0 = 0.45, y1 = 1.0;
+  const curves = D.train_curves;
+  const maxStep = Math.max(...Object.values(curves).map(c => c.val.at(-1)[0])), y0 = 0.45, y1 = 1.0;
+  const tickStep = maxStep > 8000 ? 4000 : 750;
   const x = st => m.l + st / maxStep * (W - m.l - m.r);
   const y = v => m.t + (y1 - v) / (y1 - y0) * (H - m.t - m.b);
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Validation AUROC by training step">`;
   for (const v of [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]) s += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`;
-  for (const st of [0, 750, 1500, 2250, 3000, 3750]) s += `<text x="${x(st)}" y="${H - m.b + 18}" text-anchor="middle">${st.toLocaleString("en-US")}</text>`;
+  for (let st = 0; st <= maxStep; st += tickStep) s += `<text x="${x(st)}" y="${H - m.b + 18}" text-anchor="middle">${st.toLocaleString("en-US")}</text>`;
   s += `<text x="${(m.l + W - m.r) / 2}" y="${H - 4}" text-anchor="middle">optimizer step (effective batch 16)</text>`;
   const bv = auroc(BASE, "val");
   s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(bv)}" y2="${y(bv)}" stroke="var(--s-base)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
@@ -492,12 +499,16 @@ segmented($("fam-seg"), ["test_id", "test_heldout_model", "test_heldout_source",
   s += `<polyline points="${mac.map(([a, v]) => `${x(a)},${y(v)}`).join(" ")}" fill="none" stroke="var(--s-grey)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
   mac.forEach(([a, v]) => { s += `<circle cx="${x(a)}" cy="${y(v)}" r="4" fill="var(--s-grey)"/>`; });
   s += `<text x="${x(1000) + 8}" y="${y(0.522) + 4}" style="fill:var(--ink-3)">Mac run stopped: 0.522</text>`;
-  const v = D.train_curve.val;
-  s += `<polyline points="${v.map(([st, a]) => `${x(st)},${y(a)}`).join(" ")}" fill="none" stroke="var(--s-slm)" stroke-width="2.6" stroke-linejoin="round"/>`;
-  v.forEach(([st, a]) => { s += `<circle cx="${x(st)}" cy="${y(a)}" r="3.2" fill="var(--s-slm)"><title>step ${st}: ${a.toFixed(4)}</title></circle>`; });
-  const last = v.reduce((p, q) => (q[1] > p[1] ? q : p));
-  s += `<text x="${x(last[0])}" y="${y(last[1]) - 10}" text-anchor="middle" style="fill:var(--s-slm);font-weight:500">best ${last[1].toFixed(3)}</text>`;
+  for (const [run, c] of Object.entries(curves)) {
+    const color = RUNS.find(r => r.key === run).color, primary = run === SLM, v = c.val;
+    s += `<polyline points="${v.map(([st, a]) => `${x(st)},${y(a)}`).join(" ")}" fill="none" stroke="${color}" stroke-width="${primary ? 2.6 : 2}" stroke-linejoin="round"/>`;
+    v.forEach(([st, a]) => { s += `<circle cx="${x(st)}" cy="${y(a)}" r="${primary ? 3 : 2.4}" fill="${color}"><title>${run} step ${st}: ${a.toFixed(4)}</title></circle>`; });
+    const best = v.reduce((p, q) => (q[1] > p[1] ? q : p));
+    s += `<text x="${Math.min(x(best[0]), W - m.r - 40)}" y="${y(best[1]) + (primary ? -10 : 16)}" text-anchor="middle" style="fill:${color};font-weight:500">best ${best[1].toFixed(3)}</text>`;
+  }
   $("train-chart").innerHTML = s + "</svg>";
+  $("train-legend").innerHTML = Object.keys(curves).map(run => { const r = RUNS.find(q => q.key === run); return `<span><i style="background:${r.color}"></i>${r.name}</span>`; }).join("") +
+    `<span><i class="dash"></i>Qwen3.5-2B, Mac run (60k)</span><span><i style="background: var(--s-base)"></i>TF-IDF baseline (val)</span>`;
 })();
 </script>
 <script id="narrative">
@@ -521,29 +532,34 @@ segmented($("fam-seg"), ["test_id", "test_heldout_model", "test_heldout_source",
   const famEx = D.runs[SLM][ex].by_family, famExB = D.runs[BASE][ex].by_family;
   const zs = D.runs.q08b_zeroshot;
 
-  $("lede").textContent = `A LoRA fine-tune of Qwen3.5-0.8B, trained for about an hour on one consumer GPU, beats the character n-gram baseline on every test split. The gain is largest where the baseline is weakest: on human text from a source it never saw, AUROC rises from ${f3(a(BASE, hs))} to ${f3(a(SLM, hs))}. Text from other authors' synthetic customers remains hard for both.`;
+  const S60 = "q08b_60k";
+  const errCut = s => 1 - (1 - a(SLM, s)) / (1 - a(BASE, s));
+  $("lede").textContent = `A LoRA fine-tune of Qwen3.5-0.8B on all 254k training examples, trained in under four hours on one consumer GPU, beats the character n-gram baseline on every test split and at every operating point. The gain is largest where the baseline is weakest: on human text from a source it never saw, AUROC rises from ${f3(a(BASE, hs))} to ${f3(a(SLM, hs))}, and on other authors' synthetic customers from ${f3(a(BASE, ex))} to ${f3(a(SLM, ex))}.`;
 
   $("verdict").innerHTML = `<h3>What we found</h3><ul>
     <li><strong>The SLM wins on every split.</strong> AUROC ${f3(a(SLM, "test_id"))} vs ${f3(a(BASE, "test_id"))} in-distribution, ${f3(a(SLM, "test_heldout_model"))} vs ${f3(a(BASE, "test_heldout_model"))} on unseen generator families, ${f3(a(SLM, hs))} vs ${f3(a(BASE, hs))} on an unseen human source, and ${f3(a(SLM, ex))} vs ${f3(a(BASE, ex))} on external data.</li>
     <li><strong>The held-out-source gain is broad.</strong> All ${famGains.length} generator families improve there, by +${Math.min(...famGains).toFixed(2)} to +${Math.max(...famGains).toFixed(2)} AUROC, and so do all four prompt tiers (+${Math.min(...tierGains).toFixed(2)} to +${Math.max(...tierGains).toFixed(2)}). The model learned something beyond the surface style of the training sources.</li>
-    <li><strong>At a strict threshold the two models complement each other.</strong> At 1% FPR the SLM catches ${pct(r1(SLM, hs))} of AI messages on held-out source against ${pct(r1(BASE, hs))}. At 0.1% FPR it catches fewer (${pct(r01(SLM, hs))} vs ${pct(r01(BASE, hs))}). A two-feature ensemble fitted on val has the best AUROC on every split and lifts 0.1%-FPR recall on held-out source to ${pct(r01(ENS, hs))}.</li>
-    <li><strong>External data is the open problem.</strong> On SPADE and Frames-synthetic the SLM gains only ${dEx >= 0 ? "+" : ""}${dEx.toFixed(3)} AUROC, and it is worse than the baseline on Frames (${f3(famEx["frames-qwen2.5"].auroc)} vs ${f3(famExB["frames-qwen2.5"].auroc)}).</li>
-    <li><strong>The training recipe fixed the earlier Mac run.</strong> Same data size and effective batch, a gentler LoRA scale (alpha = 2r instead of 32r), lr 5e-5 with clipping: val AUROC rose steadily to ${f3(Math.max(...D.train_curve.val.map(v => v[1])))} where the Mac run's 2B model peaked at 0.812 and then collapsed to chance.</li>
+    <li><strong>It also wins at strict thresholds.</strong> When only 1% of human messages may be flagged, the SLM catches ${pct(r1(SLM, hs))} of AI messages on held-out source (baseline ${pct(r1(BASE, hs))}); at 0.1% it catches ${pct(r01(SLM, hs))} (baseline ${pct(r01(BASE, hs))}). On external data it catches ${pct(r01(SLM, ex))} at 0.1% where the baseline catches ${pct(r01(BASE, ex))}.</li>
+    <li><strong>More data helped most where it mattered.</strong> Going from the 60k subset to all 254k examples raised AUROC by +${(a(SLM, hs) - a(S60, hs)).toFixed(3)} on held-out source and +${(a(SLM, ex) - a(S60, ex)).toFixed(3)} on external, and recall at 1% FPR on in-distribution data from ${pct(r1(S60, "test_id"))} to ${pct(r1(SLM, "test_id"))}.</li>
+    <li><strong>The SLM alone is enough.</strong> A logistic-regression ensemble of the SLM and TF-IDF logits, fitted on val, adds at most ${Math.max(...SPLITS.map(s => a(ENS, s) - a(SLM, s))).toFixed(3)} AUROC and is worse at 0.1% FPR on both hard splits, so it is not worth a second model in production.</li>
+    <li><strong>External data is still the weakest spot.</strong> ${f3(a(SLM, ex))} AUROC on SPADE and Frames-synthetic is far below the ${f3(a(SLM, "test_id"))} in-distribution, and on Frames the baseline is still better (${f3(famExB["frames-qwen2.5"].auroc)} vs ${f3(famEx["frames-qwen2.5"].auroc)}).</li>
+    <li><strong>The training recipe fixed the earlier Mac run.</strong> On the same 60k examples and effective batch, with a gentler LoRA scale (alpha = 2r instead of 32r), lr 5e-5 and clipping, val AUROC rose steadily to ${f3(Math.max(...D.train_curves.q08b_60k.val.map(v => v[1])))} where the Mac run's 2B model peaked at 0.812 and then collapsed to chance.</li>
   </ul>`;
 
-  $("setup-time").textContent = `About an hour end to end on one RTX 4070 SUPER under WSL2 (≈21 training examples per second, 2.9 GB peak memory); scoring runs at ≈110 examples per second.`;
+  $("setup-time").textContent = `One RTX 4070 SUPER under WSL2, ≈21 training examples per second and 2.9 GB peak memory: about an hour for the 60k run, 3 h 39 min for the full run. Scoring runs at ≈110 examples per second.`;
   $("baseline-note").innerHTML = `Our reproduction is stronger than the dataset README's numbers (case kept, sublinear TF, min_df 3): ${f3(a(BASE, "test_id"))} / ${f3(a(BASE, "test_heldout_model"))} / ${f3(a(BASE, hs))} / ${f3(a(BASE, ex))} AUROC against 0.912 / 0.902 / 0.805 / 0.611. All comparisons use the stronger version.`;
 
-  $("results-prose").innerHTML = `<p>The two in-distribution splits and the held-out-model split are close to saturated for both models; the SLM still cuts the error area (1 − AUROC) by roughly 40%. The informative columns are the last two. On <strong>held-out source</strong> the baseline loses ${(a(BASE, "test_id") - a(BASE, hs)).toFixed(2)} AUROC relative to in-distribution because Taskmaster-1 humans write differently from the training humans; the SLM loses only ${(a(SLM, "test_id") - a(SLM, hs)).toFixed(2)}. On <strong>external</strong> data both models fall to the high 0.6s.</p>` +
+  $("results-prose").innerHTML = `<p>On the two in-distribution splits and the held-out-model split both models score above 0.92, but the SLM cuts the remaining error area (1 − AUROC) by ${(errCut("test_id") * 100).toFixed(0)}% on test_id and ${(errCut("test_heldout_model") * 100).toFixed(0)}% on unseen generator families. The informative columns are the last two. On <strong>held-out source</strong> the baseline loses ${(a(BASE, "test_id") - a(BASE, hs)).toFixed(2)} AUROC relative to in-distribution because Taskmaster-1 humans write differently from the training humans; the SLM loses ${(a(SLM, "test_id") - a(SLM, hs)).toFixed(2)}. On <strong>external</strong> data the baseline reaches ${f3(a(BASE, ex))} and the full-data SLM ${f3(a(SLM, ex))}.</p>` +
     (zs ? `<p>The base model without fine-tuning scores ${f3(zs.test_id.overall.auroc)} on test_id and below 0.5 on every split: asked directly, it leans slightly towards calling human text AI. The Mac run saw the same with the 2B model (0.37–0.41). The ability comes entirely from the fine-tune.</p>` : "");
 
   const tierId = D.runs[SLM].test_id.by_tier;
   $("breakdown-prose").innerHTML = `<p>As the dataset notes predict, the <code>adversarial</code> tier (told to pass as human) is the easiest to catch and <code>naive</code> is the hardest, for both models: on test_id the SLM scores ${f3(tierId.adversarial.auroc)} on adversarial and ${f3(tierId.naive.auroc)} on naive. Prompting a model to sound human leaves its own tells.</p>
     <p>By generator, the hardest families on held-out source are ${Object.keys(famHs).sort((p, q) => famHs[p].auroc - famHs[q].auroc).slice(0, 2).join(" and ")}; the easiest are ${Object.keys(famHs).sort((p, q) => famHs[q].auroc - famHs[p].auroc).slice(0, 2).join(" and ")}. On external data, GPT-written SPADE customers are close to chance for both models (SLM ${f3(famEx["spade-gpt"].auroc)}), and Frames is the one group where the baseline is clearly better.</p>`;
 
-  const v = D.train_curve.val;
-  $("training-prose").innerHTML = `<p>The earlier run on a Mac (Qwen3.5-2B, mlx-lm, LoRA scale 32, lr 1e-4) peaked at 0.812 val AUROC at step 250, then its training loss spiked and the step-1000 checkpoint scored about 0.5 on every split. This run used the dataset notes' suggested fixes: alpha = 2r, a lower learning rate, 5% warmup and gradient clipping at 1.0. Val AUROC rose from ${f3(v[0][1])} at step ${v[0][0]} to ${f3(Math.max(...v.map(x => x[1])))} and was still edging up when the cosine schedule ended, which suggests more data will help.</p>`;
+  const v = D.train_curves.q08b_60k.val, vf = D.train_curves.q08b_full?.val;
+  $("training-prose").innerHTML = `<p>The earlier run on a Mac (Qwen3.5-2B, mlx-lm, LoRA scale 32, lr 1e-4) peaked at 0.812 val AUROC at step 250, then its training loss spiked and the step-1000 checkpoint scored about 0.5 on every split. Our runs used the dataset notes' suggested fixes: alpha = 2r, a lower learning rate, 5% warmup and gradient clipping at 1.0. The 60k run rose from ${f3(v[0][1])} at step ${v[0][0]} to ${f3(Math.max(...v.map(x => x[1])))} and was still edging up when its schedule ended.</p>` +
+    (vf ? `<p>The full run used the same recipe over 15,905 steps. It passed the 60k run's best by step 6,000 and kept improving slowly to ${f3(Math.max(...vf.map(x => x[1])))} at step ${vf.reduce((p, q) => (q[1] > p[1] ? q : p))[0].toLocaleString("en-US")}, with no instability.</p>` : "");
 
-  $("limit-external").textContent = `SPADE and Frames-synthetic were built by other authors with other prompts. Both models land near ${f3(a(SLM, ex))} AUROC there, and recall at 0.1% FPR is close to zero. Detecting a new style of AI customer still needs examples of it in training.`;
+  $("limit-external").textContent = `SPADE and Frames-synthetic were built by other authors with other prompts. The SLM reaches ${f3(a(SLM, ex))} AUROC there and catches ${pct(r1(SLM, ex))} of AI messages at 1% FPR, far less than in-distribution. Detecting a new style of AI customer still needs examples of it in training.`;
 })();
 </script>

@@ -118,9 +118,9 @@ def main() -> None:
     run_loss, run_n, epoch = 0.0, 0, 0
 
     def evaluate_val() -> tuple[float, float]:
-        p = score(scorer, val_ids, pad)
-        return float(roc_auc_score(val_y, p)), float(F.binary_cross_entropy(
-            torch.tensor(p).clamp(1e-6, 1 - 1e-6), torch.tensor(val_y, dtype=torch.float)))
+        z = score(scorer, val_ids, pad)
+        return float(roc_auc_score(val_y, z)), float(F.binary_cross_entropy_with_logits(
+            torch.tensor(z), torch.tensor(val_y, dtype=torch.float)))
 
     while step < total_steps:
         for b in length_batches(lengths, args.batch, shuffle=True, seed=args.seed + epoch):

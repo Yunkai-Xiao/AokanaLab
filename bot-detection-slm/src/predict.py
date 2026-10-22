@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 
 from peft import PeftModel
 
@@ -46,8 +47,10 @@ def main() -> None:
 
     rows = read_jsonl(args.input)
     encoded = [encode(tok, build_messages(r["context"], r["target"]), args.max_len) for r in rows]
-    probs = score(scorer, encoded, tok.pad_token_id)
-    out = [{"id": r.get("id", i), "p_ai": p} for i, (r, p) in enumerate(zip(rows, probs))]
+    logits = score(scorer, encoded, tok.pad_token_id)
+    # Threshold on the logit when you need a strict false-positive rate: p_ai rounds to 1.0 above logit ~17.
+    out = [{"id": r.get("id", i), "p_ai": 1 / (1 + math.exp(-z)), "logit": z}
+           for i, (r, z) in enumerate(zip(rows, logits))]
     if args.output:
         write_jsonl(args.output, out)
     else:
