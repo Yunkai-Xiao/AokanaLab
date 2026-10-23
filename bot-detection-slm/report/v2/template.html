@@ -1,0 +1,616 @@
+<title>Bot Detection v2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~46rem) with wider figures and tables (~64rem). Same palette as the v1 report:
+   2B model teal, TF-IDF slate, TF-IDF on the whole prompt grey; human transcript lines neutral, AI lines amber. */
+:root {
+  --bg: #f4f6f6;
+  --surface: #ffffff;
+  --surface-2: #e9eeee;
+  --ink: #131a1c;
+  --ink-2: #43505a;
+  --ink-3: #6a7781;
+  --rule: #d8e0e1;
+  --accent: #0d6e6e;
+  --accent-soft: #dcefee;
+  --s-slm: #0f8f86;
+  --s-base: #5a6fa8;
+  --s-full: #9aa4ac;
+  --s-conv: #c4731c;
+  --ai: #9a5a10;
+  --ai-soft: #fbefdc;
+  --good: #0b7a4b;
+  --bad: #b23a3a;
+  --good-soft: #def2e8;
+  --bad-soft: #f7e1e0;
+  --font-display: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --col: 46rem;
+  --wide: 64rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1415; --surface: #161d1f; --surface-2: #1f282a; --ink: #e9efef; --ink-2: #b3c0c4; --ink-3: #8a979e;
+    --rule: #2a3538; --accent: #5cc8bd; --accent-soft: #163331;
+    --s-slm: #35b8ac; --s-base: #8ea2dd; --s-full: #6c777e; --s-conv: #e8a04a;
+    --ai: #f0b665; --ai-soft: #3a2a14;
+    --good: #4cc38a; --bad: #ec7c74; --good-soft: #173328; --bad-soft: #3a1f1e; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1415; --surface: #161d1f; --surface-2: #1f282a; --ink: #e9efef; --ink-2: #b3c0c4; --ink-3: #8a979e;
+  --rule: #2a3538; --accent: #5cc8bd; --accent-soft: #163331;
+  --s-slm: #35b8ac; --s-base: #8ea2dd; --s-full: #6c777e; --s-conv: #e8a04a;
+  --ai: #f0b665; --ai-soft: #3a2a14;
+  --good: #4cc38a; --bad: #ec7c74; --good-soft: #173328; --bad-soft: #3a1f1e; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 72px;
+}
+.page { max-width: var(--wide); margin: 0 auto; display: grid; gap: 56px; }
+section { display: grid; gap: 18px; min-width: 0; }
+.prose { max-width: var(--col); display: grid; gap: 14px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(2rem, 4.6vw, 2.8rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.15rem; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3em; display: grid; gap: 8px; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--font-mono); font-size: 0.85em; }
+code { background: var(--surface-2); padding: 0.08em 0.35em; border-radius: 4px; word-break: break-word; }
+.num { font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 0.76rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+.muted { color: var(--ink-3); }
+.small { font-size: 0.88rem; }
+strong { font-weight: 700; }
+
+/* header */
+header.top { padding-top: 48px; display: grid; gap: 18px; border-bottom: 1px solid var(--rule); padding-bottom: 32px; }
+header.top .lede { max-width: var(--col); font-size: 1.12rem; color: var(--ink-2); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; }
+nav.toc a { text-decoration: none; color: var(--ink-2); }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); text-decoration: underline; }
+
+/* key figures */
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 12px; }
+.fig { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.fig .big { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fig .big .vs { font-size: 1rem; color: var(--ink-3); font-weight: 600; }
+.fig .what { font-size: 0.88rem; color: var(--ink-2); }
+
+/* tables */
+.tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+th { font-weight: 500; color: var(--ink-3); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+tr.grp td { background: var(--surface-2); font-weight: 500; color: var(--ink-2); font-size: 0.82rem; letter-spacing: 0.03em; }
+.ci { display: block; font-size: 0.74rem; color: var(--ink-3); }
+.slm { color: var(--s-slm); font-weight: 700; }
+.delta { color: var(--good); font-size: 0.8rem; }
+
+/* charts */
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.panel svg { width: 100%; height: auto; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--ink-2); }
+.legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rule);
+  background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.seg button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 16px; }
+.ax { stroke: var(--rule); }
+.ax-text { fill: var(--ink-3); font-size: 11px; font-family: var(--font-body); }
+.ctrl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 0.88rem; color: var(--ink-2); }
+select { font: inherit; font-size: 0.88rem; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); }
+
+/* breakdown bars */
+.bars { display: grid; gap: 10px; }
+.bar-row { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr; gap: 4px 14px; align-items: center; }
+.bar-row .lab { font-size: 0.88rem; min-width: 0; overflow-wrap: anywhere; }
+.bar-row .lab .muted { font-size: 0.78rem; display: block; }
+.bar-pair { display: grid; gap: 3px; }
+.bline { display: grid; grid-template-columns: 1fr 3rem; gap: 8px; align-items: center; }
+.bline b { font-size: 0.76rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink-2); text-align: right; }
+.bar { position: relative; height: 14px; background: var(--surface-2); border-radius: 3px; }
+.bar span { position: absolute; inset: 0 auto 0 0; border-radius: 3px; }
+td code { white-space: nowrap; }
+@media (max-width: 30rem) { .bar-row { grid-template-columns: 1fr; } }
+
+/* examples */
+.ex-list { display: grid; gap: 22px; }
+.ex { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.ex-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
+.ex-head .mode { font-family: var(--font-mono); font-size: 0.85rem; font-weight: 500; color: var(--accent); }
+.ex-head .note { font-size: 0.92rem; color: var(--ink-2); flex: 1 1 20rem; }
+.ex-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 14px; }
+.side { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.side-title { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+.msgs { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; counter-reset: m; }
+.msgs li { counter-increment: m; font-size: 0.9rem; padding: 4px 8px 4px 34px; border-radius: 5px; position: relative; background: var(--surface-2); overflow-wrap: anywhere; }
+.msgs li::before { content: counter(m); position: absolute; left: 8px; top: 4px; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-3); }
+.msgs li.ai { background: var(--ai-soft); color: var(--ink); box-shadow: inset 3px 0 0 var(--ai); }
+.ctx { display: grid; gap: 3px; font-size: 0.88rem; color: var(--ink-2); }
+.ctx div { overflow-wrap: anywhere; }
+.ctx b { font-weight: 500; color: var(--ink-3); }
+.target { font-size: 0.95rem; padding: 8px 10px; border-radius: 6px; background: var(--surface-2); overflow-wrap: anywhere; }
+.target.ai { background: var(--ai-soft); box-shadow: inset 3px 0 0 var(--ai); }
+.scores { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; }
+.chip { padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.chip.ok { background: var(--good-soft); color: var(--good); }
+.chip.no { background: var(--bad-soft); color: var(--bad); }
+.meta { font-size: 0.78rem; color: var(--ink-3); font-family: var(--font-mono); overflow-wrap: anywhere; }
+
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; max-width: var(--col); color: var(--ink-2); }
+footer { border-top: 1px solid var(--rule); padding-top: 18px; font-size: 0.85rem; color: var(--ink-3); }
+</style>
+
+<div class="page">
+  <header class="top">
+    <div class="eyebrow">botdet v2 · Qwen3.5-2B + LoRA · RTX 4070 SUPER · October 2026</div>
+    <h1>One 2B model spots AI customers in single messages and in whole conversations</h1>
+    <p class="lede">We fine-tuned Qwen3.5-2B with LoRA on all 306,948 training rows of botdet v2, which asks two questions about a
+      customer-service chat: was this customer message written by an AI, and is this customer an AI at any point? It beats
+      a character n-gram baseline on every test split, by the widest margin on the new dialogue-level data.</p>
+    <div class="figs" id="figs"></div>
+    <nav class="toc" aria-label="Contents">
+      <a href="#task">Task and data</a><a href="#examples">Examples by mode</a><a href="#setup">Training setup</a>
+      <a href="#results">Results by split</a><a href="#lowfpr">Low false-positive rates</a><a href="#groups">Modes, tiers, families</a>
+      <a href="#noise">Label noise in takeover</a><a href="#training">Training dynamics</a><a href="#context">Context and TF-IDF</a>
+      <a href="#limits">Limitations</a><a href="#next">Next steps</a>
+    </nav>
+  </header>
+
+  <section id="task">
+    <h2>Task and data</h2>
+    <div class="prose">
+      <p>Every example is a customer-service chat. The agent side is never classified; in production it is our own bot.
+        The question is always about the <strong>customer</strong>, and one model answers two versions of it. The system
+        prompt says which task a row belongs to, and the model answers with one token, <code>human</code> or <code>ai</code>.</p>
+      <ul>
+        <li><strong>turn</strong>: given the conversation so far (agent and customer turns), was the target customer message
+          written by an AI? This is the v1 task, now also run on round-2 dialogues.</li>
+        <li><strong>conv</strong>: given the first 8 customer messages and nothing else, is this customer an AI at any point?
+          Agent text is left out on purpose: in synthetic dialogues the agent side alone separated fully simulated
+          conversations from real ones at AUROC 0.99.</li>
+      </ul>
+      <p>Human customers come from five public dialogue datasets collected before 2022 (ABCD, MultiDoGO, MultiWOZ 2.2,
+        Taskmaster-1, Taskmaster-3). AI customers come from 31 Bedrock models in 14 families, prompted in four tiers:
+        <code>naive</code>, <code>persona</code> (random age, mood, typing style, English level), <code>adversarial</code>
+        (told to pass as human) and <code>agent_on_behalf</code> (an AI assistant contacting support for its user).
+        The AI side is made in five ways, recorded as <code>mode</code>:</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>mode</th><th>tasks</th><th>how it is made</th><th>label</th><th class="n">train rows</th></tr></thead>
+        <tbody>
+          <tr><td><code>single_turn</code></td><td>turn</td><td>A model sees a real dialogue up to customer turn <i>i</i> and writes turn <i>i</i>; it is paired with the real turn <i>i</i>. Round 1.</td><td>per row</td><td class="n">254,486</td></tr>
+          <tr><td><code>rewrite_customer</code></td><td>turn, conv</td><td>A model rewrites every customer turn of a real dialogue, keeping its intent and facts. Agent turns stay real.</td><td>ai</td><td class="n">11,006 + 5,448</td></tr>
+          <tr><td><code>takeover</code></td><td>turn, conv</td><td>Same as rewrite, but only from a random customer turn onward.</td><td>turn: author of that turn; conv: ai</td><td class="n">4,743 + 2,795</td></tr>
+          <tr><td><code>full_ai</code></td><td>conv</td><td>A customer simulator and an agent simulator talk from scratch, with the task goal taken from a real dialogue.</td><td>ai</td><td class="n">3,329</td></tr>
+          <tr><td><code>real</code></td><td>turn, conv</td><td>Unmodified real dialogues.</td><td>human</td><td class="n">13,569 + 11,572</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="prose">
+      <p>Splits are by dialogue, so a real dialogue never appears in two splits. Every split except <code>test_external</code>
+        is 50/50 and length-balanced within each task, so message length carries no signal. Each test condition comes in
+        three flavours: round-1 single-turn data, round-2 dialogues for the turn task (<code>_dlgturn</code>) and round-2
+        dialogues for the conv task (<code>_conv</code>).</p>
+    </div>
+    <div class="tbl-wrap"><table id="split-table"></table></div>
+  </section>
+
+  <section id="examples">
+    <h2>Examples by mode</h2>
+    <div class="prose">
+      <p>Real rows from the in-distribution test splits, with the score each model gave. Lines written by an AI are
+        shaded amber. A chip is green when the model's verdict at its default threshold (logit 0 for the 2B model,
+        P(ai) 0.5 for TF-IDF) matches the label.</p>
+    </div>
+    <div class="ex-list" id="examples-list"></div>
+  </section>
+
+  <section id="setup">
+    <h2>Training setup</h2>
+    <div class="prose">
+      <p><strong>Model.</strong> Qwen3.5-2B with LoRA on every linear layer of the language model (rank 16, alpha 32,
+        dropout 0.05; 16.8M trainable parameters, 0.9% of the model). AdamW at 5e-5 with 5% warmup and cosine decay,
+        gradient clipping at 1.0, effective batch 16, bf16 with gradient checkpointing, one epoch: <span id="setup-steps"></span>.
+        Maximum length is 1,024 tokens; the longest v2 prompt is about 800, so nothing is truncated.</p>
+      <p><strong>Objective.</strong> The prompt is rendered with the chat template and the generation prompt, thinking off.
+        The score is logit(<code>ai</code>) minus logit(<code>human</code>) at the answer position, and training minimises
+        cross-entropy on that two-way choice, so the full vocabulary is never computed.</p>
+      <p><strong>Checkpoint.</strong> Every 500 steps the model scores a val subset balanced per task (1,500 turn rows
+        and all 1,454 conv rows). The kept checkpoint has the best mean of the turn and conv AUROC: <span id="setup-best"></span>.</p>
+      <p><strong>Baseline.</strong> Character 1-4-gram TF-IDF with logistic regression (C = 4), one model per task. The turn
+        model reads only the target message and the conv model reads only the customer messages, as in the dataset README.
+        A second variant gives the turn model the whole prompt; see <a href="#context">Context and TF-IDF</a>.</p>
+    </div>
+  </section>
+
+  <section id="results">
+    <h2>Results by split</h2>
+    <div class="prose">
+      <p>AUROC and recall (the share of AI rows caught) at 1% and 0.1% false-positive rate, on the full splits. Small grey
+        ranges are bootstrap 95% intervals ({{NBOOT}} resamples of each class), which cover test-set sampling only, not
+        training-run variance. The 2B model leads on all 12 rows and every metric.</p>
+    </div>
+    <div class="tbl-wrap"><table id="results-table"></table></div>
+    <div class="prose">
+      <ul>
+        <li><strong>The gap is widest on round-2 turn data.</strong> When an AI rewrites or takes over a customer, the target
+          message keeps the dialogue's facts and phrasing, and few character n-grams give it away. On held-out source,
+          TF-IDF falls to AUROC 0.737 while the 2B model holds 0.932.</li>
+        <li><strong>conv is easy for both.</strong> Eight messages from one AI writer share a style, so TF-IDF already
+          reaches 0.92 to 0.97. What separates the models there is low-FPR recall.</li>
+        <li><strong>External data stays hard.</strong> <code>test_external</code> (SPADE and Frames-synthetic, written by
+          other groups) is 73% AI and was never trained on. AUROC rises to 0.790, but at 0.1% FPR the model catches about
+          1% of the AI messages.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="lowfpr">
+    <h2>Low false-positive rates</h2>
+    <div class="prose">
+      <p>A detector in front of real customers has to run at a very low false-positive rate, so the left end of the ROC
+        curve matters most. The x-axis is logarithmic, from 0.01% to 100% FPR.</p>
+    </div>
+    <div class="panel">
+      <div class="seg" id="roc-seg" role="group" aria-label="Split"></div>
+      <svg id="roc" viewBox="0 0 640 380" role="img" aria-label="ROC curves"></svg>
+      <div class="legend" id="roc-legend"></div>
+    </div>
+  </section>
+
+  <section id="groups">
+    <h2>Modes, tiers and generator families</h2>
+    <div class="prose">
+      <p>AUROC of each group of AI rows against all human rows of the same split. Groups with fewer than 50 AI rows are
+        left out.</p>
+      <ul>
+        <li><strong>Takeover is the hardest mode in conv</strong> (0.870 on held-out source, against 0.986 for rewrite and
+          0.994 for full_ai). Part of the reason is label noise, covered in the next section.</li>
+        <li><strong>Adversarial prompts are the easiest tier in almost every split.</strong> AIs told to pass as human
+          overdo it in recognisable ways.</li>
+        <li><strong>Unseen generator families</strong> (Gemma, Nemotron, Palmyra) score within a few points of the
+          in-distribution families.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="ctrl">
+        <label for="grp-split">Split</label><select id="grp-split"></select>
+        <label for="grp-key">Group by</label><select id="grp-key"></select>
+      </div>
+      <div class="legend"><span><i style="background:var(--s-slm)"></i>Qwen3.5-2B + LoRA</span><span><i style="background:var(--s-base)"></i>TF-IDF</span><span class="muted">bars start at AUROC 0.5</span></div>
+      <div class="bars" id="grp-bars"></div>
+    </div>
+  </section>
+
+  <section id="noise">
+    <h2>Label noise in conv takeover</h2>
+    <div class="prose">
+      <p>A conv row is labelled <code>ai</code> whenever an AI wrote any customer turn, but the model sees only the first
+        8 customer messages. When the takeover starts after message 8, the input is the real customer's text with an
+        <code>ai</code> label. Where the real version of the same dialogue is in the same split, we can count these rows
+        exactly: the input is identical to the real one.</p>
+    </div>
+    <div class="tbl-wrap"><table id="noise-table"></table></div>
+    <div class="prose">
+      <p>Between 6% and 11% of the checkable takeover rows are identical to their real twin, and the model scores them as
+        human, as it should. Takeover rows without a twin in the split cannot be checked this way, so the true share is
+        unknown but likely similar. Dropping the identical rows raises the 2B model's takeover AUROC by 0.012 to 0.022
+        (0.870 to 0.892 on held-out source). The rest of the gap is takeovers that start late, where only one or two of the
+        eight messages are AI-written. Labelling conv rows by whether the AI wrote any of the first 8 messages would
+        remove the noise.</p>
+    </div>
+  </section>
+
+  <section id="training">
+    <h2>Training dynamics</h2>
+    <div class="prose">
+      <p>Val AUROC per task every 500 steps, and training loss (moving average over 500 steps). Most of the gain comes in
+        the first 8,000 steps (mean val AUROC 0.976 there, 0.982 at the end), and the last 4,000 steps add about 0.001.
+        A second epoch is unlikely to pay for itself.</p>
+    </div>
+    <div class="two">
+      <div class="panel">
+        <svg id="train-auc" viewBox="0 0 480 300" role="img" aria-label="Val AUROC per task by step"></svg>
+        <div class="legend"><span><i style="background:var(--s-slm)"></i>turn</span><span><i style="background:var(--s-conv)"></i>conv</span><span><i style="background:var(--ink-3)"></i>checkpoint kept</span></div>
+      </div>
+      <div class="panel">
+        <svg id="train-loss" viewBox="0 0 480 300" role="img" aria-label="Training and val loss by step"></svg>
+        <div class="legend"><span><i style="background:var(--s-slm)"></i>training loss</span><span><i style="background:var(--s-base)"></i>val loss</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="context">
+    <h2>Context and TF-IDF</h2>
+    <div class="prose">
+      <p>The second TF-IDF variant gives the turn model the whole prompt (earlier turns plus the target) instead of the
+        target message alone. The conv model is unchanged, because the conv prompt holds only customer messages.</p>
+    </div>
+    <div class="tbl-wrap"><table id="context-table"></table></div>
+    <div class="prose">
+      <p>On round-1 data the context is all real, so it adds n-grams that say nothing about the target, and AUROC drops.
+        On round-2 dialogues the earlier customer turns were often written by the same AI (rewrite, or a takeover that
+        started earlier), so the context carries signal and AUROC rises. The 2B model reads the context either way and is
+        ahead of both variants.</p>
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2>Limitations</h2>
+    <div class="prose">
+      <ul>
+        <li><strong>The human customers are crowd workers.</strong> The human side comes from research datasets where paid
+          workers (for example on Amazon Mechanical Turk) were given a scripted goal, such as booking a table for eight on
+          Wednesday, and played the customer. They have no real problem to solve, so they rarely show frustration, go off
+          topic or explain at length, and they tend to type quickly to finish the task. The model may partly learn
+          "crowd worker versus AI" rather than "real customer versus AI". Results and thresholds have to be re-checked on
+          real transcripts.</li>
+        <li><strong>AUROC is not deployment precision.</strong> If 1% of customers are AI and the model runs at 1% FPR with
+          the held-out-source recall of 41%, about 30% of flagged customers are AI and 70% are false alarms.</li>
+        <li><strong>Strict thresholds fail on external data.</strong> At 0.1% FPR the model catches about 1% of
+          <code>test_external</code>; SPADE dialogues written with GPT models are the weakest group (AUROC 0.68).</li>
+        <li><strong>The turn task never sees a fully AI context.</strong> <code>full_ai</code> exists only in conv, and
+          turn rows from round 2 use dialogues whose agent turns are real.</li>
+        <li><strong>Accessibility is not covered.</strong> Dictation, AAC devices, dyslexia support and real people writing
+          with AI help are absent from the data, so false positives on those customers are untested.</li>
+        <li><strong>One run.</strong> The intervals reflect test-set sampling only. A second seed would show how much the
+          numbers move between training runs.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="next">
+    <h2>Next steps</h2>
+    <div class="prose">
+      <ol>
+        <li>Relabel conv takeover rows by whether the AI wrote any of the first 8 customer messages, and drop or relabel
+          the rest.</li>
+        <li>Score a sample of real customer transcripts, read the top-scoring ones, and set the operating threshold there.</li>
+        <li>Add training data in the style of <code>test_external</code>, and fully simulated contexts for the turn task.</li>
+        <li>Train Qwen3.5-0.8B on the same data to see what the 2B model buys for twice the inference cost.</li>
+        <li>Extend <code>src/predict.py</code> to the conv task and release this adapter next to the v1 one.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>Built from <code>outputs/v2/</code> by <code>scripts/build_report_v2.py</code>. Data: botdet v2 (private). Example texts are
+    shown for illustration and must not leave the team.</footer>
+</div>
+
+<script>
+const DATA = /*__REPORT_DATA__*/null;
+const SLM = "q2b_full", TF = "tfidf_char14__target", TFF = "tfidf_char14__full";
+const RUN = {
+  [SLM]: { label: "Qwen3.5-2B + LoRA", color: "var(--s-slm)" },
+  [TF]: { label: "TF-IDF", color: "var(--s-base)" },
+  [TFF]: { label: "TF-IDF, whole prompt", color: "var(--s-full)" },
+};
+const SPLITS = [
+  { group: "Validation", rows: [["val:turn", "val, turn rows", "in-distribution"], ["val:conv", "val, conv rows", "in-distribution"]] },
+  { group: "Round 1, turn task", rows: [["test_id", "test_id", "unseen dialogues"], ["test_heldout_model", "test_heldout_model", "unseen generator families"],
+    ["test_heldout_source", "test_heldout_source", "unseen human source (Taskmaster-1)"], ["test_external", "test_external", "other groups' data, 73% AI"]] },
+  { group: "Round 2, turn task", rows: [["test_id_dlgturn", "test_id_dlgturn", "unseen dialogues"], ["test_heldout_model_dlgturn", "test_heldout_model_dlgturn", "unseen generator families"],
+    ["test_heldout_source_dlgturn", "test_heldout_source_dlgturn", "unseen human source"]] },
+  { group: "Round 2, conv task", rows: [["test_id_conv", "test_id_conv", "unseen dialogues"], ["test_heldout_model_conv", "test_heldout_model_conv", "unseen generator families"],
+    ["test_heldout_source_conv", "test_heldout_source_conv", "unseen human source"]] },
+];
+const NS = "http://www.w3.org/2000/svg";
+const f3 = v => v == null ? "–" : v.toFixed(3);
+const pct = v => v == null ? "–" : (v * 100).toFixed(1) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const res = (name, run) => DATA.results[name][run];
+const sig = z => 1 / (1 + Math.exp(-z));
+
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/* key figures */
+(function figs() {
+  const r = (s, run) => res(s, run).overall;
+  const items = [
+    [f3(r("test_heldout_source_dlgturn", SLM).auroc), f3(r("test_heldout_source_dlgturn", TF).auroc),
+      "AUROC on round-2 turn data from an unseen human source"],
+    [pct(r("test_heldout_source_conv", SLM)["recall@0.001fpr"]), pct(r("test_heldout_source_conv", TF)["recall@0.001fpr"]),
+      "of AI customers caught at 0.1% FPR, conv task, unseen human source"],
+    [f3(r("test_id", SLM).auroc), f3(r("test_id", TF).auroc), "AUROC on round-1 single messages, unseen dialogues"],
+    [pct(r("test_external", SLM)["recall@0.001fpr"]), pct(r("test_external", TF)["recall@0.001fpr"]),
+      "of AI messages caught at 0.1% FPR on other groups' data"],
+  ];
+  document.getElementById("figs").innerHTML = items.map(([a, b, what]) =>
+    `<div class="fig"><div class="big">${a} <span class="vs">vs ${b}</span></div><div class="what">2B model vs TF-IDF: ${what}</div></div>`).join("");
+})();
+
+/* split table */
+(function splitTable() {
+  const rows = SPLITS.slice(1).flatMap(g => [`<tr class="grp"><td colspan="5">${g.group}</td></tr>`].concat(g.rows.map(([s, , what]) => {
+    const info = DATA.splits[s];
+    const modes = Object.entries(info.modes).map(([m, c]) => `${m} ${(c.human + c.ai).toLocaleString("en-US")}`).join(", ");
+    return `<tr><td><code>${s}</code></td><td>${what}</td><td class="n">${info.n.toLocaleString("en-US")}</td><td class="n">${pct(info.n_ai / info.n)}</td><td class="small">${modes}</td></tr>`;
+  })));
+  document.getElementById("split-table").innerHTML =
+    `<thead><tr><th>test split</th><th>what it tests</th><th class="n">rows</th><th class="n">AI share</th><th>rows by mode</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+})();
+
+/* examples */
+(function examples() {
+  const ok = (row, slmScore) => (slmScore >= 0) === (row.label === 1);
+  const chips = row => {
+    const s = row.slm_logit, t = row.tfidf_p;
+    return `<div class="scores"><span class="chip ${(s >= 0) === (row.label === 1) ? "ok" : "no"}">2B P(ai) ${sig(s).toFixed(3)} · logit ${s.toFixed(1)}</span>` +
+      `<span class="chip ${(t >= 0.5) === (row.label === 1) ? "ok" : "no"}">TF-IDF P(ai) ${t.toFixed(3)}</span></div>`;
+  };
+  const who = row => row.label === 1 ? `AI: ${esc(row.model)} · ${row.tier}` : "Human";
+  const out = DATA.examples.map(ex => {
+    const [h, a] = ex.rows;
+    let body;
+    if (h.task === "turn") {
+      const ctx = h.context.map(l => { const i = l.indexOf(": "); return `<div><b>${esc(l.slice(0, i))}:</b> ${esc(l.slice(i + 2))}</div>`; }).join("");
+      body = `<div class="side"><div class="side-title">Conversation so far (shared)</div><div class="ctx">${ctx}</div></div>
+        <div class="side"><div class="side-title">Real next customer turn</div><div class="target">${esc(h.target)}</div>${chips(h)}
+          <div class="side-title" style="margin-top:6px">Generated turn · ${who(a)}</div><div class="target ai">${esc(a.target)}</div>${chips(a)}</div>`;
+    } else {
+      const aiIdx = new Set(a.customer.map((m, i) => (ex.mode === "takeover" ? m !== h.customer[i] : true) ? i : -1).filter(i => i >= 0));
+      const list = (msgs, isAi) => `<ol class="msgs">${msgs.map((m, i) => `<li class="${isAi && aiIdx.has(i) ? "ai" : ""}">${esc(m)}</li>`).join("")}</ol>`;
+      body = `<div class="side"><div class="side-title">Real customer · label human</div>${list(h.customer, false)}${chips(h)}</div>
+        <div class="side"><div class="side-title">${who(a)} · label ai</div>${list(a.customer, true)}${chips(a)}</div>`;
+    }
+    return `<article class="ex"><div class="ex-head"><span class="mode">${ex.mode}</span><span class="note">${esc(ex.note)}</span></div>
+      <div class="ex-cols">${body}</div><div class="meta">${esc(ex.split)} · ${ex.ids.map(esc).join(" · ")}</div></article>`;
+  });
+  document.getElementById("examples-list").innerHTML = out.join("");
+})();
+
+/* setup numbers */
+(function setup() {
+  const t = DATA.train, best = t.val.reduce((b, r) => (r[1] + r[2]) / 2 > (b[1] + b[2]) / 2 ? r : b);
+  document.getElementById("setup-steps").textContent = `${t.summary.steps.toLocaleString("en-US")} optimizer steps over ${(306948).toLocaleString("en-US")} rows, 7.0 hours at about 12.5 rows per second`;
+  document.getElementById("setup-best").textContent = `step ${best[0].toLocaleString("en-US")}, turn ${f3(best[1])}, conv ${f3(best[2])}`;
+})();
+
+/* results table */
+(function resultsTable() {
+  const cell = (name, run, key) => {
+    const r = res(name, run), v = r.overall[key], ci = r.ci[key];
+    const isPct = key !== "auroc", fmt = isPct ? pct : f3;
+    return `<td class="n${run === SLM ? " slm" : ""}">${fmt(v)}<span class="ci">${fmt(ci[0])}–${fmt(ci[1])}</span></td>`;
+  };
+  const head = `<thead><tr><th>split</th><th class="n">rows</th><th class="n">AUROC 2B</th><th class="n">AUROC TF-IDF</th>
+    <th class="n">R@1% 2B</th><th class="n">R@1% TF-IDF</th><th class="n">R@0.1% 2B</th><th class="n">R@0.1% TF-IDF</th></tr></thead>`;
+  const body = SPLITS.flatMap(g => [`<tr class="grp"><td colspan="8">${g.group}</td></tr>`].concat(g.rows.map(([name, label]) =>
+    `<tr><td><code>${label}</code></td><td class="n">${res(name, SLM).overall.n.toLocaleString("en-US")}</td>` +
+    ["auroc", "recall@0.01fpr", "recall@0.001fpr"].map(k => cell(name, SLM, k) + cell(name, TF, k)).join("") + "</tr>")));
+  document.getElementById("results-table").innerHTML = head + `<tbody>${body.join("")}</tbody>`;
+  document.querySelector("#results .prose p").innerHTML = document.querySelector("#results .prose p").innerHTML.replace("{{NBOOT}}", "1,000");
+})();
+
+/* ROC chart */
+(function roc() {
+  const svg = document.getElementById("roc"), seg = document.getElementById("roc-seg");
+  const W = 640, H = 380, L = 48, R = 16, T = 14, B = 44;
+  const x = f => L + (Math.log10(f) + 4) / 4 * (W - L - R), y = v => T + (1 - v) * (H - T - B);
+  const names = SPLITS.flatMap(g => g.rows.map(r => r[0]));
+  document.getElementById("roc-legend").innerHTML = [SLM, TF, TFF].map(r => `<span><i style="background:${RUN[r].color}"></i>${RUN[r].label}</span>`).join("") +
+    `<span class="muted">dashed lines: 1% and 0.1% FPR</span>`;
+  function draw(name) {
+    svg.innerHTML = "";
+    for (const e of [-4, -3, -2, -1, 0]) {
+      el("line", { x1: x(10 ** e), x2: x(10 ** e), y1: T, y2: H - B, class: "ax" }, svg);
+      el("text", { x: x(10 ** e), y: H - B + 16, "text-anchor": "middle", class: "ax-text" }, svg).textContent = ["0.01%", "0.1%", "1%", "10%", "100%"][e + 4];
+    }
+    for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+      el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "ax" }, svg);
+      el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", class: "ax-text" }, svg).textContent = v.toFixed(2);
+    }
+    for (const f of [0.01, 0.001]) el("line", { x1: x(f), x2: x(f), y1: T, y2: H - B, stroke: "var(--ink-3)", "stroke-dasharray": "4 4", "stroke-width": 1 }, svg);
+    el("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle", class: "ax-text" }, svg).textContent = "false-positive rate (log scale)";
+    el("text", { x: 12, y: (T + H - B) / 2, "text-anchor": "middle", class: "ax-text", transform: `rotate(-90 12 ${(T + H - B) / 2})` }, svg).textContent = "recall";
+    for (const run of [TFF, TF, SLM]) {
+      const pts = res(name, run).roc.map(([f, t]) => `${x(f).toFixed(1)},${y(t).toFixed(1)}`).join(" ");
+      el("polyline", { points: pts, fill: "none", stroke: RUN[run].color, "stroke-width": run === SLM ? 2.6 : 1.8, "stroke-linejoin": "round" }, svg);
+    }
+    for (const b of seg.children) b.setAttribute("aria-pressed", b.dataset.name === name);
+  }
+  seg.innerHTML = names.map(n => `<button type="button" data-name="${n}">${n.replace("val:", "val ").replace("test_", "")}</button>`).join("");
+  seg.addEventListener("click", e => { const b = e.target.closest("button"); if (b) draw(b.dataset.name); });
+  draw("test_heldout_source_dlgturn");
+})();
+
+/* group breakdowns */
+(function groups() {
+  const sSel = document.getElementById("grp-split"), kSel = document.getElementById("grp-key"), box = document.getElementById("grp-bars");
+  const KEYS = { by_mode: "mode", by_tier: "prompt tier", by_family: "generator family" };
+  const names = SPLITS.flatMap(g => g.rows.map(r => r[0])).filter(n => Object.keys(KEYS).some(k => res(n, SLM)[k]));
+  sSel.innerHTML = names.map(n => `<option value="${n}">${n}</option>`).join("");
+  function keys() {
+    const r = res(sSel.value, SLM), have = Object.keys(KEYS).filter(k => r[k] && Object.keys(r[k]).length);
+    const cur = kSel.value;
+    kSel.innerHTML = have.map(k => `<option value="${k}">${KEYS[k]}</option>`).join("");
+    if (have.includes(cur)) kSel.value = cur;
+  }
+  function draw() {
+    const g = res(sSel.value, SLM)[kSel.value] || {}, gt = res(sSel.value, TF)[kSel.value] || {};
+    const w = v => Math.max(0, (v - 0.5) / 0.5 * 100).toFixed(1);
+    const bar = (v, color) => v == null ? "" : `<div class="bline"><div class="bar"><span style="width:${w(v)}%;background:${color}"></span></div><b>${f3(v)}</b></div>`;
+    box.innerHTML = Object.entries(g).sort((a, b) => b[1].auroc - a[1].auroc).map(([k, v]) =>
+      `<div class="bar-row"><div class="lab">${esc(k)}<span class="muted">${v.n_ai.toLocaleString("en-US")} AI rows</span></div>
+       <div class="bar-pair">${bar(v.auroc, "var(--s-slm)")}${bar(gt[k] && gt[k].auroc, "var(--s-base)")}</div></div>`).join("") ||
+      `<p class="muted small">No group in this split has 50 or more AI rows.</p>`;
+  }
+  sSel.addEventListener("change", () => { keys(); draw(); });
+  kSel.addEventListener("change", draw);
+  sSel.value = "test_heldout_source_conv"; keys(); kSel.value = "by_mode"; draw();
+})();
+
+/* label noise table */
+(function noise() {
+  const rows = Object.entries(DATA.label_noise).map(([s, n]) =>
+    `<tr><td><code>${s}</code></td><td class="n">${n.takeover}</td><td class="n">${n.with_twin}</td><td class="n">${n.identical} (${pct(n.identical / n.with_twin)})</td>
+     <td class="n">${n.mean_logit_identical == null ? "–" : n.mean_logit_identical.toFixed(2)}</td><td class="n">${n.mean_logit_other.toFixed(2)}</td></tr>`);
+  document.getElementById("noise-table").innerHTML = `<thead><tr><th>split</th><th class="n">takeover rows</th><th class="n">with real twin</th>
+    <th class="n">identical to twin</th><th class="n">2B mean logit, identical</th><th class="n">2B mean logit, other takeover</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+})();
+
+/* training curves */
+function lineChart(svg, { W, H, xMax, yMin, yMax, yTicks, xTicks, series, marker }) {
+  const L = 46, R = 12, T = 12, B = 36;
+  const x = v => L + v / xMax * (W - L - R), y = v => T + (yMax - v) / (yMax - yMin) * (H - T - B);
+  for (const v of yTicks) {
+    el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "ax" }, svg);
+    el("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", class: "ax-text" }, svg).textContent = v.toFixed(yMax - yMin < 0.2 ? 2 : 1);
+  }
+  for (const v of xTicks) el("text", { x: x(v), y: H - B + 16, "text-anchor": "middle", class: "ax-text" }, svg).textContent = v === 0 ? "0" : (v / 1000) + "k";
+  el("text", { x: (L + W - R) / 2, y: H - 4, "text-anchor": "middle", class: "ax-text" }, svg).textContent = "optimizer step";
+  if (marker != null) {
+    el("line", { x1: x(marker), x2: x(marker), y1: T, y2: H - B, stroke: "var(--ink-3)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, svg);
+    el("text", { x: x(marker) - 4, y: H - B - 6, "text-anchor": "end", class: "ax-text" }, svg).textContent = "kept";
+  }
+  for (const s of series) {
+    const pts = s.pts.filter(p => p[1] >= yMin && p[1] <= yMax).map(([a, b]) => `${x(a).toFixed(1)},${y(b).toFixed(1)}`).join(" ");
+    el("polyline", { points: pts, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+  }
+}
+(function training() {
+  const t = DATA.train, xMax = t.summary.steps, ticks = [0, 5000, 10000, 15000];
+  const best = t.val.reduce((b, r) => (r[1] + r[2]) / 2 > (b[1] + b[2]) / 2 ? r : b);
+  lineChart(document.getElementById("train-auc"), { W: 480, H: 300, xMax, yMin: 0.9, yMax: 1.0, yTicks: [0.9, 0.92, 0.94, 0.96, 0.98, 1.0], xTicks: ticks,
+    marker: best[0], series: [{ pts: t.val.map(r => [r[0], r[1]]), color: "var(--s-slm)" }, { pts: t.val.map(r => [r[0], r[2]]), color: "var(--s-conv)" }] });
+  const k = 20, sm = t.loss.map((p, i) => { const w = t.loss.slice(Math.max(0, i - k + 1), i + 1); return [p[0], w.reduce((a, b) => a + b[1], 0) / w.length]; }).filter((_, i) => i >= k - 1);
+  lineChart(document.getElementById("train-loss"), { W: 480, H: 300, xMax, yMin: 0.1, yMax: 0.5, yTicks: [0.1, 0.2, 0.3, 0.4, 0.5], xTicks: ticks,
+    series: [{ pts: sm, color: "var(--s-slm)" }, { pts: t.val.map(r => [r[0], r[3]]), color: "var(--s-base)" }] });
+})();
+
+/* context table */
+(function context() {
+  const names = ["test_id", "test_heldout_model", "test_heldout_source", "test_external", "test_id_dlgturn", "test_heldout_model_dlgturn", "test_heldout_source_dlgturn"];
+  const rows = names.map(n => {
+    const a = res(n, TF).overall.auroc, b = res(n, TFF).overall.auroc, s = res(n, SLM).overall.auroc;
+    return `<tr><td><code>${n}</code></td><td class="n">${f3(a)}</td><td class="n">${f3(b)}</td><td class="n" style="color:${b > a ? "var(--good)" : "var(--bad)"}">${(b - a >= 0 ? "+" : "") + (b - a).toFixed(3)}</td><td class="n slm">${f3(s)}</td></tr>`;
+  });
+  document.getElementById("context-table").innerHTML = `<thead><tr><th>turn split</th><th class="n">TF-IDF, target only</th><th class="n">TF-IDF, whole prompt</th>
+    <th class="n">change</th><th class="n">2B model</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+})();
+</script>

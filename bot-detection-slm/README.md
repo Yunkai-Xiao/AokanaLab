@@ -54,7 +54,10 @@ turn model reading only the target message and the conv model only the customer 
   (`tfidf_char14__full`) drops on round-1 turn splits (test_id 0.869) and rises on `*_dlgturn` (held-out source
   0.790), where the AI customer's earlier turns are in the context.
 
-All numbers, plus AUROC per mode, tier and generator family: [`outputs/v2/report.md`](outputs/v2/report.md).
+- **Report** (examples per mode, bootstrap intervals, ROC curves at low FPR, label noise in conv takeover, training
+  curves): [`report/v2/index.html`](report/v2/index.html), built by `scripts/build_report_v2.py`
+- **All numbers**, plus AUROC per mode, tier and generator family: [`outputs/v2/report.md`](outputs/v2/report.md) and
+  [`outputs/v2/report_data.json`](outputs/v2/report_data.json)
 
 ### v2 data and pipeline
 
