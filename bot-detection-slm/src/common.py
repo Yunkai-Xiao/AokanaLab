@@ -2,21 +2,28 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import numpy as np
 from sklearn.metrics import roc_auc_score, roc_curve
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data" / "botdet" / "dataset"
-OUTPUTS_DIR = ROOT / "outputs"
+DATA_DIR = ROOT / "data" / "botdet-v2" / "dataset_v2"
+OUTPUTS_DIR = ROOT / "outputs" / "v2"  # outputs/runs, report.md etc. at the top level are the v1 results
 
-TEST_SPLITS = ("test_id", "test_heldout_model", "test_heldout_source", "test_external")
+TASKS = ("turn", "conv")
+# Round-1 turn splits, then round-2 dialogue splits for each task.
+TEST_SPLITS = (("test_id", "test_heldout_model", "test_heldout_source", "test_external")
+               + tuple(f"{s}_{t}" for t in ("dlgturn", "conv")
+                       for s in ("test_id", "test_heldout_model", "test_heldout_source")))
 EVAL_SPLITS = ("val",) + TEST_SPLITS
 FPR_POINTS = (0.001, 0.01, 0.05)
 
 TARGET_START = "TARGET customer message:\n"
 TARGET_END = "\n\nWas the TARGET message"
+CUSTOMER_START = "Customer messages in order:\n"
+CUSTOMER_END = "\n\nIs the CUSTOMER"
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -37,26 +44,40 @@ def write_json(path: Path, obj) -> None:
 
 
 def target_message(text: str) -> str:
-    """The TARGET customer message from a cls/sft prompt (the part the baseline sees)."""
+    """The TARGET customer message from a turn-task prompt (the part the baseline sees)."""
     start = text.index(TARGET_START) + len(TARGET_START)
     end = text.index(TARGET_END, start)
     return text[start:end]
 
 
-def load_cls(split: str) -> list[dict]:
-    """cls rows ({id, text, label}, label 1 = AI) joined with their meta row."""
-    cls = read_jsonl(DATA_DIR / "cls" / f"{split}.jsonl")
-    meta = read_jsonl(DATA_DIR / "meta" / f"{split}.jsonl")
-    assert len(cls) == len(meta), f"{split}: {len(cls)} cls rows vs {len(meta)} meta rows"
-    rows = []
-    for c, m in zip(cls, meta):
-        assert c["id"] == m["id"], f"{split}: id mismatch {c['id']} vs {m['id']}"
-        rows.append({**m, **c})
-    return rows
+def customer_messages(text: str) -> str:
+    """The customer messages of a conv-task prompt, without their [n] numbering."""
+    start = text.index(CUSTOMER_START) + len(CUSTOMER_START)
+    end = text.index(CUSTOMER_END, start)
+    return re.sub(r"^\[\d+\] ", "", text[start:end], flags=re.MULTILINE)
 
 
 def load_sft(split: str) -> list[dict]:
     return read_jsonl(DATA_DIR / "sft" / f"{split}.jsonl")
+
+
+def load_meta(split: str) -> list[dict]:
+    """meta rows (label 1 = AI). Round-1 test files have no task/mode, so they get turn / single_turn."""
+    rows = read_jsonl(DATA_DIR / "meta" / f"{split}.jsonl")
+    for r in rows:
+        r.setdefault("task", "turn")
+        r.setdefault("mode", "single_turn")
+    return rows
+
+
+def load_rows(split: str) -> list[dict]:
+    """meta rows joined with the user prompt of their sft row as `text`."""
+    sft, meta = load_sft(split), load_meta(split)
+    assert len(sft) == len(meta), f"{split}: {len(sft)} sft rows vs {len(meta)} meta rows"
+    for s, m in zip(sft, meta):
+        assert s["id"] == m["id"], f"{split}: id mismatch {s['id']} vs {m['id']}"
+        m["text"] = s["messages"][1]["content"]
+    return meta
 
 
 def recall_at_fpr(labels: np.ndarray, scores: np.ndarray, fpr_target: float) -> float:
@@ -102,10 +123,21 @@ def breakdown(rows: list[dict], scores, key: str, min_n: int = 50) -> dict:
 
 
 def evaluate_split(rows: list[dict], scores, threshold: float = 0.5) -> dict:
+    """Overall metrics and per-tier/family AUROC; per-task metrics and per-mode AUROC when a split mixes them."""
     labels = [r["label"] for r in rows]
-    return {"overall": detection_metrics(labels, scores, threshold),
-            "by_tier": breakdown(rows, scores, "tier"),
-            "by_family": breakdown(rows, scores, "family")}
+    out = {"overall": detection_metrics(labels, scores, threshold),
+           "by_tier": breakdown(rows, scores, "tier"),
+           "by_family": breakdown(rows, scores, "family")}
+    tasks = sorted({r.get("task") for r in rows})
+    if len(tasks) > 1:
+        scores = np.asarray(scores, dtype=np.float64)
+        out["by_task"] = {}
+        for t in tasks:
+            idx = [i for i, r in enumerate(rows) if r["task"] == t]
+            out["by_task"][t] = detection_metrics([labels[i] for i in idx], scores[idx], threshold)
+    if len({r.get("mode") for r in rows}) > 1:
+        out["by_mode"] = breakdown(rows, scores, "mode")
+    return out
 
 
 def format_row(name: str, res: dict) -> str:

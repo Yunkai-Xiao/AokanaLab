@@ -5,3 +5,7 @@ data/
 outputs/runs/*/scores/
 outputs/runs/*/best_adapter/
 outputs/runs/*/last_adapter/
+outputs/v2/runs/*/scores/
+outputs/v2/runs/*/best_adapter/
+outputs/v2/runs/*/last_adapter/
+outputs/v2/logs/
