@@ -77,8 +77,12 @@ bash scripts/eval_runs.sh q2b_full             # every split, ~35 min
 python src/report.py                           # -> outputs/v2/report.md
 ```
 
-The adapter is `outputs/v2/runs/q2b_full/best_adapter/` (git-ignored, on the training machine).
-`src/predict.py` still builds turn-task prompts only.
+The adapter is released as [`model/qwen35-2b-botdet-v2-lora/`](model/qwen35-2b-botdet-v2-lora/), with a model card
+that shows how to score both tasks. `src/predict.py` builds turn-task prompts only:
+
+```bash
+python src/predict.py --adapter model/qwen35-2b-botdet-v2-lora --max-len 1024 --input my_chats.jsonl
+```
 
 ## Setup
 
@@ -121,7 +125,9 @@ src/report.py            outputs/v2/report.md
 scripts/                 benchmarks and the v1 report builder
 outputs/v2/runs/<run>/   v2 args, training log, metrics (per-example scores and adapters are git-ignored)
 outputs/v2/report.md     v2 results
-outputs/runs/, outputs/report*, report/, model/   v1 results, report page and released v1 adapter
+report/v2/               v2 report page; build_report_v2.py fills template.html into index.html
+model/qwen35-2b-botdet-v2-lora/   released v2 adapter + model card
+outputs/runs/, outputs/report*, report/index.html, model/qwen35-0.8b-botdet-lora/   v1 results, report and adapter
 ```
 
 ## v1 (archived)
