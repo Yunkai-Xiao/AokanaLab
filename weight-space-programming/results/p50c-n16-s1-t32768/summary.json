@@ -1,0 +1,12 @@
+{
+  "variant": "p50c",
+  "problems": 16,
+  "samples": 16,
+  "correct": 9,
+  "accuracy": 0.5625,
+  "token_limit_count": 7,
+  "token_limit_share": 0.4375,
+  "mean_tokens": 23720.1875,
+  "seconds_generation_and_grading": 439.3518556440001,
+  "scope": "exploratory subset; not full paper replication"
+}

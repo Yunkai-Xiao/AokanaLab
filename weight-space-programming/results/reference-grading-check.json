@@ -1,0 +1,24 @@
+{
+  "scope": "published first sample, math500_s0of10; not fresh local inference",
+  "source_commit": "4d09ba6d6a7e891dd8063974dfe81b3d78e3494f",
+  "source_files": [
+    {
+      "url": "https://raw.githubusercontent.com/RikiyaT/lm_understand-logs/4d09ba6d6a7e891dd8063974dfe81b3d78e3494f/exp8_math/eval/unedited/parts/math500_s0of10/math500_first_samples.jsonl.gz",
+      "sha256": "7d153ba1036f3c4e5487effeedbee57bd595bfb5ed93019d843186a24f710d44"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/RikiyaT/lm_understand-logs/4d09ba6d6a7e891dd8063974dfe81b3d78e3494f/exp8_math/eval/unedited/parts/math500_s0of10/math500_per_problem.json",
+      "sha256": "53ddd18fda1e48f80d42616d1a6c02d7484e834661eea3c188bc3886aa03b01b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/RikiyaT/lm_understand-logs/4d09ba6d6a7e891dd8063974dfe81b3d78e3494f/exp8_math/eval/p50c/parts/math500_s0of10/math500_first_samples.jsonl.gz",
+      "sha256": "afe799b2858fb2df8b970f0058ce51df30a2f7e6384a97ef5f8561cf96f08a2d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/RikiyaT/lm_understand-logs/4d09ba6d6a7e891dd8063974dfe81b3d78e3494f/exp8_math/eval/p50c/parts/math500_s0of10/math500_per_problem.json",
+      "sha256": "2ecff86bb5063961b71cf81ac8a60114037730c4591d48dab039101f9b7e3448"
+    }
+  ],
+  "checked": 40,
+  "mismatches": []
+}

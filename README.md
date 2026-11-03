@@ -8,3 +8,4 @@ Experiments and prototypes. Each project lives in its own folder with its own RE
 | [`cs-deep-research-teaser/`](cs-deep-research-teaser/) | ~110s launch-style English teaser for CS Deep Research, with code-generated visuals and a synthesised score; draft with placeholder data (tag `teaser-launch-v7`) |
 | [`bot-detection-slm/`](bot-detection-slm/) | Fine-tuning Qwen3.5-0.8B with LoRA on one RTX 4070 SUPER to tell AI customers from human ones in support chats; beats a char n-gram baseline on every split; includes the report and the adapter |
 | [`cs-deep-research-next/`](cs-deep-research-next/) | ~90s English film for the next step: CS Deep Research as a platform that trains small models with people in the loop; introduces a deep-sea octopus mascot (concept sheet included) |
+| [`weight-space-programming/`](weight-space-programming/) | Reconstructing the published Qwen3.5-0.8B weight edit with tensor hash checks and paired local MATH-500 evaluation |

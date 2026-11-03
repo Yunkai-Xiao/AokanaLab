@@ -1,0 +1,12 @@
+{
+  "variant": "base",
+  "problems": 16,
+  "samples": 16,
+  "correct": 2,
+  "accuracy": 0.125,
+  "token_limit_count": 14,
+  "token_limit_share": 0.875,
+  "mean_tokens": 29798.0,
+  "seconds_generation_and_grading": 583.2113162420001,
+  "scope": "exploratory subset; not full paper replication"
+}

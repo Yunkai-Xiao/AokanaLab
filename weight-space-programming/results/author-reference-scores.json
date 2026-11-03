@@ -1,0 +1,348 @@
+[
+  {
+    "variant": "unedited",
+    "source_commit": "4d09ba6d6a7e891dd8063974dfe81b3d78e3494f",
+    "source": "authors released per-problem scores, not local inference",
+    "full_problems": 500,
+    "full_answers": 2000,
+    "full_correct": 158.0,
+    "selected_problems": 16,
+    "selected_answers": 64,
+    "selected_correct": 3.0,
+    "selected_rows": [
+      {
+        "id": "test/number_theory/753.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/precalculus/580.json",
+        "correct": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/algebra/2551.json",
+        "correct": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/number_theory/634.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/algebra/2253.json",
+        "correct": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/intermediate_algebra/2046.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/geometry/178.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/algebra/791.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/prealgebra/1840.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/intermediate_algebra/2152.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/algebra/776.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/precalculus/1313.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/counting_and_probability/116.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/prealgebra/1743.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/precalculus/1300.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/intermediate_algebra/1407.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      }
+    ]
+  },
+  {
+    "variant": "p50c",
+    "source_commit": "4d09ba6d6a7e891dd8063974dfe81b3d78e3494f",
+    "source": "authors released per-problem scores, not local inference",
+    "full_problems": 500,
+    "full_answers": 2000,
+    "full_correct": 962.0,
+    "selected_problems": 16,
+    "selected_answers": 64,
+    "selected_correct": 38.0,
+    "selected_rows": [
+      {
+        "id": "test/number_theory/753.json",
+        "correct": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/precalculus/580.json",
+        "correct": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "pred_first": "120"
+      },
+      {
+        "id": "test/algebra/2551.json",
+        "correct": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "pred_first": "10"
+      },
+      {
+        "id": "test/number_theory/634.json",
+        "correct": [
+          0,
+          1,
+          1,
+          1
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/algebra/2253.json",
+        "correct": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "pred_first": "\\frac{3\\sqrt{3}}{4}"
+      },
+      {
+        "id": "test/intermediate_algebra/2046.json",
+        "correct": [
+          0,
+          1,
+          1,
+          1
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/geometry/178.json",
+        "correct": [
+          0,
+          1,
+          1,
+          1
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/algebra/791.json",
+        "correct": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "pred_first": "41"
+      },
+      {
+        "id": "test/prealgebra/1840.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": "222"
+      },
+      {
+        "id": "test/intermediate_algebra/2152.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/algebra/776.json",
+        "correct": [
+          1,
+          1,
+          1,
+          0
+        ],
+        "pred_first": "-2"
+      },
+      {
+        "id": "test/precalculus/1313.json",
+        "correct": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/counting_and_probability/116.json",
+        "correct": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "pred_first": "4495"
+      },
+      {
+        "id": "test/prealgebra/1743.json",
+        "correct": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "pred_first": "3"
+      },
+      {
+        "id": "test/precalculus/1300.json",
+        "correct": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "pred_first": null
+      },
+      {
+        "id": "test/intermediate_algebra/1407.json",
+        "correct": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "pred_first": null
+      }
+    ]
+  }
+]

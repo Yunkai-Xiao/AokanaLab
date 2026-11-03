@@ -1,0 +1,58 @@
+{
+  "commit": "4d09ba6d6a7e891dd8063974dfe81b3d78e3494f",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "b1c51eeb9b9e2935ff227fdc7796c2a67bd3a55014cf99291224f9cc7b93d342"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "395f7febedfda6b5498ca36cfe3344d3986659ce4385dd8b03d2d75604250a8e"
+    },
+    {
+      "path": "exp8_math/README.md",
+      "sha256": "473e386ade21ff52240103003b6b125e4362d9fa11010916c1b770ddb0edcbbd"
+    },
+    {
+      "path": "exp8_math/code/apply_edit.py",
+      "sha256": "d2b627a6cf344f309cca4bcab4ff6ccc6ad1c8f29cabda78d11f99c19d1b1c5d"
+    },
+    {
+      "path": "exp8_math/code/st_numpy.py",
+      "sha256": "3c4e532fb8edf374e1a4636aa806a04d062f824943eaf4bca0d3af5b0e7dca40"
+    },
+    {
+      "path": "exp8_math/code/mathqa.py",
+      "sha256": "f0d576a1adc625dede7bff749b3bf8c9a5a8f6bae43d51e2d0ee36d694e89843"
+    },
+    {
+      "path": "exp8_math/code/evaluate.py",
+      "sha256": "c93f477c02b3ae0d6b37abe3afad8bb7353e273322ff963eec7ff2270012035d"
+    },
+    {
+      "path": "exp8_math/runs/p50c/edit/manifest.json",
+      "sha256": "83185c1db46e3dafb34af645f8c5ce033c09cc99d4512b9e1b8e3aba9d269225"
+    },
+    {
+      "path": "exp8_math/runs/p50c/edit/edit.npz",
+      "sha256": "e92a92aafd1f1068b4fd94aa0fbe081ba3ddea2047ee7bcac7161d861be299e7"
+    },
+    {
+      "path": "exp8_math/base_model/Qwen3.5-0.8B-text/config.json",
+      "sha256": "3f56b6210db3c52e0bafb50da005eb52b6d340ab4ad980091879b397743675fc"
+    },
+    {
+      "path": "exp8_math/base_model/Qwen3.5-0.8B-text/generation_config.json",
+      "sha256": "62153eb6c69f2e1f426beaa8002b7186437e949c7588167085df14e10e9c0a73"
+    },
+    {
+      "path": "exp8_math/base_model/Qwen3.5-0.8B-text/tokenizer_config.json",
+      "sha256": "66e427c470fe580fe8c7b5725d857af23d8417e37fae62667ec698306a19987b"
+    },
+    {
+      "path": "exp8_math/base_model/Qwen3.5-0.8B-text/chat_template.jinja",
+      "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80"
+    }
+  ],
+  "repository": "https://github.com/RikiyaT/lm_understand-logs"
+}
