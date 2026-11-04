@@ -2,7 +2,7 @@
 
 The editor starts from the original Qwen3.5-0.8B text weights. It receives neither the published patch nor this project's earlier conversations and evaluation results. This is a new, bounded search for an edit, not another application of the author's patch.
 
-Active run: `runs/astra-pilot-20261103-01/`. Its `status.json` records the current phase, process ID, consumed requests and editor token usage. `supervisor.log` records phase transitions; `supervisor.err` records supervisor failures. The process runs in the background with no visible terminal.
+Active run: `runs/astra-pilot-20261103-02/`. Its `status.json` records the current phase, process ID, consumed requests and editor token usage. `supervisor.log` records phase transitions; `supervisor.err` records supervisor failures. The process runs in the background with no visible terminal. Attempt `01` was stopped before measurements because the CLI placed its action in a commentary message and emitted an empty final message. The client now consumes all completed visible messages, covered by a regression test.
 
 ## Protocol and budget
 
@@ -28,7 +28,7 @@ Independence here means no supplied author patch or earlier local results. It ca
 
 `runs/preflight/` contains actual checks of network/filesystem isolation, CPU weight access, rejection of frozen and uniform-scale edits, saving and rebuilding a one-entry test edit, strict teacher-forced model loading with hidden/MLP activation extraction, and a 32-token generation. The short generation is a plumbing check, not an accuracy result. Its synthetic test edit is never supplied to the real editor.
 
-`python discovery/scripts/test_harness.py` passes three tests for action parsing, training-data counts and exact question separation. The existing grader tests remain separate.
+`python discovery/scripts/test_harness.py` passes four tests for message extraction, action parsing, training-data counts and exact question separation. The existing five grader tests pass in the actual WSL evaluation runtime. Running them under Windows Python failed due to the grader dependency's multiprocessing handle error; scoring runs in WSL, not Windows.
 
 ## Lifecycle and outputs
 
