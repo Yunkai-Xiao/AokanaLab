@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AssemblyName>CoastalFlight</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../Assets/FC/Resources/Audio/*.wav" LogicalName="CoastalFlight.Audio.%(Filename).wav" />
+    <EmbeddedResource Include="../Assets/FC/Resources/PointField.hlsl" LogicalName="CoastalFlight.PointField" />
+    <EmbeddedResource Include="../Assets/FC/Resources/PilotFace.hlsl" LogicalName="CoastalFlight.PilotFace.hlsl" />
+    <EmbeddedResource Include="../Assets/FC/Resources/PilotRig.hlsl" LogicalName="CoastalFlight.PilotRig.hlsl" />
+    <EmbeddedResource Include="../Assets/FC/Resources/PilotHair.hlsl" LogicalName="CoastalFlight.PilotHair.hlsl" />
+    <EmbeddedResource Include="../Assets/FC/Resources/PilotFabric.hlsl" LogicalName="CoastalFlight.PilotFabric.hlsl" />
+    <Compile Include="../Assets/FC/Core/*.cs" Link="Core/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../Assets/FC/Resources/PilotPortraits.jpg" LogicalName="PilotPortraits.jpg" />
+    <EmbeddedResource Include="../Assets/FC/Resources/AsukaHair.jpg" LogicalName="AsukaHair.jpg" />
+    <EmbeddedResource Include="../Assets/FC/Resources/PilotFaces.jpg" LogicalName="PilotFaces.jpg" />
+    <EmbeddedResource Include="../Assets/FC/Resources/CoastalKeyArt.jpg" LogicalName="CoastalKeyArt.jpg" />
+    <EmbeddedResource Include="../Assets/FC/Resources/CoastalSwell.hlsl" LogicalName="CoastalFlight.CoastalSwell" />
+    <EmbeddedResource Include="../Assets/FC/Resources/CoastalSand.jpg" LogicalName="CoastalFlight.CoastalSand" />
+    <EmbeddedResource Include="../Assets/FC/Resources/CoastalWaves.png" LogicalName="CoastalFlight.CoastalWaves" />
+    <EmbeddedResource Include="../Assets/FC/Resources/CoastalLight.hlsl" LogicalName="CoastalFlight.CoastalLight" />
+    <EmbeddedResource Include="../Assets/FC/Resources/CoastalSky.jpg" LogicalName="CoastalFlight.CoastalSky" />
+    <EmbeddedResource Include="../Assets/FC/Resources/CoastalTrees.png" LogicalName="CoastalFlight.CoastalTrees.png" />
+    <!-- Noto Sans JP (Google Fonts, SIL OFL), subset to the four Japanese pilot names. -->
+    <EmbeddedResource Include="Fonts/PilotNames.ttf" LogicalName="PilotNames.ttf" />
+    <EmbeddedResource Include="Fonts/OFL.txt" LogicalName="PilotNames.OFL.txt" />
+    <PackageReference Include="Raylib-cs" Version="7.0.2" />
+  </ItemGroup>
+</Project>
