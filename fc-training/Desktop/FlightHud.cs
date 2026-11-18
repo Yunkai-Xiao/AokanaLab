@@ -49,6 +49,30 @@ internal sealed class FlightHud
                 : flight.DashCooldown > 0 ? $"Dash   {flight.DashCooldown:F1}s" : "G   Dash ready";
             Box(20, 77, 142, 29);
             Label(dash, 31, 83, 15, flight.DashCooldown > 0 && !flight.Dashing ? Soft : Accent, true);
+            int cueY = 110;
+            if (flight.HasClinch && flight.HasOpponent)
+            {
+                Color tint = flight.Clinching ? Accent : flight.ClinchReady ? Gold : Soft;
+                Box(20,cueY,268,53);
+                Label("CLINCH",31,cueY+6,15,tint,true);
+                Label(flight.ClinchStatus,174,cueY+6,15,tint,true);
+                Label(flight.ClinchSetupHint,31,cueY+28,15,Color.White);
+                cueY += 57;
+            }
+            if (flight.PartnerClinching)
+            {
+                Box(20,cueY,268,32);
+                Label(flight.DashCooldown <= 0f ? "Misaki locked on    /    G  Dash free" : "Misaki locked on",
+                    31,cueY+8,15,Flyer,true);
+                cueY += 36;
+            }
+            if (flight.CornerExitAvailable || flight.CornerExitFlash > 0f)
+            {
+                var cue = flight.CornerExitFlash > 0f ? "CORNER EXIT" : flight.CornerExitReady
+                    ? $"F   Corner exit   {flight.CornerExitTimeLeft:F1}s" : $"Aim at buoy {flight.NextBuoyIndex + 1:00}";
+                Box(20, cueY, 205, 29);
+                Label(cue, 31, cueY+6, 15, flight.CornerExitReady || flight.CornerExitFlash > 0f ? Accent : Gold, true);
+            }
         }
         if (flight.MatchActive)
         {
@@ -148,6 +172,11 @@ internal sealed class FlightHud
             Box(22, 126, 262, 36);
             string kind = flight.PointKind == PracticePoint.Buoy ? "Buoy touch" : "Back touch";
             Label($"+1   {Pilots.Get(winner).Name.Split(' ')[0]}   /   {kind}", 35, 135, 16, Color.White, true);
+        }
+        else if (!flight.MatchOver && (flight.Clinching || flight.PartnerClinching))
+        {
+            Box(22,126,262,36);
+            Label("Misaki   /   Inverted clinch",35,135,16,Gold,true);
         }
         string controls = flight.MatchOver ? "R   Watch rematch       O   Fly a match" : "Wheel   Zoom       Tab   Map       O   Fly a match";
         int width = (int)Raylib.MeasureTextEx(art.Regular, controls, 16, 0).X + 30;
@@ -303,14 +332,14 @@ internal sealed class FlightHud
         }
     }
 
-    public void DrawPause()
+    public void DrawPause(bool hasClinch)
     {
         int w = Raylib.GetScreenWidth(), h = Raylib.GetScreenHeight();
         Raylib.DrawRectangle(0, 0, w, h, new Color(5, 20, 35, 154));
         int x = (w - 420) / 2, y = (h - 412) / 2;
         Box(x, y, 420, 412);
         Label("Coastal practice", x + 30, y + 22, 32, Color.White, true);
-        Label("Race to the buoy, tag a back, or press O to watch.", x + 31, y + 68, 16, Soft);
+        Label(hasClinch ? "X   Clinch in flight. Match the rival's heading." : "Race to the buoy, tag a back, or press O to watch.", x + 31, y + 68, 16, Soft);
         string[] keys = ["Mouse  /  hold RMB", "W S  /  Shift", "A D  /  Q E", "Space  /  Ctrl", "F or LMB  /  G", "T  /  V  /  Wheel", "Tab  /  1", "C  /  R  /  X"];
         string[] action = ["Steer  /  free look", "Speed up, slow  /  brake", "Strafe  /  roll", "Rise  /  descend", "Touch  /  straight dash", "Mode  /  view  /  zoom", "Second station  /  send call", "Choose pilot  /  restart  /  quit"];
         for (int i = 0; i < keys.Length; i++)

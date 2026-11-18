@@ -66,6 +66,21 @@ namespace FC.Core
                 roots.Add(new Vector3(x, ground - 0.45f, z));
                 heights.Add(Between(3.8f, 10));
             }
+            // Groups of edge trees surround taller canopies, leaving clearings between stands.
+            for (int stand = 0; stand < 42; stand++)
+            {
+                float cx = Between(-630, 680);
+                float cz = Landscape.Shore(cx) - Between(103, 235);
+                for (int tree = 0; tree < 12; tree++)
+                {
+                    float angle = Between(0, 2f * (float)Math.PI);
+                    float radius = (float)Math.Sqrt(seed.NextDouble());
+                    float x = cx + 33 * radius * (float)Math.Cos(angle);
+                    float z = cz + 20 * radius * (float)Math.Sin(angle);
+                    if (z < ShadeProjection.Y + 20) continue;
+                    Plant(x, z, Between(7, 12) + 7 * (1 - radius));
+                }
+            }
             TreeBases = roots.AsReadOnly();
             TreeHeights = heights.AsReadOnly();
         }
@@ -203,6 +218,7 @@ namespace FC.Core
                     Vector3 ab = Vertices[i + 1].Position - a;
                     Vector3 ac = Vertices[i + 2].Position - a;
                     float determinant = ab.X * ac.Z - ab.Z * ac.X;
+                    if (Math.Abs(determinant) < 0.000001f) continue;
                     float u = ((x - a.X) * ac.Z - (z - a.Z) * ac.X) / determinant;
                     float v = ((z - a.Z) * ab.X - (x - a.X) * ab.Z) / determinant;
                     if (u >= -0.00001f && v >= -0.00001f && u + v <= 1.00001f)
@@ -379,6 +395,40 @@ namespace FC.Core
                 Island(-65, 51, 4.3f, 2.6f, 1.8f, 2.5f, false, true);
                 Island(110, 95, 16, 8.5f, 6.4f, 0.1f, false, true);
                 Island(129, 87, 5.9f, 4.4f, 3.4f, 2.7f, false, true);
+                ReefBeacon(110, 95);
+            }
+
+            // A navigation light on the low reef makes the seaward side identifiable at speed.
+            private void ReefBeacon(float x, float z)
+            {
+                const int facets = 16, white = 0xf5e8d0, red = 0xc3453e, metal = 0x435764;
+                Vector3 Rim(float angle, float radius, float y) =>
+                    Point(x + radius * Cos(angle), y, z + radius * Sin(angle));
+                void Band(float low, float high, float foot, float crown, int color)
+                {
+                    for (int i = 0; i < facets; i++)
+                    {
+                        float a = Tau * i / facets, b = Tau * (i + 1) / facets;
+                        int lit = Mix(color, 0x3a566d, .21f - .18f * Cos((a + b) * .5f + 2.0f));
+                        Quad(Rim(a,foot,low), Rim(b,foot,low), Rim(b,crown,high), Rim(a,crown,high), lit);
+                    }
+                }
+
+                Band(2.9f, 6.4f, 3.3f, 2.9f, 0xb7b5ab);
+                Band(6.4f, 6.55f, 2.9f, 2.2f, white);
+                Band(6.55f, 10.9f, 2.2f, 1.78f, white);
+                Band(10.9f, 13.7f, 1.78f, 1.51f, red);
+                Band(13.7f, 16.5f, 1.51f, 1.24f, white);
+                Band(16.5f, 16.92f, 1.24f, 2.0f, metal);
+                Band(16.92f, 17.04f, 2.0f, 1.05f, metal);
+                Band(17.04f, 18.55f, 1.05f, 1.05f, 0x8ec9cd);
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = Tau * i / 8;
+                    Beam(Rim(a,1.06f,17), Rim(a,1.06f,18.6f), .045f, metal);
+                }
+                Band(18.55f, 18.66f, 1.05f, 1.42f, red);
+                Band(18.66f, 19.8f, 1.42f, 0, red);
             }
 
             private void Island(float cx, float cz, float rx, float rz, float height, float phase, bool distant, bool rocky = false)

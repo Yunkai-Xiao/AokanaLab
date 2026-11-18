@@ -9,12 +9,24 @@ namespace FC.Core
         private const float Rise = .10f;
         private const float Release = .24f;
         private float remaining;
+        private float airRelease;
         public float Cooldown { get; private set; }
         public bool Active => remaining > 0f;
+        internal bool StartedThisStep;
+        internal float AirEnvelope => Math.Max(airRelease, Envelope);
+        internal float Envelope
+        {
+            get
+            {
+                float t = Math.Min(1f, Math.Min((Duration - remaining) / Rise, remaining / Release));
+                return t * t * (3f - 2f * t);
+            }
+        }
 
         public void TryStart()
         {
             if (Cooldown > 0f) return;
+            StartedThisStep = true;
             remaining = Duration;
             Cooldown = 6f;
         }
@@ -28,17 +40,21 @@ namespace FC.Core
 
         public void Step(float dt)
         {
+            airRelease = Math.Max(0f, airRelease - dt / .11f);
             remaining = Math.Max(0f, remaining - dt);
             Cooldown = Math.Max(0f, Cooldown - dt);
         }
 
-        public void Cancel() => remaining = 0f;
+        public void Cancel()
+        {
+            airRelease = AirEnvelope;
+            remaining = 0f;
+        }
 
         public float Speed(float normalSpeed, Pilot pilot)
         {
-            float t = Math.Min(1f, Math.Min((Duration - remaining) / Rise, remaining / Release));
             float peak = 1.95f * pilot.TopSpeed;
-            return normalSpeed + (peak - normalSpeed) * (t * t * (3f - 2f * t));
+            return normalSpeed + (peak - normalSpeed) * Envelope;
         }
     }
 }

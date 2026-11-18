@@ -9,10 +9,15 @@ internal static partial class Program
 
     private static void Main()
     {
+        Run("Misaki follows an inverted moving slot and must reach to score", ManualClinch);
+        Run("Either AI pilots Misaki and defenders can dash away from her clinch", ClinchDefense);
+        Run("Full-speed inverted pursuit has bounded acceleration at 30, 60 and 144 Hz", FullSpeedClinch);
         Run("All four pilots dash on a fixed heading, brake out and recharge", StraightDash);
         Run("A dash can claim a buoy and the rebound interrupts its thrust", DashContact);
         Run("The four flight profiles power player and rival acceleration, cornering and level speed", PilotPerformance);
         Run("Both pilots can claim a shared buoy and only its winner rebounds", MatchBuoys);
+        Run("A fast buoy touch opens a timed, directional corner exit for the scorer", CornerExits);
+        Run("Corner exit audio fires once and follows both AI pilots across the shore", CornerExitAudio);
         Run("Beach spectators watch autonomous pilots race and tag throughout a regulation match", SpectatorMatch);
         Run("Spectators see both pilots wind upwards and break away at sprint speed", SpectatorAerobatics);
         Run("Rear touches and post scores share one match and clock", MatchFlow);
@@ -39,6 +44,9 @@ internal static partial class Program
         Run("Dive gain is stable at different frame rates", GravityFrameRates);
         Run("Pilot articulation banks into turns, accelerates, lags hair, reaches and braces for braking", PilotArticulation);
         Run("Pilot and rival poses track acceleration, weight transfer, dash and recoil on the simulation clock", PilotMotionDynamics);
+        Run("Straight thrust stays balanced across both shoes and shifts only in a bank", FlightThrust);
+        Run("Gaze leads the shoulders, hips and hair through turns and reversals", TurnResponse);
+        Run("A flyer sights the outgoing buoy before turning at a course corner", CornerSightline);
         Run("Each pilot has distinct human-scale geometry, a registered face and anchored wind surfaces", PilotMeshes);
         Run("Match rival races a buoy, rebuilds thrust and flanks a moving player for a rear touch", RivalTests.RaceAndFlank);
     }
@@ -137,6 +145,8 @@ internal static partial class Program
 
     private static void ReflectionTerrain()
     {
+        Check(Coast.GroundHeight(110,95) > 19 && Coast.GroundHeight(116,95) < 8,
+            "The reef navigation light needs local collision clearance up to its roof");
         byte[] map = Coast.BuildReflectionMap();
         int size = Coast.ReflectionSize;
         var bounds = Coast.ReflectionProjection;
@@ -370,15 +380,14 @@ internal static partial class Program
 
     private static void HeelTrail()
     {
-        // A held cruise still shifts load between the skates. The historical trail must
-        // sample that pose phase rather than emitting from a fixed point on the torso.
+        // A streamline holds the skates aft. Breathing alone must not swing the heel.
         for (int pilot = 0; pilot < Pilots.Count; pilot++)
         {
             var cruise = new Vector4(1, 0, 0, 0);
             Vector3 HeelAt(float phase) => PracticeFlyer.ActiveHeel(pilot, cruise, new Vector4(0, 0, phase, 0));
             float quarterCycle = (float)(Math.PI * .5 - pilot * 1.3) / .20f;
             float travel = Vector3.Distance(HeelAt(quarterCycle), HeelAt(quarterCycle + (float)Math.PI / .20f));
-            Check(travel > .02f && travel < .18f, "Cruising skate should adjust continuously within a human-scale stance");
+            Check(travel < .012f, "A steady glide should hold the emitting heel within 12 mm");
         }
         var flight = new FlightSession();
         flight.SelectPilot(0);
@@ -387,7 +396,7 @@ internal static partial class Program
         var historicHeel = flight.HeelTrail[sample];
         var offset = historicHeel - flight.Trail[sample];
         Check(Vector3.Distance(historicHeel, flight.ActiveHeel) < .01f && offset.Z < -.65f &&
-            Math.Abs(offset.X) > .06f, "Contrail was emitted at the torso");
+            Math.Abs(offset.X) > .06f, $"Contrail was emitted at the torso: {offset}, heel sampling error {Vector3.Distance(historicHeel, flight.ActiveHeel):F4}");
         Advance(flight, new FlightInput { YawDelta = 3, Roll = .6f }, 30);
         Check(flight.HeelTrail[sample] == historicHeel && flight.HeelTrail.Count == flight.Trail.Count,
             "Bank rotated previously emitted points");
@@ -405,6 +414,12 @@ internal static partial class Program
         var session = new FlightSession();
         Vector3 start = session.Position;
         Check(session.GetCameraPosition(false) == start, "First-person camera detached");
+        session.GetView(true, 4, false, out var chase, out _);
+        session.GetView(true, 4, false, out var shoulder, out _, .3f);
+        Check(Vector3.Dot(shoulder - chase, session.Right) > 1f, "Skates overlap in the fast chase view");
+        session.GetView(true, 4, true, out var free, out _, .3f);
+        session.GetView(false, 4, false, out var cockpit, out _, .3f);
+        Check(free == chase && cockpit == start, "Over-shoulder framing leaked into free look or first person");
         float close = FlightSession.ZoomFollowCamera(FlightSession.DefaultFollowDistance, 50);
         float wide = FlightSession.ZoomFollowCamera(close, -60);
         Check(close >= 1.8f && wide <= 9f && wide > close * 3, "Follow-camera zoom limits failed");
@@ -554,6 +569,31 @@ internal static partial class Program
             settled |= braced && !f.PartnerRepelling && f.PartnerDynamics.W < .1f;
         }
         Check(leaned && settled, "Match opponent must lean through a turn and recover from actual contact");
+    }
+
+    private static void FlightThrust()
+    {
+        for (int index = 0; index < Pilots.Count; index++)
+        {
+            var f = new FlightSession();
+            f.SelectPilot(index);
+            float peakThrust = 0;
+            for (int i = 0; i < 300; i++)
+            {
+                f.Step(new FlightInput { Throttle = 1 }, Frame);
+                peakThrust = Math.Max(peakThrust, f.Pose.Propulsion.Y);
+                Check(f.Pose.Propulsion.X == 0, "Straight acceleration should not alternate legs");
+            }
+            Check(peakThrust > .65f, "Forward acceleration did not register thrust");
+            Advance(f, default, 90);
+            Check(Math.Abs(f.Pose.Speed - 1f) < .015f && f.Pose.Propulsion.Y < .01f &&
+                f.Pose.Propulsion.X == 0, "Steady cruise needs a balanced stance");
+            Advance(f, new FlightInput { YawDelta = 2 }, 45);
+            Check(f.Pose.Propulsion.X > .5f, "No lateral load in a fast bank");
+            f.Reset();
+            Advance(f, new FlightInput { Lift = 1f }, 40);
+            Check(f.Pose.Propulsion.Y == 0, "Pure lift should not register forward thrust");
+        }
     }
 
     private static void PilotMeshes()

@@ -91,14 +91,20 @@ namespace FC.Core
         public float DashCooldown => dash.Cooldown;
         public bool SpectatorBursting => Spectating && Dashing;
         public bool PartnerBursting => partner.Burst.Active;
+        internal bool LastDash => dash.StartedThisStep;
+        internal bool LastPartnerDash => partner.Burst.StartedThisStep;
+        internal float DashEnvelope => dash.AirEnvelope;
+        internal float PartnerDashEnvelope => partner.Burst.AirEnvelope;
         public bool MatchOver => MatchActive && matchSecondsLeft <= 0;
         public float MatchSecondsLeft => (float)matchSecondsLeft;
         public int PlayerPoints { get; private set; }
         public int OpponentPoints { get; private set; }
+        public int PlayerBuoyPoints { get; private set; }
+        public int OpponentBuoyPoints { get; private set; }
         public bool OpponentScored { get; private set; }
         public bool HasOpponent => MatchActive || ChaseDrill;
-        public bool OpponentHuntingBack => MatchActive && (Maneuver == SpectatorManeuver.Race
-            ? opponent.HuntingBack : ManeuverSeeksBack(true));
+        public bool OpponentHuntingBack => MatchActive && (PartnerClinching ? ClinchAiReaching :
+            Maneuver == SpectatorManeuver.Race ? opponent.HuntingBack : ManeuverSeeksBack(true));
         public bool PartnerRepelling => partnerRepelAge < partnerReboundDuration;
         public bool ChaseDrill { get; private set; }
         public Vector3 PartnerPosition => partner.Position;
@@ -137,17 +143,21 @@ namespace FC.Core
         public Vector4 PartnerBody => partnerPose.Body;
         public Vector4 PartnerFlow => partnerPose.Flow;
         public Vector4 PartnerDynamics => partnerPose.Dynamics;
+        public Vector4 PartnerPropulsion => partnerPose.Propulsion;
+        public Vector4 PartnerTurn => partnerPose.Turn;
         public Vector3 PartnerHeel
         {
             get
             {
-                var heel = PracticeFlyer.ActiveHeel((pilotIndex + 1) % Pilots.Count, PartnerBody, PartnerFlow);
+                var heel = PracticeFlyer.ActiveHeel((pilotIndex + 1) % Pilots.Count, PartnerBody, PartnerFlow,
+                    PartnerPropulsion, PartnerDynamics, PartnerTurn);
+                heel = InvertHeel(heel, PartnerClinchRoll);
                 var right = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, PartnerForward));
                 return PartnerPosition + right * heel.X + Vector3.Cross(PartnerForward, right) * heel.Y + PartnerForward * heel.Z;
             }
         }
         public Vector3 ActiveHeel => Position + Vector3.Transform(
-            PracticeFlyer.ActiveHeel(pilotIndex, Pose.Body, Pose.Flow), attitude);
+            InvertHeel(PracticeFlyer.ActiveHeel(pilotIndex, Pose.Body, Pose.Flow, Pose.Propulsion, Pose.Dynamics, Pose.Turn), ClinchRoll), attitude);
 
         // A stationary pivot alone does not emit a strip between the old and new leg poses.
         public Vector3 HeelTrailTip => Speed > .025f ? ActiveHeel : heelPoints[heelPoints.Count - 1];
@@ -158,7 +168,11 @@ namespace FC.Core
             bool changed = pilotIndex != index;
             pilotIndex = index;
             partner.Pilot = Pilots.Get((index + 1) % Pilots.Count);
-            if (changed) partnerWake.Reset(PartnerHeel, Spectating);
+            if (changed)
+            {
+                ResetClinch();
+                partnerWake.Reset(PartnerHeel, Spectating);
+            }
             if (heelPoints.Count == 1) heelPoints[0] = ActiveHeel;
         }
 
@@ -180,6 +194,7 @@ namespace FC.Core
             attitude = Quaternion.Identity;
             cruiseSpeed = gravitySpeed = lookYaw = lookPitch = 0f;
             Score = PlayerPoints = OpponentPoints = 0;
+            PlayerBuoyPoints = OpponentBuoyPoints = 0;
             matchSecondsLeft = 600;
             opponent.Reset();
             spectatorPilot.Reset();
@@ -210,6 +225,10 @@ namespace FC.Core
         public Vector3 GetCameraPosition(bool thirdPerson) => GetCameraPosition(thirdPerson, 8f);
 
         public void GetView(bool thirdPerson, float distance, bool freeLook, out Vector3 eye, out Vector3 target)
+            => GetView(thirdPerson, distance, freeLook, out eye, out target, 0f);
+
+        public void GetView(bool thirdPerson, float distance, bool freeLook, out Vector3 eye, out Vector3 target,
+            float shoulderFraction)
         {
             float weight = 0f;
             float recoilScale = playerReboundDuration / RepelDuration;
@@ -220,8 +239,10 @@ namespace FC.Core
                 float t = Clamp(inOut, 0f, 1f);
                 weight = t * t * (3f - 2f * t) * recoilScale * recoilScale;
             }
-            eye = GetCameraPosition(thirdPerson, distance, weight);
+            float shoulder = thirdPerson && !freeLook ? shoulderFraction * distance * (1f - weight) : 0f;
+            eye = GetCameraPosition(thirdPerson, distance, weight, shoulder);
             target = Position + ViewForward * (thirdPerson ? distance * .84f : 1f);
+            target += Right * shoulder * .55f;
             if (weight > 0f)
             {
                 // Ease the chase view sideways so the two diverging paths don't overlap on screen.
@@ -232,9 +253,13 @@ namespace FC.Core
         }
 
         public Vector3 GetCameraPosition(bool thirdPerson, float distance, float contactView = 0f)
+            => GetCameraPosition(thirdPerson, distance, contactView, 0f);
+
+        private Vector3 GetCameraPosition(bool thirdPerson, float distance, float contactView, float shoulder)
         {
             if (!thirdPerson) return Position;
             Vector3 camera = Position + (-ViewForward + ViewUp * .30f) * distance;
+            camera += Right * shoulder;
             camera += (Right * 3.4f + ViewUp * .9f - ViewForward * 2.4f) * contactView;
             // Clear terrain along the boom too, so a crest cannot hide the flyer.
             for (int i = 1; i <= 4; i++)
@@ -287,13 +312,15 @@ namespace FC.Core
                 return;
             }
             ChaseDrill = !ChaseDrill;
-            partnerWake.Reset(PartnerHeel);
             LastTouchScored = LastBackTouched = false;
             ClearContact();
+            partnerWake.Reset(PartnerHeel);
         }
 
         private void ClearContact()
         {
+            ResetClinch();
+            playerExit = rivalExit = default;
             touchTime = PointAge = 0f;
             PointKind = LastPointAwarded = PracticePoint.None;
             repelImpulse = partnerImpulse = Vector3.Zero;
@@ -305,6 +332,9 @@ namespace FC.Core
 
         public void Step(FlightInput input, float deltaSeconds)
         {
+            LastClinch = LastPartnerClinch = false;
+            dash.StartedThisStep = partner.Burst.StartedThisStep = false;
+            playerExit.LaunchedThisStep = rivalExit.LaunchedThisStep = false;
             LastTouchScored = false;
             LastBackTouched = false;
             LastRepelled = false;
@@ -314,6 +344,7 @@ namespace FC.Core
             float elapsed = Math.Min(deltaSeconds, 0.25f);
             if (MatchActive) elapsed = (float)Math.Min(elapsed, matchSecondsLeft);
             if (Spectating) input = default;
+            bool exitPressed = input.Touch && CornerExitAvailable && !Repelling;
             if (input.Brake) dash.Cancel();
             else if (input.Dash && !Repelling) dash.TryStart();
             if (input.Touch && !Repelling) touchTime = TouchBuffer;
@@ -345,10 +376,11 @@ namespace FC.Core
                     bool racing = Maneuver == SpectatorManeuver.Race;
                     var aim = racing ? spectatorPilot.Aim(Position, PartnerPosition, PartnerForward,
                         PartnerVelocity, NextBuoy, NextBuoyIndex, dt, 1f) : ManeuverTarget(false);
-                    if (racing && !Repelling) dash.TryOnStraight(aim - Position, Forward, cruiseSpeed, Pilots.Get(pilotIndex));
+                    if (Clinching) aim = Position + PartnerForward * 20f;
+                    if (racing && !Repelling && !Clinching) dash.TryOnStraight(aim - Position, Forward, cruiseSpeed, Pilots.Get(pilotIndex));
                     SteerSpectatorPilot(aim - Position, dt, out yaw, out pitch);
                     input.Throttle = 1f;
-                    tryTouch = racing ? spectatorPilot.HuntingBack : ManeuverSeeksBack(false);
+                    tryTouch = Clinching ? ClinchAiReaching : racing ? spectatorPilot.HuntingBack : ManeuverSeeksBack(false);
                     input.Touch = BuoyTouchReady || (tryTouch && BackTouchReady);
                 }
                 float roll = Clamp(input.Roll, -1f, 1f) * RollRate * dt;
@@ -360,15 +392,41 @@ namespace FC.Core
                 bool sampleDue = trailTime + dt >= TrailInterval;
                 Vector3 previousHeel = sampleDue ? ActiveHeel : Vector3.Zero;
                 attitude = Quaternion.Normalize(attitude * turn);
+                if (!input.Brake && ((i == 0 && input.Skill) || (Spectating && Maneuver == SpectatorManeuver.Race)))
+                    StartClinch(false);
+                if (MatchActive && !input.Brake && Maneuver == SpectatorManeuver.Race) StartClinch(true);
+                StepClinch(dt, input.Brake);
                 Vector3 start = Position;
+                Vector3 playerStartVelocity = Velocity;
                 Vector3 rivalStart = PartnerPosition;
                 Vector3 previousPartnerHeading = PartnerForward;
                 bool playerFree = !Repelling;
                 bool rivalFree = !PartnerRepelling;
+                if (playerFree && !input.Brake && !Dashing && (exitPressed || (Spectating && Maneuver == SpectatorManeuver.Race && !spectatorPilot.HuntingBack)) &&
+                    playerExit.TryLaunch(Forward, NextBuoy - Position))
+                {
+                    cruiseSpeed = CornerExit.SpeedFraction * Pilots.Get(pilotIndex).TopSpeed;
+                    Velocity = Forward * cruiseSpeed;
+                    touchTime = 0;
+                    tryTouch = false;
+                }
+                if (rivalFree && MatchActive && !OpponentHuntingBack && !PartnerBursting &&
+                    rivalExit.TryLaunch(PartnerForward, NextBuoy - PartnerPosition))
+                    partner.LaunchCornerExit(CornerExit.SpeedFraction * partner.Pilot.TopSpeed);
+                playerExit.Step(dt, !playerFree);
+                rivalExit.Step(dt, !rivalFree);
                 if (playerFree)
                 {
                     RepelAge += dt;
-                    Move(input, dt);
+                    if (Clinching)
+                    {
+                        var pilot = Pilots.Get(pilotIndex);
+                        IntegrateVelocity(ClinchVelocity(Position, Velocity, PartnerPosition, PartnerForward,
+                            PartnerVelocity, pilot, dt), dt);
+                        cruiseSpeed = Math.Min(Speed, pilot.TopSpeed);
+                        gravitySpeed = 0;
+                    }
+                    else Move(input, dt);
                 }
                 else
                 {
@@ -384,6 +442,9 @@ namespace FC.Core
                         partnerRepelAge += dt;
                         if (!PartnerRepelling) partner.Velocity = Vector3.Zero;
                     }
+                    else if (PartnerClinching)
+                        partner.FollowClinch(ClinchVelocity(PartnerPosition, PartnerVelocity, start, Forward,
+                            playerStartVelocity, partner.Pilot, dt), Forward, dt);
                     else if (MatchActive)
                         partner.FlyMatch(opponent, Position, Forward, Velocity, NextBuoy, NextBuoyIndex, dt, Spectating ? -1f : 0f,
                             Maneuver == SpectatorManeuver.Race ? null : ManeuverTarget(true), allowRaceDash: Maneuver == SpectatorManeuver.Race);
@@ -396,21 +457,58 @@ namespace FC.Core
                 var poseInput = input;
                 if (Repelling) poseInput.Brake = true;
                 if (Dashing) poseInput.Strafe = 0f;
-                Pose.Step(Velocity, Right, steerYaw / dt, poseInput, dt, Dashing, Repelling);
+                Pose.Step(Velocity, Right, steerYaw / dt, poseInput, dt, Dashing, Repelling, Forward,
+                    Pilots.Get(pilotIndex).TopSpeed, steerPitch / dt, PoseFocus(false));
                 if (HasOpponent)
                 {
                     var right = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, PartnerForward));
                     float partnerYaw = (float)Math.Atan2(Vector3.Dot(PartnerForward, Vector3.Cross(Vector3.UnitY, previousPartnerHeading)),
                         previousPartnerHeading.X * PartnerForward.X + previousPartnerHeading.Z * PartnerForward.Z);
-                    var controls = new FlightInput { Brake = PartnerRepelling, Touch = OpponentScored && PointAge < dt && PointKind != PracticePoint.None };
+                    float partnerPitch = (float)(Math.Asin(Clamp(PartnerForward.Y,-1,1)) -
+                        Math.Asin(Clamp(previousPartnerHeading.Y,-1,1)));
+                    var controls = new FlightInput { Throttle = 1, Brake = PartnerRepelling, Touch = OpponentScored && PointAge < dt && PointKind != PracticePoint.None };
                     partnerPose.Step(PartnerVelocity, right, partnerYaw / (dt * DegreesToRadians), controls, dt,
-                        PartnerBursting, PartnerRepelling);
+                        PartnerBursting, PartnerRepelling, PartnerForward, partner.Pilot.TopSpeed,
+                        partnerPitch / (dt * DegreesToRadians), PoseFocus(true));
                 }
                 RecordTrail(start, previousHeel, dt);
                 if (HasOpponent) partnerWake.Step(PartnerHeel, dt);
             }
-            if (MatchActive) matchSecondsLeft = Math.Max(0, matchSecondsLeft - elapsed);
+            if (MatchActive)
+            {
+                matchSecondsLeft = Math.Max(0, matchSecondsLeft - elapsed);
+                if (MatchOver) ResetClinch();
+            }
         }
+
+        // A weighted world direction for the eyes only. Steering and collision stay player-controlled.
+        private Vector3 PoseFocus(bool rival)
+        {
+            Vector3 position = rival ? PartnerPosition : Position;
+            Vector3 forward = rival ? PartnerForward : Forward;
+            Vector3 velocity = rival ? PartnerVelocity : Velocity;
+            Vector3 other = rival ? Position : PartnerPosition;
+            if (Spectating && Maneuver != SpectatorManeuver.Race)
+                return Sightline(ManeuverTarget(rival) - position) * .78f;
+            if (ChaseDrill || (rival ? OpponentHuntingBack : (Spectating && spectatorPilot.HuntingBack) || BackTouchReady))
+                return Sightline(other - position) * .80f;
+
+            Vector3 toBuoy = NextBuoy - position;
+            float distance = toBuoy.Length();
+            Vector3 inbound = Sightline(toBuoy);
+            // Just before a scoring touch the flyer can look through the corner at the outgoing leg.
+            float closing = Vector3.Dot(velocity, inbound);
+            float preview = Clamp(1f - (distance - TouchReach) / Math.Max(1f, closing * 1.1f), 0, 1)
+                * Clamp(closing / 8f, 0, 1) * Clamp(Vector3.Dot(forward,inbound) * 2f, 0, 1);
+            float focus = .22f;
+            if (PointKind == PracticePoint.Buoy)
+                focus += .78f * Clamp(1f - PointAge / 1.2f, 0, 1);
+            var outgoing = Sightline(Buoys[(NextBuoyIndex + 1) % Buoys.Count] - position);
+            return Vector3.Lerp(inbound * focus, outgoing, preview);
+        }
+
+        private static Vector3 Sightline(Vector3 offset)
+            => offset / Math.Max(.001f, offset.Length());
 
         private void SteerSpectatorPilot(Vector3 aim, float dt, out float yaw, out float pitch)
         {
@@ -456,6 +554,11 @@ namespace FC.Core
             {
                 if (byOpponent) OpponentPoints++;
                 else PlayerPoints++;
+                if (kind == PracticePoint.Buoy)
+                {
+                    if (byOpponent) OpponentBuoyPoints++;
+                    else PlayerBuoyPoints++;
+                }
             }
         }
 

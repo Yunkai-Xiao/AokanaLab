@@ -63,11 +63,13 @@ internal sealed class CoastalScene : IDisposable
         grove.Draw(camera);
         DrawCourse(session);
         pilotSkin.SetEye(camera.Position);
-        if (thirdPerson) DrawFlyer(pilotIndex, session.Position, session.Forward, session.Up, session.Pose.Body, session.Pose.Flow);
+        if (thirdPerson) DrawFlyer(pilotIndex, session.Position, session.Forward, session.Up, session.Pose.Body, session.Pose.Flow,
+            session.Pose.Propulsion, session.Pose.Dynamics, session.Pose.Turn, session.ClinchRoll);
         if (session.HasOpponent)
         {
             int partner = (pilotIndex + 1) % Pilots.Count;
-            DrawFlyer(partner, session.PartnerPosition, session.PartnerForward, Vector3.UnitY, session.PartnerBody, session.PartnerFlow);
+            DrawFlyer(partner, session.PartnerPosition, session.PartnerForward, Vector3.UnitY, session.PartnerBody, session.PartnerFlow,
+                session.PartnerPropulsion, session.PartnerDynamics, session.PartnerTurn, session.PartnerClinchRoll);
             if (!session.Spectating) DrawTrail(camera, session.PartnerTrail, session.PartnerHeel, Pilots.Get(partner).ContrailRgb);
         }
         if (session.Spectating)
@@ -100,10 +102,13 @@ internal sealed class CoastalScene : IDisposable
         Rlgl.Vertex3f(p.X, p.Y, -p.Z);
     }
 
-    private void DrawFlyer(int pilotIndex, Vector3 position, Vector3 forward, Vector3 up, Vector4 body, Vector4 flow)
+    private void DrawFlyer(int pilotIndex, Vector3 position, Vector3 forward, Vector3 up, Vector4 body, Vector4 flow,
+        Vector4 propulsion, Vector4 dynamics, Vector4 turn, float clinchRoll)
     {
+        if (clinchRoll > 0f)
+            up = Vector3.Transform(up, Quaternion.CreateFromAxisAngle(forward, MathF.PI * clinchRoll));
         var transform = Matrix4x4.CreateWorld(ToRenderer(position), ToRenderer(forward), ToRenderer(up));
-        pilotSkin.Draw(flyers[pilotIndex], Matrix4x4.Transpose(transform), pilotIndex, body, flow);
+        pilotSkin.Draw(flyers[pilotIndex], Matrix4x4.Transpose(transform), pilotIndex, body, flow, propulsion, dynamics, turn);
     }
 
     private static void DrawTrail(Camera3D camera, IReadOnlyList<Vector3> trail, Vector3 worldTip, int rgb)

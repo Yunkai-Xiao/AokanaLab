@@ -33,12 +33,16 @@ namespace FC.UnityClient
                 DrawPortrait(new Rect(card.x + 3, card.y + 3, 232, 232), i);
                 Fill(new Rect(card.x + 3, card.y + 235, 232, 98), new Color(.045f, .12f, .20f));
                 GUI.Label(new Rect(card.x + 12, card.y + 239, 216, 32), data.Name, name);
-                GUI.Label(new Rect(card.x + 12, card.y + 270, 216, 26), data.Style, detail);
+                GUI.Label(new Rect(card.x + 12, card.y + 270, 216, 26),
+                    data.HasClinch ? data.Style + "   ·   Clinch [X]" : data.Style, detail);
                 GUI.Label(new Rect(card.x + 12, card.y + 297, 216, 28),
                     $"Accel {data.Acceleration:0} m/s²   Top {data.TopSpeed*3.6f:0} km/h", detail);
                 if (GUI.Button(card, GUIContent.none, GUIStyle.none)) Highlight = i;
             }
             GUI.Label(new Rect(44, 523, 550, 38), "1–4 or arrow keys to select   ·   Enter to fly", detail);
+            if (Pilots.Get(Highlight).HasClinch)
+                GUI.Label(new Rect(44, 578, 970, 34),
+                    "Clinch   ·   Fly close alongside your rival, match her heading, then press X to turn inverted.", detail);
             if (GUI.Button(new Rect(594, 516, 194, 52), "Watch match  [O]")) watch();
             if (GUI.Button(new Rect(804, 516, 235, 52), inFlight ? "Fly as pilot" : "Start match")) launch();
             GUI.matrix = oldMatrix;

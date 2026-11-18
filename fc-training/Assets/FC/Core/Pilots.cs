@@ -10,6 +10,7 @@ namespace FC.Core
         public int AccentRgb { get; }
         public int ContrailRgb { get; }
         public string Style { get; }
+        public bool HasClinch => Key == "misaki";
         public float Acceleration { get; } // metres per second squared
         public float TopSpeed { get; } // level flight, metres per second
         public float Agility { get; }

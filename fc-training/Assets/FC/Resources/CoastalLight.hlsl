@@ -60,12 +60,12 @@ float3 reflectedCoast(float3 world, float3 ray, float3 sky)
         {
             float3 probe = world + ray * travel;
             float4 land = SampleReflectionTerrain(probe.xz);
-            float occlusion = smoothstep(.4, 1.4 + travel*.004, land.a*255.0 - max(.4,probe.y));
+            float occlusion = smoothstep(.4, 3.8 + travel*.02, land.a*255.0 - max(.4,probe.y));
             if (occlusion > bank)
             {
                 float aerial = smoothstep(160.0,2700.0,travel);
                 float3 terrain = lerp(land.rgb * float3(.76,.81,.83), float3(.37,.52,.59), aerial*.74);
-                tint = lerp(sky,terrain,occlusion);
+                tint = lerp(sky,terrain,.78*occlusion);
                 bank = occlusion;
             }
             if (bank > .98) break;
@@ -87,12 +87,16 @@ float3 coastOcean(float3 world, float3 eye, float offshore, float seconds)
     float3 swell = coastSwell(p, seconds);
     float3 wind = windWaves(p,seconds);
     float banks = coastNoise(p * .012 + float2(3.1,8.7));
-    float2 slope = swell.yz + wind.xy * lerp(.24,1.0,smoothstep(-1.0,34.0,offshore)) * (.86+.30*banks);
+    float footprint = max(COAST_FWIDTH(p.x),COAST_FWIDTH(p.y));
+    float resolved = 1.0-smoothstep(.25,1.5,footprint);
+    float2 slope = swell.yz * (1.0-smoothstep(1.5,12.0,footprint))
+                 + wind.xy * (.15+.85*resolved) * lerp(.24,1.0,smoothstep(-1.0,34.0,offshore)) * (.86+.30*banks);
     float3 normal = normalize(float3(-slope.x,1.0,-slope.y));
     float3 ray = reflect(-view,normal);
     ray.y = max(.003,ray.y);
     float3 sky = coastSky(ray,seconds);
     float3 reflection = reflectedCoast(world,ray,sky);
+    reflection = lerp(reflection,float3(.57,.74,.82),.82*smoothstep(1.4,13.0,footprint));
     float ndv = saturate(dot(view,normal));
     float fresnel = .0204 + .9796 * pow(1.0-ndv,5.0);
     // Beer-Lambert extinction gives the seabed a long pale aqua shelf and a cool blue drop-off.
@@ -112,8 +116,10 @@ float3 coastOcean(float3 world, float3 eye, float offshore, float seconds)
         float caustic = pow(saturate(1.0-abs(folds.y+folds.x*.32)*3.4),5.0);
         bottom += float3(.09,.12,.072) * caustic * smoothstep(.04,.75,depth) * (1.0-smoothstep(2.0,8.0,depth));
     }
-    float offshoreBlue = smoothstep(38.0,270.0,offshore);
-    float3 scattering = lerp(float3(.075,.557,.565),float3(.052,.325,.443),offshoreBlue);
+    // The pale sand shelf falls away in channels. Their changing depth is
+    // especially visible from the 55 m race altitude.
+    float offshoreBlue = smoothstep(22.0,192.0,offshore+(banks-.5)*75.0);
+    float3 scattering = lerp(float3(.058,.651,.674),float3(.048,.303,.509),offshoreBlue);
     float3 water = lerp(scattering,bottom,transmission);
     water *= .94 + .07 * banks + .055*wind.z;
     // Blend in radiance space to keep bright sky reflections visible at oblique angles.
@@ -123,10 +129,14 @@ float3 coastOcean(float3 world, float3 eye, float offshore, float seconds)
     float h = saturate(dot(normal,normalize(sun+view)));
     float glint = pow(h,520.0)*.8 + pow(h,55.0)*.12;
     water += float3(1.0,.91,.69)*glint;
+    // Sparse whitecaps ride the moving swell. Suppress subpixel detail near
+    // the horizon, where thousands of bright facets otherwise flicker.
+    float cap = smoothstep(.19,.38,swell.x) * smoothstep(.16,.48,wind.z);
+    water = lerp(water,float3(.78,.89,.89),.47*cap*resolved*smoothstep(9.0,45.0,offshore));
     return water;
 }
 
-float3 coastBeach(float3 world, float3 eye, float offshore, float seconds, float3 baseColor)
+float3 coastBeach(float3 world, float3 eye, float offshore, float seconds)
 {
     float2 p = world.xz;
     float field = coastBrush(p*.045);
@@ -144,8 +154,11 @@ float3 coastBeach(float3 world, float3 eye, float offshore, float seconds, float
     float recentlyWashed = smoothstep(-6.5,-.3,offshore+2.5*field);
     float3 wetSand = sqrt(lerp(saturatedSand*saturatedSand,wetSky*wetSky,gloss*recentlyWashed));
     sand = lerp(sand,wetSand,wet);
-    float vegetation = 1.0 - smoothstep(-92.0,-64.0,offshore);
-    sand = lerp(sand,baseColor*(.76+.43*field),vegetation);
+    float vegetation = 1.0 - smoothstep(-96.0,-63.0,offshore+15.0*(field-.5));
+    float meadow = coastBrush(float2(.023*p.x,.035*p.y)+13.7);
+    float3 grass = lerp(float3(.48,.59,.37),float3(.22,.405,.29),
+                        smoothstep(.22,.78,meadow+.24*(field-.5)));
+    sand = lerp(sand,grass*(.91+.18*band),vegetation);
     float2 hut = abs((p-float2(25.2,-79.2))/float2(6.4,3.7));
     return sand*(.71+.29*smoothstep(.82,1.23,max(hut.x,hut.y)));
 }
@@ -173,7 +186,7 @@ float3 coastTerrain(float3 world, float3 eye, float3 baseColor, float surfaceTag
         float phase = seconds*.69 + p.x*.034 + 2.4*coastNoise(float2(p.x*.028,0.0));
         float wash = offshore + 2.3*sin(phase) + 1.05*sin(phase*1.61+.7) + 1.45*(variation-.5);
         if (wash < .85)
-            surface = coastBeach(world, eye, offshore, seconds, baseColor);
+            surface = coastBeach(world, eye, offshore, seconds);
         if (wash > -.28)
         {
             float3 water = coastOcean(world,eye,offshore,seconds);
@@ -199,12 +212,19 @@ float3 coastTerrain(float3 world, float3 eye, float3 baseColor, float surfaceTag
         float2 uv = p + world.y * float2(0.49, 0.64);
         float forest = coastBrush(uv * 0.15);
         float terraces = coastBrush(uv * 0.025 + float2(6.2, -18));
-        float light = smoothstep(0.35, 0.72, forest * 0.61 + terraces * 0.39);
-        float3 localColor = baseColor * lerp(float3(0.69, 0.75, 0.85), float3(1.16, 1.14, 0.99), light);
+        // Sample the same elevation map used by the reflection pass for a
+        // continuous slope normal across triangle edges.
+        float dx = SampleReflectionTerrain(p+float2(8,0)).a - SampleReflectionTerrain(p-float2(8,0)).a;
+        float dz = SampleReflectionTerrain(p+float2(0,8)).a - SampleReflectionTerrain(p-float2(0,8)).a;
+        float3 hillside = normalize(float3(-255.0*dx,16.0,-255.0*dz));
+        float sunlight = dot(hillside,normalize(float3(-.56,.61,.56)));
+        float canopy = smoothstep(.30,.73,forest*.70+terraces*.30);
+        float3 localColor = baseColor * lerp(float3(.59,.69,.83),float3(1.18,1.13,.94),smoothstep(.05,.94,sunlight));
+        localColor *= .85+.27*canopy;
         float aerial = smoothstep(400, 2300, distanceToEye);
         surface = lerp(localColor, float3(0.29, 0.48, 0.55) + 0.13 * localColor, aerial * 0.83);
-        float rock = smoothstep(0.59, 0.78, terraces) * (1.0 - smoothstep(5, 35, world.y));
-        surface = lerp(surface, float3(0.47, 0.54, 0.52) * (0.76 + 0.4 * forest), rock);
+        float rock = (1.0-smoothstep(.56,.86,hillside.y)) * smoothstep(.32,.70,terraces);
+        surface = lerp(surface, float3(.42,.49,.48)*(.80+.29*canopy+.16*sunlight), rock*(1.0-.65*aerial));
     }
     else if (surfaceTag < 170.0)
     {

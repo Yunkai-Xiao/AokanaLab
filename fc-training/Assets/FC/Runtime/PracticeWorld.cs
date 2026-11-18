@@ -12,7 +12,11 @@ namespace FC.UnityClient
         private Camera pilotCamera;
         private Material environment, gold, activeGold, perimeter, pilotSkin;
         private Material buoyFitting;
+        private Material flightWake;
+        private CoastalSlipstream slipstream;
+        private float lensExtension;
         private LineRenderer pilotTrail, partnerTrail;
+        private SkateThrust pilotThrust, partnerThrust;
         private ShoresideTrails shoresideTrails;
         private Transform pointField;
         private Material pointLight;
@@ -64,8 +68,12 @@ namespace FC.UnityClient
             partnerRenderer = flyer.GetComponent<Renderer>();
             pilotRenderer.sharedMaterial = partnerRenderer.sharedMaterial = pilotSkin;
             SelectAppearances();
+            flightWake = new Material(Resources.Load<Shader>("FlightWake"));
+            slipstream = new CoastalSlipstream(transform, flightWake);
             pilotTrail = CreateTrail("Pilot flight path");
             partnerTrail = CreateTrail("Partner flight path");
+            pilotThrust = new SkateThrust(pilot, flightWake);
+            partnerThrust = new SkateThrust(flyer, flightWake);
             var shorePaths = new GameObject("Spectator flight paths");
             shorePaths.transform.SetParent(transform);
             shoresideTrails = shorePaths.AddComponent<ShoresideTrails>();
@@ -100,9 +108,9 @@ namespace FC.UnityClient
         {
             var line = new GameObject(name).AddComponent<LineRenderer>();
             line.transform.SetParent(transform);
-            line.sharedMaterial = environment;
-            line.widthCurve = new AnimationCurve(new Keyframe(0,.06f),
-                new Keyframe(.85f,.25f),new Keyframe(.98f,.22f),new Keyframe(1,.05f));
+            line.sharedMaterial = flightWake;
+            line.widthCurve = new AnimationCurve(new Keyframe(0,.035f),
+                new Keyframe(.36f,.22f),new Keyframe(.93f,.28f),new Keyframe(1,.07f));
             line.numCornerVertices = 2;
             return line;
         }
@@ -122,8 +130,10 @@ namespace FC.UnityClient
         }
 
         private static void Trace(LineRenderer line, System.Collections.Generic.IReadOnlyList<System.Numerics.Vector3> samples,
-            System.Numerics.Vector3 sampledHeel, AsukaSkeletonFlight rig)
+            System.Numerics.Vector3 sampledHeel, AsukaSkeletonFlight rig, float speed, bool bursting, float exitFlash)
         {
+            line.widthMultiplier = Mathf.Lerp(.65f, 1.35f, Mathf.Clamp01(speed / 32f))
+                + .38f * Mathf.Max(bursting ? 1f : 0f, exitFlash);
             Vector3 previous = World(sampledHeel);
             Vector3 tip = rig?.Heel ?? previous;
             Vector3 offset = tip - previous;
@@ -280,6 +290,7 @@ namespace FC.UnityClient
                 Lift = Axis(KeyCode.Space, KeyCode.LeftControl),
                 Roll = Axis(KeyCode.E, KeyCode.Q),
                 Dash = Input.GetKeyDown(KeyCode.G),
+                Skill = Input.GetKeyDown(KeyCode.X),
                 Brake = Input.GetKey(KeyCode.LeftShift)
             };
             flight.Step(input, Time.deltaTime);
@@ -295,6 +306,14 @@ namespace FC.UnityClient
 
         private void SyncPose()
         {
+            float dt = Mathf.Min(Time.deltaTime, .08f);
+            bool freeLook = !flight.Spectating && Input.GetMouseButton(1);
+            bool flyThrough = thirdPerson && !freeLook && !flight.Spectating && !flight.MatchOver && !flight.Repelling;
+            float airspeed = Mathf.InverseLerp(9f,32f,flight.Speed);
+            float extension = flyThrough ? airspeed*6.5f + (flight.Dashing ? 2.8f : 0f) : 0f;
+            // Ease the lens, leaving mouse aim and the contact camera on their simulation axes.
+            float response = extension > lensExtension ? 5.5f : 3.6f;
+            lensExtension = Mathf.Lerp(lensExtension,extension,1f-Mathf.Exp(-response*dt));
             if (flight.Spectating)
             {
                 ShoreView.Frame(flight, pilotCamera.aspect, shoreZoom, out var target, out var fov);
@@ -304,26 +323,37 @@ namespace FC.UnityClient
             }
             else
             {
-                flight.GetView(thirdPerson, followDistance, Input.GetMouseButton(1), out var eye, out var target);
-                pilotCamera.fieldOfView = thirdPerson ? 62 : 88;
+                float distance = followDistance * (1f - .005f * lensExtension);
+                // A slight over-shoulder view separates both knees and skates at full speed.
+                float shoulder = .30f * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(lensExtension / 6.5f));
+                flight.GetView(thirdPerson, distance, freeLook, out var eye, out var target, shoulder);
+                pilotCamera.fieldOfView = thirdPerson ? 62f + lensExtension : 88f;
                 pilotCamera.transform.SetPositionAndRotation(World(eye), Quaternion.LookRotation(World(target - eye), World(flight.ViewUp)));
             }
+            float streaks = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(15f,34f,flight.Speed));
+            slipstream.Step(pilotCamera,World(flight.Velocity),flyThrough && preview == null ? streaks : 0f,dt);
             pilot.gameObject.SetActive(thirdPerson || flight.Spectating);
-            pilot.SetPositionAndRotation(World(flight.Position), Quaternion.LookRotation(World(flight.Forward), World(flight.Up)));
-            if (pilotRig != null) pilotRig.Apply(flight.Pose.Body, flight.Pose.Flow, ScoreSmile(false), flight.Pose.Dynamics);
-            else SetFlightPose(pilotRenderer, pilotIndex, flight.Pose.Body, flight.Pose.Flow);
+            pilot.SetPositionAndRotation(World(flight.Position), Quaternion.LookRotation(World(flight.Forward), World(flight.Up))
+                * Quaternion.AngleAxis(180f * flight.ClinchRoll, Vector3.forward));
+            if (pilotRig != null) pilotRig.Apply(flight.Pose.Body, flight.Pose.Flow, ScoreSmile(false), flight.Pose.Dynamics, flight.Pose.Propulsion, flight.Pose.Turn);
+            else SetFlightPose(pilotRenderer, pilotIndex, flight.Pose.Body, flight.Pose.Flow, flight.Pose.Propulsion, flight.Pose.Dynamics, flight.Pose.Turn);
+            pilotThrust.Draw(pilotRig, World(flight.Velocity), flight.Pose.Propulsion, flight.Pose.Dynamics.Z, pilotTrail.startColor);
             shoresideTrails.gameObject.SetActive(flight.Spectating);
             if (flight.Spectating) shoresideTrails.Trace(flight, pilotIndex);
             pilotTrail.enabled = !flight.Spectating;
-            if (pilotTrail.enabled) Trace(pilotTrail, flight.HeelTrail, flight.HeelTrailTip, pilotRig);
+            if (pilotTrail.enabled) Trace(pilotTrail, flight.HeelTrail, flight.HeelTrailTip, pilotRig,
+                flight.Speed, flight.Dashing, flight.CornerExitFlash);
             partnerTrail.enabled = flight.HasOpponent && !flight.Spectating;
             flyer.gameObject.SetActive(flight.HasOpponent);
             if (flight.HasOpponent)
             {
-                flyer.SetPositionAndRotation(World(flight.PartnerPosition), Quaternion.LookRotation(World(flight.PartnerForward)));
-                if (partnerRig != null) partnerRig.Apply(flight.PartnerBody, flight.PartnerFlow, ScoreSmile(true), flight.PartnerDynamics);
-                else SetFlightPose(partnerRenderer, (pilotIndex + 1) % Pilots.Count, flight.PartnerBody, flight.PartnerFlow);
-                if (partnerTrail.enabled) Trace(partnerTrail, flight.PartnerTrail, flight.PartnerHeel, partnerRig);
+                flyer.SetPositionAndRotation(World(flight.PartnerPosition), Quaternion.LookRotation(World(flight.PartnerForward))
+                    * Quaternion.AngleAxis(180f * flight.PartnerClinchRoll, Vector3.forward));
+                if (partnerRig != null) partnerRig.Apply(flight.PartnerBody, flight.PartnerFlow, ScoreSmile(true), flight.PartnerDynamics, flight.PartnerPropulsion, flight.PartnerTurn);
+                else SetFlightPose(partnerRenderer, (pilotIndex + 1) % Pilots.Count, flight.PartnerBody, flight.PartnerFlow, flight.PartnerPropulsion, flight.PartnerDynamics, flight.PartnerTurn);
+                partnerThrust.Draw(partnerRig, World(flight.PartnerVelocity), flight.PartnerPropulsion, flight.PartnerDynamics.Z, partnerTrail.startColor);
+                if (partnerTrail.enabled) Trace(partnerTrail, flight.PartnerTrail, flight.PartnerHeel, partnerRig,
+                    flight.PartnerVelocity.Length(), flight.PartnerBursting, flight.PartnerCornerExitFlash);
             }
             for (int i = 0; i < markers.Length; i++)
                 markers[i].sharedMaterial = !flight.ChaseDrill && i == flight.NextBuoyIndex ? activeGold : gold;
@@ -379,11 +409,15 @@ namespace FC.UnityClient
             Cursor.visible = paused;
         }
 
-        private void SetFlightPose(Renderer target, int index, System.Numerics.Vector4 body, System.Numerics.Vector4 flow)
+        private void SetFlightPose(Renderer target, int index, System.Numerics.Vector4 body, System.Numerics.Vector4 flow,
+            System.Numerics.Vector4 propulsion, System.Numerics.Vector4 dynamics, System.Numerics.Vector4 turn)
         {
             pilotProperties.SetFloat("_Pilot", index);
             pilotProperties.SetVector("_Body", new Vector4(body.X, body.Y, body.Z, body.W));
             pilotProperties.SetVector("_Flow", new Vector4(flow.X, flow.Y, flow.Z, flow.W));
+            pilotProperties.SetVector("_Propulsion", new Vector4(propulsion.X, propulsion.Y, propulsion.Z, propulsion.W));
+            pilotProperties.SetVector("_Dynamics", new Vector4(dynamics.X, dynamics.Y, dynamics.Z, dynamics.W));
+            pilotProperties.SetVector("_Turn", new Vector4(turn.X, turn.Y, turn.Z, turn.W));
             target.SetPropertyBlock(pilotProperties);
         }
 
@@ -454,6 +488,8 @@ namespace FC.UnityClient
 
         private void OnApplicationFocus(bool focus) { if (!focus && preview == null) SetPause(true); }
 
+        private FlightHud flightHud;
+
         private void OnGUI()
         {
             if (!pilotCamera) return;
@@ -468,68 +504,17 @@ namespace FC.UnityClient
                 DrawSpectatorHud();
                 return;
             }
-            roster.DrawPortrait(new Rect(16, 16, 84, 84), pilotIndex);
-            GUI.Box(new Rect(100, 16, 240, 84), Pilots.Get(pilotIndex).Name);
-            string target = flight.ChaseDrill ? "Back touch" : "Marker " + (flight.NextBuoyIndex + 1);
-            int touches = flight.ChaseDrill ? flight.BackTouches : flight.Score;
-            if (flight.MatchActive)
-            {
-                int clock = Mathf.CeilToInt(flight.MatchSecondsLeft);
-                GUI.Label(new Rect(110, 40, 230, 24), $"FC MATCH   {clock / 60}:{clock % 60:00}     YOU {flight.PlayerPoints}   RIVAL {flight.OpponentPoints}");
-                if (!flight.MatchOver)
-                {
-                    DrawMatchTarget(flight.NextBuoy, flight.BuoyTouchReady ? "F  BUOY" : $"BUOY {flight.NextBuoyIndex+1:00}", false);
-                    DrawMatchTarget(flight.PartnerPosition, flight.BackTouchReady ? "F  BACK" : "RIVAL", true);
-                }
-            }
-            else GUI.Label(new Rect(110, 44, 230, 24), $"{target}    {flight.DistanceToTarget:F0} m     |     Touches {touches}");
-            if (!flight.MatchOver)
-            {
-                string dash = flight.Repelling ? "Recovering" : flight.Dashing ? "DASHING"
-                : flight.DashCooldown > 0 ? $"Dash   {flight.DashCooldown:F1}s" : "G   Dash ready";
-                GUI.Box(new Rect(16, 104, 125, 25), dash);
-            }
-            GUI.Label(new Rect(110, 67, 230, 24), $"{flight.Speed * 3.6f:F0} km/h     ALT {flight.Position.Y:F0} m");
-            GUI.Label(new Rect(Screen.width / 2f - 4, Screen.height / 2f - 10, 18, 24), "+");
-            if (flight.MatchOver)
-            {
-                string result = flight.PlayerPoints == flight.OpponentPoints ? "Draw" : flight.PlayerPoints > flight.OpponentPoints ? "You win" : "Rival wins";
-                GUI.Box(new Rect(Screen.width/2f-115, Screen.height/2f-30, 230, 62),
-                    $"{result}    {flight.PlayerPoints} - {flight.OpponentPoints}\n\nR   Rematch       T   Drills");
-            }
-            else if (flight.PointKind != PracticePoint.None)
-            {
-                bool back = flight.PointKind == PracticePoint.Back;
-                var area = new Rect(Screen.width * .5f - 88, Screen.height * .17f, 176, 52);
-                Color was = GUI.color;
-                float alpha = Mathf.Clamp01((FlightSession.PointDuration - flight.PointAge) * 4f);
-                GUI.color = new Color(.035f,.10f,.17f,.94f*alpha);
-                GUI.DrawTexture(area, Texture2D.whiteTexture);
-                var pointAccent = Color.Lerp(back ? ScorerColor() : Color.yellow, Color.white, .35f);
-                pointAccent.a = alpha;
-                GUI.color = pointAccent;
-                GUI.DrawTexture(new Rect(area.x,area.y,3,area.height),Texture2D.whiteTexture);
-                GUI.Label(new Rect(area.x+14,area.y+6,60,42), "+1", new GUIStyle(GUI.skin.label)
-                    { fontSize=30, fontStyle=FontStyle.Bold });
-                string label = back ? "BACK TOUCH" : !flight.MatchActive && flight.NextBuoyIndex == 0 ? "LAP COMPLETE" : "BUOY TOUCH";
-                if (flight.MatchActive)
-                    GUI.Label(new Rect(area.x+69,area.y+2,108,25), flight.OpponentScored ? "RIVAL" : "YOU");
-                GUI.Label(new Rect(area.x+69,area.y+(flight.MatchActive ? 23 : 16),108,25), label);
-                GUI.color = was;
-            }
-            else if (flight.TouchReady)
-                GUI.Box(new Rect(Screen.width*.5f-45,Screen.height*.56f,90,25), "F  TOUCH");
-            if (flight.RepelAge < 3f)
-                GUI.Box(new Rect(Screen.width/2f-130, Screen.height-106, 260, 28), flight.RecoveryCue());
-            GUI.Box(new Rect(16, Screen.height - 64, 500, 50), "SECOND   " + radio);
-            GUI.Label(new Rect(25, Screen.height - 43, 486, 25), "F  touch    V  camera    C  pilot    T  mode    O  watch    Tab  second    Esc  controls");
+            if (flightHud == null) flightHud = new FlightHud();
+            flightHud.Draw(flight, pilotCamera, roster, pilotIndex, radio);
             if (showSecond) DrawSecond();
             else if (!thirdPerson) DrawPilotTrace();
             if (!paused) return;
-            const int w = 380, h = 202;
+            const int w = 440;
+            int h = flight.HasClinch ? 280 : 258;
             GUILayout.BeginArea(new Rect((Screen.width - w) / 2, (Screen.height - h) / 2, w, h), GUI.skin.box);
             GUILayout.Label(flight.MatchActive ? "Match paused" : "Practice paused");
-            GUILayout.Label("W / S    increase or reduce cruise speed\nA / D    strafe       Space / Ctrl    rise / descend\nQ / E    roll       Shift    brake       G    straight dash\nMouse    steer       RMB    free look       Wheel    zoom\nF / Click    touch       R    restart");
+            if (flight.HasClinch) GUILayout.Label("X   Clinch   /   Fly alongside a moving rival on the same heading.");
+            GUILayout.Label("W / S    increase or reduce cruise speed\nA / D    strafe       Space / Ctrl    rise / descend\nQ / E    roll       Shift    brake       G    straight dash\nMouse    steer       RMB    free look       Wheel    zoom\nF / Click    touch       R    restart\nFast buoy touch: face the next buoy and tap F for an exit boost.\nC    pilots       T    drill / match       O    spectate\nV    camera       Tab    second station");
             if (GUILayout.Button("Resume")) SetPause(false);
             GUILayout.EndArea();
         }
@@ -566,27 +551,11 @@ namespace FC.UnityClient
                 GUI.Box(new Rect(16,91,width,32), $"{scorer}  +1     {kind}");
                 GUI.color = old;
             }
+            else if (flight.Clinching || flight.PartnerClinching)
+                GUI.Box(new Rect(16,91,width,32),"MISAKI   /   INVERTED CLINCH");
             GUI.Box(new Rect(16,Screen.height - 46,400,32), "Wheel  zoom      Tab  map      O  fly      C  pilots      Esc  pause");
             if (showSecond) DrawSecond();
             if (paused && GUI.Button(new Rect(Screen.width*.5f-90, Screen.height*.5f+40, 180, 42), "Resume watching")) SetPause(false);
-        }
-
-        private void DrawMatchTarget(System.Numerics.Vector3 world, string label, bool rival)
-        {
-            Vector3 view = pilotCamera.WorldToViewportPoint(World(world));
-            var direction = new Vector2(view.x - .5f, .5f - view.y);
-            if (view.z <= 0) direction = -direction;
-            float width = Screen.width / 2f, height = Screen.height / 2f;
-            var offset = new Vector2(direction.x * 2 * width, direction.y * 2 * height);
-            if (view.z <= 0 && offset.sqrMagnitude < .01f) offset = Vector2.down;
-            float edge = Mathf.Max(Mathf.Abs(offset.x) / Mathf.Max(1, width - 45), Mathf.Abs(offset.y) / Mathf.Max(1, height - 106));
-            if (edge > 1 || view.z <= 0) offset /= Mathf.Max(.001f, edge);
-            float x = Mathf.Clamp(width + offset.x - 35, 4, Screen.width - 76);
-            float y = height + offset.y + (rival ? 9 : -26);
-            var old = GUI.color;
-            GUI.color = rival ? new Color(1f,.69f,.56f) : new Color(1f,.91f,.45f);
-            GUI.Box(new Rect(x, y, 72, 24), label);
-            GUI.color = old;
         }
 
         private void DrawPilotTrace()
@@ -688,6 +657,7 @@ namespace FC.UnityClient
             Destroy(terrain);
             foreach (var mesh in pilotMeshes) if (mesh) Destroy(mesh);
             Destroy(environment);
+            Destroy(flightWake);
             Destroy(pilotSkin);
             Destroy(gold);
             Destroy(buoyFitting);

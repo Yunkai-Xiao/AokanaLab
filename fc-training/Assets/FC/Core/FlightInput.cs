@@ -11,6 +11,7 @@ namespace FC.Core
         public float Roll;
         public bool Brake;
         public bool Dash;
+        public bool Skill;
         public bool FreeLook;
         public bool Touch;
     }

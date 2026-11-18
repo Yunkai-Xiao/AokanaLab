@@ -48,28 +48,36 @@ namespace FC.Core
             return model.Vertices.ToArray();
         }
 
-        // The trail starts at the luminous heel rail on the trailing (straighter) leg.
+        // Neutral flight silhouette shared by both suit meshes and PilotRig.hlsl.
+        private static Vector3 Shoulder(int side) => new Vector3(side * .162f, .211f, .274f);
+        private static Vector3 Elbow(int side) => new Vector3(side * .213f, .111f, .066f);
+        private static Vector3 Wrist(int side) => new Vector3(side * .209f, .027f, -.130f);
+        private static Vector3 Hip(int side) => new Vector3(side * .091f, -.024f, -.152f);
+        private static Vector3 Knee(int side) => new Vector3(side * .119f, -.158f, -.522f);
+        private static Vector3 Ankle(int side) => new Vector3(side * .150f, -.095f, -.904f);
+
+        // The trail starts at the luminous rail on the pilot's designated skate.
         // Match the knee, hip and body rotations in PilotRig.hlsl; a CPU sample can outlive its rendered frame.
-        public static Vector3 ActiveHeel(int pilot, Vector4 body, Vector4 flow)
+        public static Vector3 ActiveHeel(int pilot, Vector4 body, Vector4 flow, Vector4 propulsion = default,
+            Vector4 dynamics = default, Vector4 turn = default)
         {
-            float side = pilot == 1 || pilot == 2 ? 1f : -1f;
-            float speed = Math.Min(body.X, 1), bank = body.Y, slope = body.Z, brake = body.W;
+            int side = pilot == 1 || pilot == 2 ? 1 : -1;
+            float speed = Math.Min(body.X, 1), hipBank = dynamics.Y, slope = body.Z, brake = body.W;
             float dash = Math.Clamp((body.X - 1f) / .28f, 0, 1);
             dash = dash * dash * (3f - 2f*dash);
-            float shift = (float)Math.Sin(flow.Z*.20f + pilot*1.3f) * (1f - .65f*dash);
-            float change = Math.Clamp(bank + flow.X, -1f, 1f);
-            var hip = new Vector3(side * .091f, -.024f, -.152f);
-            var knee = new Vector3(side * .119f, -.158f, -.522f);
+            float shift = (float)Math.Sin(flow.Z*.20f + pilot*1.3f) * (1f - .92f*speed);
+            var hip = Hip(side);
+            var knee = Knee(side);
             var light = new Vector3(side * .188f, -.082f, -1.020f);
-            float bend = .38f * (1-speed) + .04f * speed + brake * .70f + side * bank * .45f
-                + slope * .18f + side * shift * .14f - dash * .15f;
+            float bend = .20f*(1-speed) - .39f*speed - .05f*dash + brake*.66f
+                + side*hipBank*.15f + slope*.08f - turn.W*.07f;
             var leg = knee + Vector3.Transform(light - knee, Matrix4x4.CreateRotationX(bend)) - hip;
-            leg = Vector3.Transform(leg, Matrix4x4.CreateRotationX(.18f * (1-speed) - .09f * speed + side * bank * .19f - side * shift * .08f));
-            leg = Vector3.Transform(leg, Matrix4x4.CreateRotationY(side * (brake * .36f + .17f * (1-speed)) + bank * .19f + change * .19f));
+            leg = Vector3.Transform(leg, Matrix4x4.CreateRotationX(.10f + .05f*slope + side*hipBank*.06f));
+            leg = Vector3.Transform(leg, Matrix4x4.CreateRotationY(side*(.083f*speed - .22f*brake) + hipBank*.055f));
             var pivot = new Vector3(0, .035f, -.05f);
             var p = Vector3.Transform(hip + leg - pivot,
-                Matrix4x4.CreateRotationX(-.82f * (1-speed) + .10f * speed + .20f * slope - .50f * brake));
-            return pivot + Vector3.Transform(p, Matrix4x4.CreateRotationZ(-bank * .63f + shift * .053f));
+                Matrix4x4.CreateRotationX(-.82f * (1-speed) + .10f * speed + .20f * slope - .50f * brake - .17f*turn.W));
+            return pivot + Vector3.Transform(p, Matrix4x4.CreateRotationZ(-hipBank * .55f + shift * .053f));
         }
 
         private sealed partial class Figure
@@ -215,11 +223,10 @@ namespace FC.Core
             {
                 bone = 10;
                 float s = side;
-                // The right arm reaches to touch; the other balances the body in a shallow bank.
                 bool leading = side == (pilot == 1 || pilot == 3 ? -1 : 1);
-                var shoulder = V(s * .162f, .211f, .274f);
-                var elbow = leading ? V(s * .291f, .184f, .466f) : V(s * .342f, .158f, .120f);
-                var wrist = leading ? V(s * .330f, .228f, .674f) : V(s * .517f, .116f, .028f);
+                var shoulder = Shoulder(side);
+                var elbow = Elbow(side);
+                var wrist = Wrist(side);
                 var dir = Vector3.Normalize(wrist - elbow);
                 var upper = Vector3.Normalize(elbow-shoulder);
                 var across = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, dir));
@@ -258,10 +265,9 @@ namespace FC.Core
             {
                 float s = side;
                 bone = 20;
-                bool lifted = side == (pilot == 1 || pilot == 2 ? -1 : 1);
-                var hip = V(s * .091f, -.024f, -.152f);
-                var knee = V(s * (lifted ? .164f : .119f), lifted ? -.115f : -.158f, lifted ? -.492f : -.522f);
-                var ankle = V(s * (lifted ? .202f : .150f), lifted ? .110f : -.095f, lifted ? -.756f : -.904f);
+                var hip = Hip(side);
+                var knee = Knee(side);
+                var ankle = Ankle(side);
                 var shin = Vector3.Normalize(ankle - knee);
                 var thigh = Vector3.Normalize(knee-hip);
                 FittedShell(style.Suit, 20, Ring(hip - thigh*.032f,.078f,.077f,20),

@@ -128,7 +128,8 @@ internal sealed class PilotRoster
             art.Text(pilot.Name, card.X+15*s, caption.Y+9*s, 28*s,
                 selected ? Color.White : Navy, true);
             art.Japanese(i, card.X+16*s, caption.Y+42*s, 18*s, ink);
-            art.Text(pilot.Style, card.X + 125*s, caption.Y + 43*s, 17*s, ink, true);
+            art.Text(pilot.HasClinch ? pilot.Style + " / Clinch" : pilot.Style,
+                card.X + 125*s, caption.Y + 43*s, 17*s, ink, true);
             art.Text($"Accel {pilot.Acceleration:0} m/s^2   Top {pilot.TopSpeed*3.6f:0} km/h",
                 card.X + 16*s, caption.Y + 72*s, 17*s, ink);
 

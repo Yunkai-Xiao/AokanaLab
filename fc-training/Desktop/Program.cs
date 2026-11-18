@@ -220,7 +220,7 @@ internal static class Program
                 Raylib.ClearBackground(new Color(150, 211, 235));
                 scene.Draw(camera, flight, thirdPerson || flight.Spectating, pilot);
                 hud.Draw(flight, camera, second, freeLook, thirdPerson, pilot, radio, feedbackTime > 0 ? feedback : "");
-                if (paused) hud.DrawPause();
+                if (paused) hud.DrawPause(flight.HasClinch && !flight.Spectating);
             }
             if (capture != null && frame > 0)
             {
@@ -260,6 +260,7 @@ internal static class Program
             Lift = Axis(KeyboardKey.Space, KeyboardKey.LeftControl),
             Roll = Axis(KeyboardKey.E, KeyboardKey.Q),
             Dash = Raylib.IsKeyPressed(KeyboardKey.G),
+            Skill = Raylib.IsKeyPressed(KeyboardKey.X),
             Brake = Raylib.IsKeyDown(KeyboardKey.LeftShift),
             FreeLook = Raylib.IsMouseButtonDown(MouseButton.Right),
             Touch = Raylib.IsMouseButtonPressed(MouseButton.Left) || Raylib.IsKeyPressed(KeyboardKey.F)

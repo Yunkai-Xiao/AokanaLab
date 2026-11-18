@@ -30,6 +30,7 @@ namespace FC.Core
 
             float approachSpeed = Math.Max(0, -Vector3.Dot(Velocity - PartnerVelocity, normal));
             Vector3 impulse = normal * Clamp(17f + approachSpeed * .30f, 17f, 24f);
+            playerExit = rivalExit = default;
             BeginPlayerRebound(impulse, false, RepelDuration);
             partnerImpulse = -impulse;
             partnerReboundDuration = RepelDuration;
@@ -91,6 +92,11 @@ namespace FC.Core
 
         private void ReboundFromBuoy(Vector3 buoy, bool byOpponent, bool scored)
         {
+            clinchRemaining = 0;
+            // The active course leg changes on a score. A missed reach interrupts only its pilot.
+            if (scored) playerExit = rivalExit = default;
+            if (byOpponent) rivalExit.Arm(scored ? PartnerVelocity.Length() : 0f, partner.Pilot);
+            else playerExit.Arm(scored ? Speed : 0f, Pilots.Get(pilotIndex));
             Vector3 offset = (byOpponent ? PartnerPosition : Position) - buoy;
             Vector3 outward = offset.LengthSquared() > .000001f ? Vector3.Normalize(offset)
                 : -(byOpponent ? PartnerForward : Forward);
@@ -114,6 +120,7 @@ namespace FC.Core
 
         private void BeginPlayerRebound(Vector3 impulse, bool fromBuoy, float duration)
         {
+            clinchRemaining = 0;
             dash.Cancel();
             repelImpulse = Velocity = impulse;
             cruiseSpeed = gravitySpeed = touchTime = 0;

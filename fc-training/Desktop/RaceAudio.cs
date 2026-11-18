@@ -6,7 +6,7 @@ namespace CoastalFlight;
 internal sealed class RaceAudio : IDisposable
 {
     private readonly Dictionary<FlightCue, Sound> cues = new();
-    private readonly Sound wind;
+    private readonly Sound wind, dashAir;
     private readonly bool ready;
     private bool playing;
 
@@ -16,9 +16,10 @@ internal sealed class RaceAudio : IDisposable
         Raylib.InitAudioDevice();
         ready = Raylib.IsAudioDeviceReady();
         if (!ready) return;
-        foreach (var cue in new[] { FlightCue.Buoy, FlightCue.Back, FlightCue.Rebound })
+        foreach (var cue in new[] { FlightCue.Buoy, FlightCue.Back, FlightCue.Rebound, FlightCue.CornerExit, FlightCue.Dash, FlightCue.Clinch })
             cues.Add(cue, Load(cue.ToString()));
         wind = Load("Wind");
+        dashAir = Load("DashAir");
     }
 
     private static Sound Load(string name)
@@ -51,6 +52,10 @@ internal sealed class RaceAudio : IDisposable
         Raylib.SetSoundPitch(wind, mix.WindPitch);
         Raylib.SetSoundPan(wind, .5f - .5f * mix.WindPan);
         if (!Raylib.IsSoundPlaying(wind)) Raylib.PlaySound(wind);
+        Raylib.SetSoundVolume(dashAir, mix.DashAirVolume);
+        Raylib.SetSoundPan(dashAir, .5f - .5f * mix.DashAirPan);
+        if (mix.DashAirVolume > .0001f) { if (!Raylib.IsSoundPlaying(dashAir)) Raylib.PlaySound(dashAir); }
+        else if (Raylib.IsSoundPlaying(dashAir)) Raylib.StopSound(dashAir);
     }
 
     public void Silence()
@@ -58,6 +63,7 @@ internal sealed class RaceAudio : IDisposable
         if (!playing) return;
         foreach (var sound in cues.Values) Raylib.StopSound(sound);
         Raylib.StopSound(wind);
+        Raylib.StopSound(dashAir);
         playing = false;
     }
 
@@ -67,6 +73,7 @@ internal sealed class RaceAudio : IDisposable
         Silence();
         foreach (var sound in cues.Values) Raylib.UnloadSound(sound);
         Raylib.UnloadSound(wind);
+        Raylib.UnloadSound(dashAir);
         Raylib.CloseAudioDevice();
     }
 }

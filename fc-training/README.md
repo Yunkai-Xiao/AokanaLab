@@ -4,7 +4,7 @@
 
 ## Windows 试玩
 
-双击 [Unity Windows 试玩版](Builds/Windows-Unity/Player/CoastalFlight.exe) 进入选角。另有使用旧人物模型的 [raylib 版](Builds/Windows-SkyDuel/CoastalFlight.exe)。
+双击[包含美咲「紧固」的 Unity 试玩版](Builds/Windows-Unity/PowerFlight/CoastalFlight.exe)进入选角，也可以先看[八秒实机演示](Builds/Windows-Unity/misaki-clinch.mp4)。自行用编辑器构建的版本位于 [Player 文件夹](Builds/Windows-Unity/Player/CoastalFlight.exe)。另有使用旧人物模型的 [raylib 版](Builds/Windows-SkyDuel/CoastalFlight.exe)。
 
 想在 Unity 里看明日香飞行，双击 [PreviewAsuka.cmd](PreviewAsuka.cmd)。镜头先正面跟飞，再绕到侧面拍全身，按 Enter 或 Esc 回到选角即可亲自飞行。若还没有 Unity 试玩程序，启动器会用 6000.3.0f1 构建 Windows x64 版，首次构建需要在 Unity Hub 登录并持有可用许可证。编辑器内也可通过 **FC → Build Windows playtest** 重新构建。 想看全身动作，可以打开[飞行动作演示](PreviewFlightMotion.cmd)，依次观察悬停、急转、俯冲、冲刺和刹停。
 
@@ -24,6 +24,7 @@
 | Q、E | 绕身体前后轴滚转 |
 | G | 沿机身当前朝向直线冲刺 0.85 秒，峰值为该角色平飞极速的 1.95 倍；两次发动至少相隔 6 秒，Shift 可提前刹停 |
 | F 或鼠标左键 | 触碰当前标柱，或从对手后方摸背 |
+| X | 美咲专属「紧固」。同向贴近对手并出现 CLINCH 提示后发动 |
 | T | 依次切换对抗赛、触柱练习、追人练习；回到比赛会重新开局 |
 | Tab / 数字 1 | 打开副手位置图 / 向飞行员发送当前目标的钟点方位、高低和距离 |
 | R / Esc | 重新开始当前模式 / 暂停并查看操作 |
@@ -49,9 +50,19 @@ Unity 版的明日香使用独立的蒙皮模型 [AsukaRig.glb](Assets/FC/Resour
 
 sprite 的设定中，战斗型擅长短距离的连续机动，速度型起步较慢、极速较高，全能型兼顾两者。真白采用原作中转为速度型后的阶段。表里的具体数值和两位速度型之间的取舍是本作的试玩调校。[原作 FC 设定](https://sprite.net/aokana/fc) · [EXTRA1 真白与莉佳的设定](https://hikarifield.co.jp/aokana_extra1/)
 
+## 美咲的条件技「紧固」
+
+在[技能试玩版](Builds/Windows-Unity/PowerFlight/CoastalFlight.exe)选 **2 · 鸢泽美咲**。第一次试玩可以在比赛开局按住 **W**，与真白同向加速。看到 **X  ENGAGE** 时按一次 **X**，美咲会翻身倒飞，横向切入真白的侧后方。等 **F  TOUCH BACK** 出现再按 **F** 摸背得分。换明日香参赛，对面的美咲也会用这招，看到她贴上来时可以按 **G** 冲刺脱离。
+
+比赛和追人练习中，双方都达到约 22 km/h、相距 2–16 米，而且从侧面或后方同向接近时可以发动。紧固最多持续 2.4 秒，从发动起冷却 9 秒。摸背、触柱反弹或对手冲刺都能提前结束这段跟飞。
+
+背面飞行和近身缠斗取自美咲的剧情表现。触发距离、持续时间和冷却是为键鼠对战设计的试玩数值，界面的 **CLINCH** 是本版的英文按钮名称。[原作 FC 缠斗设定](https://sprite.net/aokana/fc) · [美咲路线招式解读](https://www.ymgal.games/co/article/343098259176161280)
+
 ## 岸边观赛与音效
 
 点击 **Watch match** 或按 **O**。镜头架在沙滩上，自动转向两位选手，滚轮可以拉近或拉远。争过第一根柱子后，如果两人相距合适、离目标柱较远，一人会螺旋爬升，另一人会切向内圈追她的后背。获得高度后，领飞者可以突然加速脱离，追方也能提速追击。途中被摸背或碰撞会打断机动。岸边记分牌显示两人的即时速度，两道光带保留最近约八秒的真实飞行路线。按 **Tab** 看双方的轨迹俯视图，按 **R** 重赛。可观看[明日香与美咲螺旋追逐的 27 秒实录](Builds/Windows-SkyDuel/sky-duel.mp4)。
+
+**高速出弯**是试玩版的技巧。以至少七成平飞极速触柱得分后，在回弹期间转向下一根柱。回弹结束后有 0.85 秒，只要机身朝向与下一根柱相差不超过 30°，再按一次 **F** 或鼠标左键，便能以自身平飞极速的 55% 起步。成功出弯继续追位，保留冲刺技能。对手遵守同样的速度和朝向条件。
 
 冲刺和观赛中的螺旋追逐是试玩版的玩法设计。四人的冲刺峰值都按选角页的平飞极速计算。
 

@@ -203,9 +203,9 @@ namespace FC.Core
             private void AsukaSleeve(int side)
             {
                 bool reaching = side > 0;
-                var shoulder=V(side*.162f,.211f,.274f);
-                var elbow=reaching ? V(.291f,.184f,.466f) : V(-.342f,.158f,.120f);
-                var wrist=reaching ? V(.330f,.228f,.674f) : V(-.517f,.116f,.028f);
+                var shoulder=Shoulder(side);
+                var elbow=Elbow(side);
+                var wrist=Wrist(side);
                 var upper=Vector3.Normalize(elbow-shoulder);
                 var lower=Vector3.Normalize(wrist-elbow);
                 var sleeveTop=Vector3.Normalize(Vector3.UnitY-upper*upper.Y);
@@ -274,10 +274,9 @@ namespace FC.Core
 
             private void AsukaLeggings(int side)
             {
-                bool raised=side>0;
-                var hip=V(side*.091f,-.024f,-.152f);
-                var knee=raised? V(.164f,-.115f,-.492f):V(-.119f,-.158f,-.522f);
-                var ankle=raised? V(.202f,.110f,-.756f):V(-.150f,-.095f,-.904f);
+                var hip=Hip(side);
+                var knee=Knee(side);
+                var ankle=Ankle(side);
                 var thigh=Vector3.Normalize(knee-hip);
                 var shin=Vector3.Normalize(ankle-knee);
                 Vector3 Upper(float t) => Vector3.Lerp(hip,knee,t)+V(side*.009f,-.007f,.002f)*Sin(t*Tau*.5f);

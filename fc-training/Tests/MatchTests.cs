@@ -27,6 +27,8 @@ internal static partial class Program
             Check(f.PlayerPoints - oldPlayer == (race ? 1 : 0) && f.OpponentPoints - oldRival == (race ? 0 : 1),
                 "Unexpected opening score " + f.PlayerPoints + "-" + f.OpponentPoints);
             Check(f.Repelling == race && f.PartnerRepelling == !race, "Post rebound applied to wrong flyer");
+            Check(f.PlayerBuoyPoints == (race ? 1 : 0) && f.OpponentBuoyPoints == (race ? 0 : 1),
+                "Match report assigned the opening buoy to the wrong flyer");
             var sound = new FlightSoundMix(f);
             Check(sound.Cue == FlightCue.Buoy && sound.CuePitch == (race ? 1f : .83f),
                 "Buoy sound or scoring side incorrect");
@@ -57,11 +59,111 @@ internal static partial class Program
                 $"Unexpected scoring recoil: {displacement:F2}m in {recoilFrames * Frame:F2}s");
             Advance(f, new FlightInput { Throttle = 1 }, 10);
             float motor = race ? f.CruiseSpeed : f.PartnerCruiseSpeed;
-            Check(motor > .5f && motor < 2f, "Post winner did not rebuild speed from hover");
+            if (!race && f.PartnerCornerExitFlash > 0)
+                Check(motor >= .55f * Pilots.Get((Pilots.IndexOf("misaki") + 1) % Pilots.Count).TopSpeed,
+                    "The rival's aligned relaunch failed to restore cruise");
+            else
+                Check(motor > .5f && motor < 2f, "Post winner did not rebuild speed from hover");
+            f.Reset();
+            Check(f.PlayerBuoyPoints == 0 && f.OpponentBuoyPoints == 0, "Buoy breakdown survived a restart");
         }
         float early = FlightSession.ReachEntry(new Vector3(0,0,13), Vector3.Zero, Vector3.Zero);
         float late = FlightSession.ReachEntry(new Vector3(0,0,16), Vector3.Zero, Vector3.Zero);
         Check(early >= 0 && early < late && late < 1f, "Swept reach did not order competing arrivals");
+    }
+
+    private static void CornerExits()
+    {
+        var f = new FlightSession();
+        Contact(f, true);
+        Check(f.CornerExitAvailable && !f.CornerExitReady, "Fast touch must arm the exit but respect recoil");
+        while (f.Repelling) f.Step(default, Frame);
+        var away = SteerToward(f, f.Position - f.NextBuoy);
+        away.Touch = true;
+        away.Throttle = 0;
+        f.Step(away, Frame);
+        Check(f.CornerExitFlash == 0 && f.CornerExitAvailable, "Wrong heading received a boost");
+        var aim = SteerToward(f, f.NextBuoy - f.Position);
+        aim.Throttle = 0;
+        f.Step(aim, Frame);
+        Check(f.CornerExitReady && f.CornerExitFlash == 0, "Heading alone should not launch the player");
+        int score = f.Score;
+        f.Step(new FlightInput { Touch = true }, Frame);
+        Check(f.CornerExitFlash > .8f && !f.CornerExitAvailable && f.CruiseSpeed >= .54f * FlightSession.MaxSpeed &&
+            f.Score == score && !f.Dashing, "Aligned exit must restore cruise without spending dash or adding a point");
+        Check(new FlightSoundMix(f).Cue == FlightCue.CornerExit, "Local relaunch did not play its pickup sound");
+        f.Step(default, Frame);
+        Check(new FlightSoundMix(f).Cue == FlightCue.None && f.CornerExitFlash > 0, "Exit sound retriggered on its HUD flash");
+
+        f.Reset();
+        Contact(f, true);
+        Advance(f, default, 95);
+        aim = SteerToward(f, f.NextBuoy - f.Position);
+        aim.Touch = true;
+        f.Step(aim, Frame);
+        Check(!f.CornerExitAvailable && f.CornerExitFlash == 0 && f.CruiseSpeed < 1, "Expired exit still usable");
+
+        f.Reset();
+        for (int i = 0; i < 3600 && f.Score == 0; i++)
+        {
+            var slow = SteerToward(f, f.NextBuoy - f.Position);
+            slow.Throttle = f.CruiseSpeed < 7 ? 1 : 0;
+            slow.Touch = true;
+            f.Step(slow, Frame);
+        }
+        Check(f.Score == 1 && !f.CornerExitAvailable, "Slow taps should still score normally");
+    }
+
+    private static void CornerExitAudio()
+    {
+        var f = new FlightSession();
+        Check(new FlightSoundMix(f).DashAirVolume == 0, "Idle shoes emitted dash airflow");
+        var thrust = new FlightInput { Dash = true, Throttle = 1f };
+        f.Step(thrust,Frame);
+        var onset = new FlightSoundMix(f);
+        Check(onset.Cue == FlightCue.Dash && onset.DashAirVolume > 0 && onset.DashAirPan == 0,
+            "Local dash onset did not start at the pilot");
+        for (int n=0;n<10;n++)
+        {
+            f.Step(thrust,Frame);
+            Check(new FlightSoundMix(f).Cue == FlightCue.None, "Holding dash repeated the shoe onset");
+        }
+        float peak = new FlightSoundMix(f).DashAirVolume;
+        f.Step(new FlightInput { Brake=true },Frame);
+        float release = new FlightSoundMix(f).DashAirVolume;
+        Check(peak > onset.DashAirVolume && release > 0 && release < peak, "Dash air did not attack and release smoothly");
+        for (int n=0;n<12;n++) f.Step(default,Frame);
+        Check(new FlightSoundMix(f).DashAirVolume == 0,"Cancelled dash air lingered");
+        bool heardFirst = false, heardRival = false;
+        bool dashFirst = false, dashRival = false;
+        for (int pilot = 0; pilot < Pilots.Count && !(heardFirst && heardRival && dashFirst && dashRival); pilot++)
+        {
+            f.SelectPilot(pilot);
+            f.StartSpectatorMatch();
+            while (!f.MatchOver && !(heardFirst && heardRival && dashFirst && dashRival))
+            {
+                f.Step(default, Frame);
+                var mix = new FlightSoundMix(f);
+                if (mix.Cue == FlightCue.Dash && f.LastDash != f.LastPartnerDash)
+                {
+                    var source = (f.LastPartnerDash ? f.PartnerPosition : f.Position) - ShoreView.Eye;
+                    var cameraRight = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, ShoreView.Heading(f)));
+                    float pan = Math.Clamp(2.6f*Vector3.Dot(source,cameraRight)/source.Length(),-.82f,.82f);
+                    Check(Math.Abs(pan-mix.CuePan)<.0001f,"Dash onset panned away from its flyer");
+                    dashFirst |= f.LastDash;
+                    dashRival |= f.LastPartnerDash;
+                }
+                if (mix.Cue != FlightCue.CornerExit) continue;
+                bool rival = f.LastPartnerCornerExit;
+                var ray = (rival ? f.PartnerPosition : f.Position) - ShoreView.Eye;
+                var right = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, ShoreView.Heading(f)));
+                float expected = Math.Clamp(2.6f * Vector3.Dot(ray, right) / ray.Length(), -.82f, .82f);
+                Check(Math.Abs(mix.CuePan - expected) < .0001f, "Shore sound panned away from its skater");
+                heardFirst |= f.LastCornerExit;
+                heardRival |= rival;
+            }
+        }
+        Check(heardFirst && heardRival && dashFirst && dashRival, "A spectator did not hear both pilots' exits and shoe bursts");
     }
 
     private static void MatchFlow()

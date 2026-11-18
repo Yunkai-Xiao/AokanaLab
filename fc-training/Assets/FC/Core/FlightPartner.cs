@@ -64,6 +64,12 @@ namespace FC.Core
             CruiseSpeed = gravitySpeed = 0;
         }
 
+        internal void LaunchCornerExit(float speed)
+        {
+            CruiseSpeed = speed;
+            Velocity = Forward * speed;
+        }
+
         public void ResetMatch(Vector3 position, Vector3 forward)
         {
             Reset();
@@ -106,6 +112,16 @@ namespace FC.Core
             var velocity = Burst.Active ? Forward * Burst.Speed(speed, Pilot)
                 : Vector3.Lerp(Velocity, powered, 1f - (float)Math.Exp(-20f * Pilot.Agility * dt));
             Drift(velocity, dt);
+        }
+
+        internal void FollowClinch(Vector3 velocity, Vector3 targetForward, float dt)
+        {
+            Vector3 heading = Vector3.Normalize(Vector3.Lerp(Forward, targetForward, 1f - (float)Math.Exp(-4f * dt)));
+            // The upright rival frame needs a horizontal axis even when the defender pitches vertically.
+            if (Math.Abs(heading.Y) < .999f) Forward = heading;
+            Drift(velocity, dt);
+            CruiseSpeed = Math.Min(Pilot.TopSpeed, Velocity.Length());
+            gravitySpeed = 0;
         }
 
         public void Drift(Vector3 velocity, float dt)

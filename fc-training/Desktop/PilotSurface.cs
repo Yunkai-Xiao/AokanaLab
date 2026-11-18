@@ -6,7 +6,7 @@ namespace CoastalFlight;
 internal sealed class PilotSurface : IDisposable
 {
     private readonly Material material;
-    private readonly int bodyLocation, flowLocation, pilotLocation, eyeLocation;
+    private readonly int bodyLocation, flowLocation, propulsionLocation, dynamicsLocation, turnLocation, pilotLocation, eyeLocation;
 
     private const string Types = """
         #version 330
@@ -25,7 +25,7 @@ internal sealed class PilotSurface : IDisposable
         in vec4 vertexColor;
         uniform mat4 mvp;
         uniform vec3 eyePosition;
-        uniform vec4 body, flow;
+        uniform vec4 body, flow, propulsion, dynamics, turn;
         uniform float pilot;
         out vec3 color;
         out vec3 local;
@@ -41,7 +41,7 @@ internal sealed class PilotSurface : IDisposable
             hairUV = vertexTexCoord;
             normal = vec3(vertexNormal.xy, -vertexNormal.z);
             vec3 posedNormal = normal;
-            vec3 p = pilotAnimate(local, posedNormal, skinTag, body, flow, pilot);
+            vec3 p = pilotAnimate(local, posedNormal, skinTag, body, flow, propulsion, dynamics, turn, pilot);
             vec3 worldNormal = mat3(matModel) * vec3(posedNormal.xy,-posedNormal.z);
             sunlight = dot(worldNormal, vec3(-.48,.79,-.38));
             facing = dot(worldNormal, normalize(eyePosition - (matModel * vec4(p.xy,-p.z,1.0)).xyz));
@@ -104,6 +104,9 @@ internal sealed class PilotSurface : IDisposable
         material = skin;
         bodyLocation = Raylib.GetShaderLocation(shader, "body");
         flowLocation = Raylib.GetShaderLocation(shader, "flow");
+        propulsionLocation = Raylib.GetShaderLocation(shader, "propulsion");
+        dynamicsLocation = Raylib.GetShaderLocation(shader, "dynamics");
+        turnLocation = Raylib.GetShaderLocation(shader, "turn");
         pilotLocation = Raylib.GetShaderLocation(shader, "pilot");
         eyeLocation = Raylib.GetShaderLocation(shader, "eyePosition");
     }
@@ -119,10 +122,14 @@ internal sealed class PilotSurface : IDisposable
     internal void SetEye(Vector3 position)
         => Raylib.SetShaderValue(material.Shader, eyeLocation, position, ShaderUniformDataType.Vec3);
 
-    internal void Draw(Mesh mesh, Matrix4x4 transform, int pilot, Vector4 body, Vector4 flow)
+    internal void Draw(Mesh mesh, Matrix4x4 transform, int pilot, Vector4 body, Vector4 flow, Vector4 propulsion,
+        Vector4 dynamics, Vector4 turn)
     {
         Raylib.SetShaderValue(material.Shader, bodyLocation, body, ShaderUniformDataType.Vec4);
         Raylib.SetShaderValue(material.Shader, flowLocation, flow, ShaderUniformDataType.Vec4);
+        Raylib.SetShaderValue(material.Shader, propulsionLocation, propulsion, ShaderUniformDataType.Vec4);
+        Raylib.SetShaderValue(material.Shader, dynamicsLocation, dynamics, ShaderUniformDataType.Vec4);
+        Raylib.SetShaderValue(material.Shader, turnLocation, turn, ShaderUniformDataType.Vec4);
         Raylib.SetShaderValue(material.Shader, pilotLocation, (float)pilot, ShaderUniformDataType.Float);
         Raylib.DrawMesh(mesh, material, transform);
     }

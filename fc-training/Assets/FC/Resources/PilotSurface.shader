@@ -21,7 +21,7 @@ Shader "FC/PilotSurface"
             #include "PilotRig.hlsl"
             #include "PilotFabric.hlsl"
             #include "PilotHair.hlsl"
-            float4 _Body, _Flow;
+            float4 _Body, _Flow, _Propulsion, _Dynamics, _Turn;
             float _Pilot;
             TEXTURE2D(_HairTex);
             SAMPLER(sampler_HairTex);
@@ -35,7 +35,7 @@ Shader "FC/PilotSurface"
                 float tag = round(i.color.a * 255);
                 Out o;
                 float3 posedNormal = i.normal;
-                float3 p = pilotAnimate(i.p, posedNormal, tag, _Body, _Flow, _Pilot);
+                float3 p = pilotAnimate(i.p, posedNormal, tag, _Body, _Flow, _Propulsion, _Dynamics, _Turn, _Pilot);
                 o.p = TransformObjectToHClip(p);
                 o.hairUV = i.uv;
                 o.normal = i.normal;

@@ -27,18 +27,20 @@ void jointTurn(inout float3 p, inout float3 n, float3 pivot, float3 angles)
 
 // Body: normalized airspeed, signed turn load, slope and braking.
 // Flow: delayed sideways/vertical hair load, phase, and hand reach envelope.
-float3 pilotAnimate(float3 p, inout float3 n, float tag, float4 body, float4 flow, float pilot)
+float3 pilotAnimate(float3 p, inout float3 n, float tag, float4 body, float4 flow,
+                    float4 propulsion, float4 dynamics, float4 turn, float pilot)
 {
     float speed = min(body.x, 1.0), bank = body.y, slope = body.z, brake = body.w;
     float dash = smoothstep(1.0, 1.28, body.x);
     float side = p.x < 0.0 ? -1.0 : 1.0;
     float lead = (pilot < .5 || (pilot > 1.5 && pilot < 2.5)) ? 1.0 : -1.0;
-    // Phase advances on the simulation clock. These slow corrections shift weight
-    // between the skates, with a smaller, delayed adjustment in the rib cage.
+    float drive = propulsion.y * (1.0 - dash) * (1.0 - brake);
     float phase = flow.z*.20 + pilot*1.3;
-    float shift = sin(phase) * (1.0 - .65*dash);
+    float shift = sin(phase) * (1.0 - .92*speed);
     float breath = sin(flow.z*.13 + pilot*.8);
-    float change = clamp(bank + flow.x, -1.0, 1.0);
+    float hipBank = dynamics.y;
+    float inside = side*bank;
+    float hardBank = smoothstep(.38,.94,abs(bank));
     bool arm = tag == 10.0 || tag == 11.0;
     bool leg = tag == 20.0 || tag == 21.0;
     bool head = tag == 30.0 || (tag >= 100.0 && tag <= 103.0);
@@ -49,40 +51,35 @@ float3 pilotAnimate(float3 p, inout float3 n, float tag, float4 body, float4 flo
     {
         bool leading = side == lead;
         float3 shoulder = float3(side*.162, .211, .274);
-        float3 elbow = leading ? float3(side*.291,.184,.466) : float3(side*.342,.158,.120);
+        float3 elbow = float3(side*.213,.111,.066);
         float reach = leading ? flow.w : 0.0;
-        float drift = shift * (1.0 - reach);
         if (tag == 11.0)
         {
-            float3 wrist = leading ? float3(side*.330,.228,.674) : float3(side*.517,.116,.028);
+            float3 wrist = float3(side*.209,.027,-.130);
             float palm = smoothstep(-.024, .030, dot(p-wrist, normalize(wrist-elbow)));
-            jointTurn(p, n, wrist, palm*float3(.09*side*drift - .17*reach + .24*brake,
-                                             -.14*bank, side*(.16*brake - .14*reach)));
-            float bend = (leading ? .27 : -.42) + (leading ? .30 : -.23)*(1.0-speed)
-                         + side*bank*.31 + brake*.42 - reach*.57 + side*drift*.14;
-            float flex = smoothstep(.004,.06,length(p-elbow));
-            jointTurn(p, n, elbow, flex*float3(bend, side*((leading ? -.35 : .58)*speed + reach*.32), 0));
+            jointTurn(p, n, wrist, palm*float3(-.10*reach + .12*brake, -.08*bank, side*.12*brake));
+            float bend = -.10*(1.0-speed) - inside*(.12+.21*hardBank) - .38*brake - .29*reach;
+            float flex = smoothstep(0.0,.065,dot(p-elbow,normalize(wrist-elbow)));
+            jointTurn(p, n, elbow, flex*float3(bend,0,0));
         }
-        float weight = smoothstep(.035,.15,length(p-shoulder));
-        float spread = side*((leading ? -.28 : .49)*speed + (leading ? .20 : .32)*(1.0-speed)
-                            - brake*.59 + dash*.19 - side*drift*.10);
-        jointTurn(p, n, shoulder, weight*float3((leading ? .29 : -.22)*speed - slope*.35 - reach*.47 + side*drift*.12,
-                                                spread + change*.21,
-                                                side*(.16*(1.0-speed)+brake*.44) + bank*.52));
+        // Both hands follow the flanks. Only an attempted tag swings the scoring arm forward.
+        float weight = tag == 11.0 ? 1.0 : smoothstep(-.03,.085,dot(p-shoulder,normalize(elbow-shoulder)));
+        float open = .13*(1.0-speed) + .60*brake + .19*hardBank*max(0.0,-inside);
+        jointTurn(p, n, shoulder, weight*float3(-2.49*reach - .18*brake + .04*drive + .05*slope + .13*turn.w,
+            -side*open + .04*(bank-hipBank), side*.13*reach + bank*.10));
     }
     else if (leg)
     {
-        bool raised = side == ((pilot > .5 && pilot < 2.5) ? -1.0 : 1.0);
         float3 hip = float3(side*.091,-.024,-.152);
-        float3 knee = raised ? float3(side*.164,-.115,-.492) : float3(side*.119,-.158,-.522);
+        float3 knee = float3(side*.119,-.158,-.522);
         if (tag == 21.0)
         {
-            float bend = (raised ? .58 : .38)*(1.0-speed) + (raised ? -.20 : .04)*speed
-                       + brake*.70 + side*bank*.45 + slope*.18 + side*shift*(raised ? .21 : .14) - dash*.15;
+            float bend = .20*(1.0-speed) - .39*speed - .05*dash + brake*.66
+                       + side*hipBank*.15 + slope*.08 - turn.w*.07;
             jointTurn(p, n, knee, float3(bend*smoothstep(.011,.09,length(p-knee)),0,0));
         }
-        float swing = .18*(1.0-speed) - .09*speed + side*bank*.19 - side*shift*.08;
-        float openHip = side*(brake*.36 + .17*(1.0-speed)) + bank*.19 + change*.19;
+        float swing = .10 + .05*slope + side*hipBank*.06;
+        float openHip = side*(.083*speed - .22*brake) + hipBank*.055;
         float weight = smoothstep(.050,.18,length(p-hip));
         jointTurn(p, n, hip, weight*float3(swing, openHip, 0));
     }
@@ -91,12 +88,18 @@ float3 pilotAnimate(float3 p, inout float3 n, float tag, float4 body, float4 flo
         float3 neck = float3(0,.317,.398);
         p.x *= .91;
         p.z = .455 + (p.z - .455)*.96;
-        jointTurn(p, n, neck, float3(.21*slope-.14*brake, bank*.48 + change*.10, bank*.10));
+        // The face acquires the new heading before the chest. Long strands inherit
+        // progressively less neck rotation and carry the later gust at their tips.
+        float hairWeight = hair ? (tag-160.0)/60.0 : 0.0;
+        float headFollow = 1.0 - .46*hairWeight*hairWeight;
+        jointTurn(p, n, neck, headFollow*float3(.21*slope-.14*brake-.43*turn.y+.12*turn.w,
+            .56*turn.x-.18*bank, .19*bank));
         if (hair)
         {
-            float w = (tag-160.0)/60.0;
+            float w = hairWeight;
+            float gust = lerp(flow.x,turn.z,smoothstep(.20,.92,w));
             float ripple = flow.z + p.z*5.6 + p.x*8.7;
-            p.x += w*(flow.x*.27 + (.020+.037*speed)*sin(ripple) + .016*sin(ripple*1.7));
+            p.x += w*(gust*.28 + (.020+.037*speed)*sin(ripple) + .016*sin(ripple*1.7));
             p.y += w*(flow.y*.16 - .235*(1.0-speed) + .030*speed*cos(ripple));
             p.z += w*(.16*(1.0-speed) + brake*.13);
         }
@@ -110,10 +113,11 @@ float3 pilotAnimate(float3 p, inout float3 n, float tag, float4 body, float4 flo
 
     // Bend through the upper torso; hands and head inherit the shoulder plane while
     // the fitted jacket blends into the pelvis continuously along its length.
-    float yaw = bank*.21 + change*.14 + lead*flow.w*.20 - shift*.048;
-    jointTurn(p, n, float3(0,.014,-.068), chest*float3(-breath*.040 - brake*.14 + dash*.07,
-                                                       yaw, change*.18 - bank*.10));
-    float pitch = -.82*(1.0-speed) + .10*speed + .20*slope - .50*brake;
-    jointTurn(p, n, float3(0,.035,-.05), float3(pitch,0,-bank*.63 + shift*.053));
+    float yaw = .29*bank - .10*hipBank + lead*flow.w*.20 - shift*.048;
+    float shoulderRoll = -.63*bank + .49*hipBank;
+    jointTurn(p, n, float3(0,.014,-.068), chest*float3(-breath*.040 - brake*.14 + dash*.07 - .16*turn.w,
+                                                       yaw, shoulderRoll));
+    float pitch = -.82*(1.0-speed) + .10*speed + .20*slope - .50*brake - .17*turn.w;
+    jointTurn(p, n, float3(0,.035,-.05), float3(pitch,0,-hipBank*.55 + shift*.053));
     return p;
 }
