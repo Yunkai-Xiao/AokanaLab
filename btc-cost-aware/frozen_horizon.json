@@ -1,0 +1,12 @@
+{
+  "code_sha256": "c55a02b1b38b15fe600080729dd49dcc0992cb366691e7d9230b5c1cbdef688f",
+  "one_day_lock_sha256": "c569e4f6aff4d3f3f861a540877599ebf2f9835c162fb56581aa9ecabb89c853",
+  "horizons_tested": [
+    3,
+    7,
+    14
+  ],
+  "horizon": 3,
+  "band": 0.003,
+  "selection": "highest median annual net Sharpe, then fewer trades, then shorter horizon"
+}

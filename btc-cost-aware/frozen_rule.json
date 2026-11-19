@@ -1,0 +1,15 @@
+{
+  "model": "monthly expanding ridge, penalty=10",
+  "cost": 0.0015,
+  "selected_band": 0.003,
+  "candidate_multipliers": [
+    1.0,
+    1.5,
+    2.0
+  ],
+  "selection": "highest median annual net Sharpe, then fewer trades, then smaller band",
+  "holdout_start": "2026-01-02",
+  "last_permitted_open": "2026-11-18",
+  "development_sha256": "8873e4213eee04e7d4dfe57b6883b5f4eef9ce551725806f074f76404a8a0ac8",
+  "code_sha256": "37c420700a5ec95c377cc348aad5da1ef598e62df9fd1a205622142cbfa1509f"
+}
