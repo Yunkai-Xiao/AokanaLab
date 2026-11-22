@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e352d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='7' fill='%23203b31'/%3E%3Cpath d='M8 15 31 6v12L8 27zm0 15 23-9v3l-23 9zm0 6 23-9v2L8 38z' fill='%23eac477'/%3E%3C/svg%3E">
+  <title>第一张支票 · 投资合伙人手记</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="workshop.css">
+  <script defer src="fund.js"></script>
+  <script defer src="workshop.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">跳到当前项目</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand" aria-label="第一张支票，First Cheque">
+        <i class="brand-mark" aria-hidden="true"><i></i></i>
+        <span class="brand-type"><b>第一张支票</b><small lang="en">FIRST CHEQUE</small></span>
+      </div>
+      <div class="resources" aria-label="本局进度与资源">
+        <span class="resource"><span class="res-label">进度</span><b id="weekLabel">第一季</b></span>
+        <span class="resource"><span class="res-label">可用资金</span><b id="cashLabel">—</b></span>
+        <span class="resource"><span class="res-label">剩余时间</span><b id="timeLabel">—</b></span>
+      </div>
+      <nav class="desk-nav" aria-label="合伙人手记">
+        <button type="button" class="tool-button" id="journalBtn"><i class="icon-book" aria-hidden="true"></i><span>投资手记</span></button>
+        <button type="button" class="tool-button restart-tool" id="restartBtn" title="重新开局" aria-label="重新开局"><i class="icon-restart" aria-hidden="true"></i></button>
+      </nav>
+    </div>
+  </header>
+  <main id="app" tabindex="-1"></main>
+  <noscript><p>请启用 JavaScript 以运行《第一张支票》。</p></noscript>
+  <dialog id="gameDialog" aria-label="投资手记与基金设置">
+    <button type="button" class="close-button" id="closeDialog" aria-label="关闭弹窗">×</button>
+    <div id="dialogContent"></div>
+  </dialog>
+</body>
+</html>

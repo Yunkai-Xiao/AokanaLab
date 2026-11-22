@@ -1,0 +1,105 @@
+.ws-shell {
+  --ws-ink: #263a31;
+  --ws-muted: #586a5e;
+  --ws-line: #c6c6af;
+  --ws-paper: #fffdf3;
+  --ws-tint: #ebeeda;
+  --ws-accent: #9b5c31;
+  --ws-light: #f2e4d0;
+  color: var(--ws-ink);
+  max-width: 1100px;
+  margin-inline: auto;
+  font-family: inherit;
+  line-height: 1.55;
+}
+.ws-shell.ws-blue { --ws-accent: #376479; --ws-light: #e1ecec; }
+.ws-shell.ws-green { --ws-accent: #5b6d3b; --ws-light: #e7ebd8; }
+.ws-shell *, .ws-shell *::before, .ws-shell *::after { box-sizing: border-box; }
+.ws-shell :is(h2,h3,p,ol) { margin: 0; }
+.ws-shell button { font: inherit; cursor: pointer; color: inherit; text-transform: none; letter-spacing: normal; min-width: 0; }
+.ws-shell button:focus-visible, .ws-trials:focus-visible { outline: 3px solid #b8802f; outline-offset: 2px; }
+.ws-shell button:disabled { opacity: .43; cursor: default; }
+.ws-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 4px 14px; }
+.ws-kicker,.ws-sheet-head { font-size: .74rem; font-weight: 700; letter-spacing: .1em; color: var(--ws-muted); }
+.ws-heading h2 { font-family: "Noto Serif SC","Songti SC","SimSun",serif; font-size: clamp(1.6rem,3vw,2.5rem); line-height: 1.27; color: var(--ws-ink); }
+.ws-shell .ws-back { border: 1px solid var(--ws-line); background: transparent; padding: 6px 13px; border-radius: 3px; font-size: .85rem; white-space: nowrap; }
+.ws-back:hover { background: var(--ws-light); }
+.ws-brief { display: flex; align-items: baseline; gap: 12px; border-block: 1px solid var(--ws-line); padding: 12px 0; margin-bottom: 20px; }
+.ws-brief strong { white-space: nowrap; color: var(--ws-accent); font-size: .84rem; }
+.ws-brief p { font-size: .92rem; }
+.ws-layout { display: grid; grid-template-columns: minmax(0,1.29fr) minmax(0,1fr); gap: clamp(16px,3vw,32px); align-items: start; }
+.ws-sheet { padding: clamp(14px,2vw,25px); background: var(--ws-paper); border: 1px solid var(--ws-line); border-top: 4px solid var(--ws-accent); box-shadow: 0 3px 0 #e2dfce; border-radius: 2px; }
+.ws-sheet-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; color: var(--ws-accent); }
+.ws-sheet-head b { color: var(--ws-muted); font-size: .68rem; font-weight: 500; }
+.ws-mini { background: var(--ws-light); border: 1px solid color-mix(in srgb,var(--ws-accent) 34%, white); border-radius: 2px; margin-bottom: 18px; padding: 10px 14px; }
+.ws-mini-title { color: var(--ws-accent); font-size: .72rem; font-weight: 700; margin-bottom: 4px; }
+.ws-inventory > div:not(:first-child),.ws-scheduler > div:not(:first-child) { display: flex; align-items: center; justify-content: space-between; padding: 3px 0; border-top: 1px dashed color-mix(in srgb,var(--ws-accent) 24%, white); font-size:.78rem; }
+.ws-inventory b { font-variant-numeric: tabular-nums; }
+.ws-scheduler span { font-size: .72rem; color: var(--ws-accent); }
+.ws-diagram { display: flex; gap: 20px; align-items: center; min-height: 92px; }
+.ws-diagram strong,.ws-diagram span,.ws-diagram small { display: block; }
+.ws-diagram strong { font-size: .84rem; }
+.ws-diagram span,.ws-diagram small { font-size: .74rem; color: var(--ws-muted); }
+.ws-cutaway { position: relative; width: 46px; height: 61px; background: repeating-linear-gradient(90deg,transparent 0 4px,#6b949a 4px 5px); border: 2px solid var(--ws-accent); border-radius: 8px 8px 14px 14px; margin-left: 12px; }
+.ws-cutaway i { position:absolute; top: -5px; left:-7px; right:-7px; height: 18px; border: 2px solid var(--ws-accent); background: var(--ws-light); border-radius:3px; }
+.ws-cutaway b { position:absolute; top:1px; left: 18px; height: 22px; width: 3px; background: #a75c30; }
+.ws-cutaway.ws-interlock { border-radius: 3px 3px 14px 14px; }
+.ws-interlock i { height: 22px; }
+.ws-interlock em { position:absolute; top: 2px; left:-9px; height:8px; width:60px; background:#b17a3b; border: 1px solid #6e4927; border-radius:4px; }
+.ws-interlock b { top:10px; height:17px; width:9px; left:15px; background:#657a73; border-bottom:3px solid #32463e; }
+.ws-component { border-block:1px solid var(--ws-line); padding:8px 0; margin: -6px 0 16px; }
+.ws-component summary,.ws-replay summary { cursor:pointer; font-size:.8rem; font-weight:650; }
+.ws-component summary:hover,.ws-replay summary:hover { color:var(--ws-accent); }
+.ws-component summary:focus-visible,.ws-replay summary:focus-visible { outline:2px solid #b8802f; outline-offset:3px; }
+.ws-component summary b { font-size:.74rem; font-weight:500; float:right; color:var(--ws-accent); }
+.ws-component p,.ws-component small { display:block; font-size:.76rem; margin-top:7px; color:var(--ws-muted); }
+.ws-component small { color:var(--ws-accent); }
+.ws-replay { margin-top:8px; color:var(--ws-muted); }
+.ws-replay summary { font-weight:500; }
+.ws-replay ol { padding-left:20px; font-size:.76rem; }
+.ws-replay li { margin-top:6px; }
+.ws-replay li span { display:block; }
+.ws-field .ws-component-note { color:var(--ws-muted); font-size:.76rem; }
+.ws-edit-title h3,.ws-field h3 { color:var(--ws-ink); font-size: 1.06rem; font-weight: 700; }
+.ws-edit-title p,.ws-footnote,.ws-field small { font-size:.76rem; color:var(--ws-muted); }
+.ws-steps { list-style: none; padding: 0; margin-top: 8px !important; }
+.ws-step { display: grid; grid-template-columns: 22px minmax(0,1fr) 29px; align-items: start; gap: 8px; padding: 12px 0; border-top: 1px solid var(--ws-line); }
+.ws-position { width: 21px; height: 21px; border: 1px solid var(--ws-line); border-radius:50%; line-height: 19px; font-size: .72rem; font-weight: 700; text-align:center; font-variant-numeric: tabular-nums; }
+.ws-step-body strong { font-size: .92rem; }
+.ws-step-body p { color: var(--ws-muted); font-size:.77rem; margin: 3px 0 0; }
+.ws-options,.ws-release-options { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.ws-shell .ws-options button,.ws-shell .ws-release-options button { padding: 5px 8px; font-size: .74rem; line-height: 1.45; background: transparent; border: 1px solid var(--ws-line); border-radius: 3px; }
+.ws-options button:hover,.ws-release-options button:not(:disabled):hover { border-color: var(--ws-accent); }
+.ws-shell .ws-options button[aria-pressed=true],.ws-shell .ws-release-options button[aria-pressed=true] { background: var(--ws-ink); border-color: var(--ws-ink); color:#fffef1; }
+.ws-arrows { display: grid; gap: 2px; }
+.ws-shell .ws-arrows button { width:29px; height:25px; padding:0; line-height: 1; font-size: .9rem; border:1px solid var(--ws-line); background:transparent; border-radius:2px; }
+.ws-arrows button:not(:disabled):hover { background:var(--ws-light); }
+.ws-shell .ws-footnote { border-top: 1px solid var(--ws-line); padding-top: 8px; margin-bottom:12px; }
+.ws-shell .ws-action { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 15px; min-height:40px; width:100%; background: var(--ws-ink); color:#fffef1; font-weight:650; font-size:.92rem; border:1px solid var(--ws-ink); border-radius:3px; }
+.ws-shell .ws-action:not(:disabled):hover { background:#3e5744; }
+.ws-action span { font-size:1.05rem; }
+.ws-field { min-width:0; padding: 10px 0; }
+.ws-field > .ws-kicker { color:var(--ws-accent); display:block; margin-bottom:5px; }
+.ws-untested > div,.ws-trial,.ws-signoff { margin-top:12px; padding-top:12px; border-top:1px solid var(--ws-line); }
+.ws-untested > div > span,.ws-trial > div:first-child span { color:var(--ws-muted); font-size:.74rem; margin-left:8px; }
+.ws-field p { margin-top:5px; font-size:.84rem; }
+.ws-metrics { display:flex; flex-wrap:wrap; justify-content:space-between; gap:6px; margin-block:9px 5px; font-size:.75rem; font-variant-numeric:tabular-nums; }
+.ws-success { color:#366b4a; }
+.ws-fail { color:#9b462f; }
+.ws-observation { border-left:2px solid var(--ws-accent); padding-left:9px; }
+.ws-trials { scroll-margin-top:24px; }
+.ws-signoff { margin-top:18px; }
+.ws-signoff > small { display:block; margin-top:8px; }
+.ws-shell .ws-confirm { margin-top:12px; }
+@media(max-width:780px){
+  .ws-layout { grid-template-columns: 1fr; gap:14px; }
+  .ws-field { padding:0; }
+  .ws-brief { align-items:flex-start; gap:6px; flex-direction:column; }
+}
+@media(max-width:450px){
+  .ws-heading { gap:8px; }
+  .ws-step { grid-template-columns:18px minmax(0,1fr) 30px; gap:5px; }
+  .ws-sheet { padding:12px; }
+  .ws-shell .ws-options button { min-height:32px; }
+  .ws-shell .ws-arrows button { height:30px; }
+}
