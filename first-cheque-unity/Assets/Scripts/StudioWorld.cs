@@ -14,6 +14,7 @@ namespace FirstCheque
             var room = new GameObject("Miniature · " + site);
             room.transform.SetParent(parent, false);
             var b = new RoomModel(room.transform);
+            if(site=="yard"){b.FreightYard();b.Finish(site);return;}
             b.Architecture(site);
             switch (site)
             {

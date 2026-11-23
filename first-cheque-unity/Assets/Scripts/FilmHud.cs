@@ -211,17 +211,28 @@ namespace FirstCheque
 
         public void Draw(bool title,string place,string resources,string who,string text,string hover,string hint,
             string[] options,bool saved,Camera main,string guideTitle=null,Vector3? targetScreen=null,
-            TouchPoint[] props=null,string nextProp=null,TouchPoint focus=null,bool workbench=false)
+            TouchPoint[] props=null,string nextProp=null,TouchPoint focus=null,bool workbench=false,bool liveShift=false)
         {
             Layout();
             float x=-w+Margin;
             if (props==null || props.Length==0) Target(targetScreen);
             if(title){
+                if(!saved){
+                    Place(bottom,-w,-360,2*w,139);
+                    Line("name","第一张支票",w-Margin,340,23,Ivory,TextAnchor.UpperRight,true);
+                    Line("subtitle","旧街面包店　晚上九点",x,342,16,Ivory);
+                    Objective(guideTitle,hint,x,298);
+                    Line("speaker","你是投资人。沈禾想请你投钱做补货软件，今天带你来听听店员怎么说。",x,-241,17,Gold);
+                    string opening=Wrap("阿莲喊你搭把手：“明早要留十份三明治。帮我拉开冷柜，看看还剩多少？”",(2*w-2*Margin)/21);
+                    Line("message",opening,x,-278,21,Ivory);
+                    SceneLabels(main,props,nextProp,focus,-202);
+                    Finish();return;
+                }
                 Place(bottom,-w,-360,2*w,285);
                 Line("name","第一张支票",x,-174,52,Ivory,TextAnchor.UpperLeft,true);
                 Line("subtitle","旧街合伙人",x,-144,17,Gold);
                 float titleWidth=2*w-2*Margin;
-                string premise=saved?"敲铃就能回到上次离开的地方。":$"你有{Fund.StartCash}万元和{Fund.StartTime}个工作日。三位创始人将依次来谈投资。";
+                string premise=saved?"敲铃就能回到上次离开的地方。":$"三位创始人，{Fund.StartCash}万元，{Fund.StartTime}个工作日。季末算算你手里的现金和股份值多少。";
                 Line("premise",Wrap(premise,titleWidth/17),x,-248,17,Ivory);
                 Line("move",Wrap("右键拖动可环看，滚轮可缩放。按 F1 查看玩法。",titleWidth/15),x,-314,15,Pale);
                 Objective(guideTitle??(saved?"继续上次的投资":"请第一位客人进来"),
@@ -250,9 +261,12 @@ namespace FirstCheque
             Line("message",spoken,x,talkY,19,Ivory);
             ChoiceLines(options,x,-332+optionHeight,choiceWidth,choiceGap);
             bool revealTools = Input.GetKey(KeyCode.LeftAlt)||Input.GetKey(KeyCode.RightAlt);
-            SceneLabels(main,props,nextProp,focus,talkY+48,workbench&&!revealTools);
+            // The shift handles already carry large labels. A second tag at the pointer hides
+            // the crew's remaining time precisely where a delivered item is released.
+            var tagFocus=liveShift && !revealTools?null:focus;
+            SceneLabels(main,props,nextProp,tagFocus,talkY+48,workbench&&!revealTools);
             if(workbench)
-                Line("show tools",revealTools?"松开 Alt 收起名签":"按住 Alt 查看全部工具",w-Margin,stack?254:316,15,Ivory,TextAnchor.UpperRight);
+                Line("show tools",liveShift?"左边 Q / W　右边 O / P　空格开班或暂停":revealTools?"松开 Alt 收起名签":"按住 Alt 查看全部工具",w-Margin,stack?254:316,15,Ivory,TextAnchor.UpperRight);
 
             if(!string.IsNullOrEmpty(hover) && (!workbench || hover.Contains("万元")) && (focus==null || hover!=focus.ShortCaption)){
                 float mx=(Input.mousePosition.x/Mathf.Max(1,Screen.width)-.5f)*2*w;

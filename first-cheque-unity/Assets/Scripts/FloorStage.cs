@@ -26,7 +26,7 @@ namespace FirstCheque
         Transform hoverRing;
         public bool Paused=>paused;
         static readonly Dictionary<string,Vector3> sites=new Dictionary<string,Vector3>{
-            {"office",Vector3.zero},{"night",new Vector3(18,0,0)},{"clear",new Vector3(0,0,18)},{"class",new Vector3(18,0,18)}};
+            {"office",Vector3.zero},{"night",new Vector3(18,0,0)},{"clear",new Vector3(0,0,18)},{"class",new Vector3(18,0,18)},{"yard",new Vector3(36,0,18)}};
         static Color Hex(string s){ColorUtility.TryParseHtmlString(s,out var c);return c;}
         void SetupStage(){
             Resources.Load<Material>("Enamel");
@@ -59,6 +59,7 @@ namespace FirstCheque
         }
         void Tick(){if(!muted&&!check)sounds.PlayOneShot(clickSfx);}
         void Chime(){if(!muted&&!check)sounds.PlayOneShot(signSfx);}
+        public void ShiftSound(int lane,bool mistake){if(!muted&&!check)atmosphere.Delivery(lane,mistake);}
         void Prepare(string location,string shot,string person)
         {
             bool start=string.IsNullOrEmpty(sceneId), changed=sceneId!=location;
@@ -80,6 +81,10 @@ namespace FirstCheque
                 case "person":offset=new Vector3(1.6f,1.4f,-5.4f);scale=1.82f;localAim=new Vector3(-.35f,1.65f,.85f);break;
                 case "bench":offset=new Vector3(1.35f,5.6f,-5.8f);scale=2.03f;localAim=new Vector3(0,1.35f,.0f);break;
                 case "cheque":offset=new Vector3(.70f,5.3f,-3.9f);scale=1.96f;localAim.y=1.28f;break;
+                case "counter":offset=new Vector3(.70f,3.55f,-5.4f);scale=1.95f;localAim=new Vector3(0,1.43f,.21f);break;
+                case "firstShop":offset=new Vector3(.40f,3.85f,-6.35f);scale=Mathf.Max(1.94f,2.96f/eye.aspect);localAim=new Vector3(0,1.60f,-.04f);break;
+                case "yard":offset=new Vector3(.38f,3.30f,-6.85f);scale=Mathf.Max(2.40f,3.70f/eye.aspect);localAim=new Vector3(0,1.30f,-.05f);break;
+                case "lesson":offset=new Vector3(1.05f,2.85f,-6.5f);scale=Mathf.Max(2.12f,2.92f/eye.aspect);localAim=new Vector3(0,1.27f,.05f);break;
                 default:offset=new Vector3(3.8f,3.7f,-6.9f);scale=2.60f;localAim.y=1.45f;break;
             }
             aim=set.position+localAim;zoom=1;yaw=0;pitchOffset=0;
@@ -134,9 +139,9 @@ namespace FirstCheque
         }
         internal TouchPoint Pick(Vector2 screen)
         {
-            if (Mode!="terms" && replies.Count==0 && !paused) {
+            if (!FullDesk && replies.Count==0 && !paused) {
                 var tag=hud.PropAt(screen);
-                if (tag && (tag.transform.IsChildOf(playerObjects)||(Mode=="pitch"&&founder&&tag.gameObject==founder.gameObject)))return tag;
+                if (tag && tag.isActiveAndEnabled && (tag.transform.IsChildOf(playerObjects)||(Mode=="pitch"&&founder&&tag.gameObject==founder.gameObject)))return tag;
             }
             var hits=Physics.RaycastAll(eye.ScreenPointToRay(screen),60);
             foreach(var h in hits.OrderBy(v=>v.distance)){
@@ -144,7 +149,7 @@ namespace FirstCheque
                 if(a&&a.isActiveAndEnabled&&set && a.transform.IsChildOf(set) &&
                     (a.transform.IsChildOf(playerObjects)||(Mode=="pitch"&&founder&&a.gameObject==founder.gameObject)))return a;
             }
-            if(Mode!="bench" || replies.Count>0 || paused)return null;
+            if(!bench || replies.Count>0 || paused)return null;
             return NearbyTool(screen);
         }
         TouchPoint NearbyTool(Vector2 screen)
@@ -174,11 +179,30 @@ namespace FirstCheque
             }
             return nearest;
         }
-        internal void Use(TouchPoint p){if(!p)return;Tick();p.press?.Invoke();}
+        internal void Use(TouchPoint p){if(!p || !p.isActiveAndEnabled)return;Tick();p.press?.Invoke();}
+        bool ShiftInput(){
+            if(!bench || !bench.InShift)return false;
+            string key=null;
+            if(Input.GetKeyDown(KeyCode.Space)){
+                if(bench.ShiftPhase=="ready")key="shiftGo";
+                else if(bench.ShiftPhase=="running" || bench.ShiftPhase=="paused")key="shiftPause";
+            }else if((bench.ShiftPhase=="ready" || bench.ShiftPhase=="running") && Input.GetKeyDown(KeyCode.E))key="teach0";
+            else if((bench.ShiftPhase=="ready" || bench.ShiftPhase=="running") && Input.GetKeyDown(KeyCode.I))key="teach1";
+            else if(bench.ShiftPhase=="running"){
+                if(Input.GetKeyDown(KeyCode.Q))key="rush0";
+                else if(Input.GetKeyDown(KeyCode.W))key="check0";
+                else if(Input.GetKeyDown(KeyCode.O))key="rush1";
+                else if(Input.GetKeyDown(KeyCode.P))key="check1";
+            }
+            if(key==null)return false;
+            var target=Targets().FirstOrDefault(p=>p.key==key);
+            if(target==null)return false;
+            Use(target);return true;
+        }
         void Update()
         {
             if(!eye||!hud||sealing)return;
-            if(Input.GetKeyDown(KeyCode.Escape)){showJournal=false;showHelp=false;restartAsk=false;paused=!paused;return;}
+            if(Input.GetKeyDown(KeyCode.Escape)){if(bench)bench.PutDownOrder();CancelMapDrag();showJournal=false;showHelp=false;restartAsk=false;paused=!paused;return;}
             if (!check && Input.GetKeyDown(KeyCode.F1)) {
                 if (showHelp) { showHelp=paused=false; }
                 else { showHelp=paused=true; showJournal=restartAsk=false; }
@@ -198,12 +222,20 @@ namespace FirstCheque
             var rotated=Quaternion.AngleAxis(angle,Vector3.up)*(Quaternion.AngleAxis(smoothPitch,Vector3.right)*(overview?new Vector3(8,6,-10):offset));
             float ease=1-Mathf.Exp(-Time.unscaledDeltaTime*6.8f);
             smoothAim=Vector3.Lerp(smoothAim,aim,ease);eye.transform.position=Vector3.Lerp(eye.transform.position,aim+rotated,ease);
-            eye.transform.LookAt(smoothAim);eye.orthographicSize=Mathf.Lerp(eye.orthographicSize,(overview?4.55f:scale)*zoom,ease);
+            float shotSize=bench && bench.InShift?Mathf.Max(scale*.89f,2.47f/Mathf.Max(.5f,eye.aspect)):scale;
+            eye.transform.LookAt(smoothAim);eye.orthographicSize=Mathf.Lerp(eye.orthographicSize,(overview?4.55f:shotSize)*zoom,ease);
             hovering=replies.Count>0?null:Pick(pointer);
-            if(Mode=="bench" && hovering){recentTool=hovering;recentToolUntil=Time.unscaledTime+.35f;}
+            if(bench && hovering){recentTool=hovering;recentToolUntil=Time.unscaledTime+.35f;}
             float wheel=Input.mouseScrollDelta.y;
             if(wheel!=0 && !check){if(hovering&&hovering.turn!=null)hovering.turn(Math.Sign(wheel));else if(Mode!="terms")zoom=Mathf.Clamp(zoom-wheel*.07f,.76f,1.4f);}
             if(check)return;
+            if(ShiftInput())return;
+            if(bench && bench.InShift){
+                if(bench.CarryOrder(eye,pointer,hovering,Input.GetMouseButtonUp(0),Input.GetMouseButton(0)))return;
+                if(Input.GetMouseButtonDown(0) && GrabAt(pointer)){
+                    down=null;keyboardTarget=null;return;
+                }
+            }
             if(Input.GetMouseButtonDown(0)||Input.GetMouseButtonDown(1))keyboardTarget=null;
             if(replies.Count>0){
                 if (Input.GetMouseButtonDown(0) && UseReply(pointer))return;
@@ -224,6 +256,8 @@ namespace FirstCheque
                 var focused=keyboardTarget;keyboardTarget=null;Use(focused);return;
             }
             for(int i=0;i<Mathf.Min(9,points.Length);i++)if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))){Use(points[i]);return;}
+            if(DragDesk || Mode=="yard" || Mode=="firstMonday" || Mode=="liquidity" || Mode=="liquidityLoad")return;
+            if(bench && !bench.CanPressResult(pointer)){down=null;dragged=false;return;}
             if(Input.GetMouseButtonDown(0)){down=hovering;dragStart=pointer;}
             if(down&&down.turn!=null&&Input.GetMouseButton(0)){
                 float diff=(pointer.y-dragStart.y)+(pointer.x-dragStart.x);
@@ -232,6 +266,7 @@ namespace FirstCheque
             if(Input.GetMouseButtonUp(0)){var p=down;down=null;if(p&&p==hovering&&!dragged)Use(p);dragged=false;}
         }
         bool dragged;
+        internal bool GrabAt(Vector2 at)=>bench && bench.InShift && !Pick(at) && bench.PickUpOrder(eye,at);
         void LateUpdate()
         {
             if(!hud||set==null)return;
@@ -247,27 +282,34 @@ namespace FirstCheque
                 var menuTitle=showHelp?"怎么玩":showJournal?"投资手记":restartAsk?"重新开始这一季？":"暂停";
                 hud.ShowMenu(menuTitle, MenuText(), MenuOptions());return;
             }
-            if(Mode=="terms"){
+            if(FullDesk){
                 hoverRing.gameObject.SetActive(false);
                 hud.ShowDocument();return;
             }
             var step=CurrentGuide();
             if(keyboardTarget && keyboardTarget.isActiveAndEnabled && replies.Count==0)
                 step=new GuideStep("已选中："+keyboardTarget.caption.Split('·')[0].Trim(),"按回车操作，或按 Tab 选下一个物件。",keyboardTarget.key);
-            string chapter=Mode=="title"?"":sceneId=="office"?"旧街合伙人事务所":C.name+"　"+C.industry;
+            string chapter=Mode=="title"?"":Mode=="firstShop"?"旧街面包店　晚班交接":Mode=="liquidityLoad"?"澄芯厂区　东岭装车道":Mode=="liquidity"?"下季首单　东岭收货口":sceneId=="office"?"旧街合伙人事务所":C.name+"　"+C.industry;
             if(Mode=="pitch")chapter+="　会面 "+(S.round+1)+"/"+Fund.Companies.Length;
             string resources=book==null||Mode=="title"?"":"可用资金 "+Money(S.cash)+"元　剩余 "+S.time+" 天";
+            if((Mode=="liquidity" || Mode=="liquidityLoad") && Liquidity.HasOpened(S))
+                resources="新季现金 "+Liquidity.Money(S.liquidity.cashYuan)+"元";
+            if((Mode=="final" || Mode=="finalRecords") && Liquidity.HasOpened(S))
+                resources="新季可用现金 "+Liquidity.Money(S.liquidity.cashYuan)+"元";
             var focus=keyboardTarget?keyboardTarget:hovering;
             if(!focus && recentTool && recentTool.isActiveAndEnabled && Time.unscaledTime<recentToolUntil)focus=recentTool;
             hud.Draw(Mode=="title",chapter,resources,speaker,notes.Length>0?notes:text,
-                hover,step.action,replies.Select(x=>x.Item2).ToArray(),book!=null,eye,step.title,GuideAnchor(step.target),
-                replies.Count==0&&!sealing?Targets():null,step.target,focus,Mode=="bench");
+                hover,step.action,replies.Select(x=>x.Item2).ToArray(),book!=null && !FreshShopTitle,eye,step.title,GuideAnchor(step.target),
+                replies.Count==0 && !sealing && Mode!="firstShop" && Mode!="schoolLesson" && Mode!="yard" && Mode!="firstMonday" &&
+                Mode!="liquidity" && Mode!="liquidityLoad"?Targets():null,step.target,focus,bench!=null,bench && bench.InShift);
         }
-        string[] MenuOptions()=>showHelp?new[]{"回到游戏"}:showJournal?new[]{"上一条","下一条","合上手记"}:restartAsk?new[]{"返回","重新开始"}:
+        bool CanReplaySeason=>Mode=="final" && book!=null && Financing.Active(S);
+        string[] MenuOptions()=>showHelp?new[]{"回到游戏"}:showJournal?new[]{"上一条","下一条","合上手记"}:restartAsk?
+            (CanReplaySeason?new[]{"先留着这本账","换一季行情","同一季，再投一次"}:new[]{"返回","重新开始"}):
             new[]{"继续游戏","投资手记",muted?"打开声音":"关闭声音","重新开始","退出游戏","玩法说明"};
         string MenuText(){
-            if(showHelp)return "点物件旁的大字名签就能操作，整张名签都能点。金色的是当前建议。\n先和创始人聊聊。写支票时，对照会谈记录，勾选愿意兑现的承诺，再盖章报价。\n签约后，直接选想做的事：亲手改产品、协助经营，或和创始人商量下一步。\n季末结账时，逐家决定卖出还是继续持有股份。\n\n工作台上按住 Alt 可以看全部工具名签。\nTab 切换物件，回车操作。右键拖动环看，滚轮缩放。\nF 切换远近视角，J 看手记，Esc 暂停。";
-            if(restartAsk)return "重新开始会覆盖这一季的存档。";
+            if(showHelp)return "先和创始人聊聊。你可以跟班查一趟，也可以直接谈出资。写支票时，左页记着你们谈过的事。\n签约后，去现场改产品、跟人做一班活，或和创始人定经营方案。季末逐家决定卖出还是继续持有。\n\n现场试班：点各人面前的手柄。赶工交得快，复核能查出错单。空格开班或暂停。左边用 Q / W，右边用 O / P。\n工作台按住 Alt 看全部名签。Tab 切换物件，回车操作。\n右键拖动环看，滚轮缩放。F 切换远近，J 看手记，Esc 暂停。";
+            if(restartAsk)return CanReplaySeason?"再开一局会替换本季存档。同一季里，三家公司的订单、退件和人员安排照旧；你重新拿到160万元和10天。下次结账还能对照这次的结果。":"重新开始会覆盖这一季的存档。";
             if(!showJournal)return "";
             if(book==null||S.log.Count==0)return "还没有会面记录。";
             var row=S.log[Mathf.Clamp(S.log.Count-1-journalPage,0,S.log.Count-1)];return row.company+"："+row.text;
@@ -282,7 +324,17 @@ namespace FirstCheque
         internal void SelectMenu(int i){
             if(showHelp){showHelp=paused=false;}
             else if(showJournal){if(i==2){showJournal=paused=false;}else journalPage=Mathf.Clamp(journalPage+(i==0?1:-1),0,Math.Max(0,(book?.fund.log.Count??0)-1));}
-            else if(restartAsk){restartAsk=paused=false;if(i==1){book=null;StartSeason();}}
+            else if(restartAsk){
+                restartAsk=paused=false;
+                if(i==2 && CanReplaySeason){
+                    var result=Fund.Report(S);int seed=S.batchSeed;
+                    book=new FloorSave{fund=Fund.Create(seed),seasonSeed=seed,stage="firstCounter",comparingReplay=true,priorNav=result.nav,priorCash=result.cash};
+                    Save();OpenTitle();
+                }else if(i==1){
+                    int seed=CheckSeasonSeed();
+                    book=new FloorSave{fund=Fund.Create(seed),seasonSeed=seed,stage="firstCounter"};Save();OpenTitle();
+                }
+            }
             else switch(i){case 0:paused=false;break;case 1:showJournal=true;journalPage=0;break;
                 case 2:muted=!muted;atmosphere.Mute(muted);PlayerPrefs.SetInt("mute",muted?1:0);break;case 3:restartAsk=true;break;case 4:Save();Application.Quit();break;case 5:paused=showHelp=true;break;}
         }

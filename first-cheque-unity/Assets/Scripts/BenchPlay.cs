@@ -45,56 +45,33 @@ namespace FirstCheque
             GuideAction = action;
         }
 
-        private void GuideEdit(bool afterTrial = false)
+        private void GuideEdit()
         {
-            const string arrange = "调整步骤";
-            if (lifted >= 0)
-            {
-                // Put the lifted operation in its numbered slot. If it is already
-                // there, suggest the next misplaced card so free play stays usable.
-                int destination = draft.order[lifted];
-                if (destination == lifted) destination = (lifted + 1) % 3;
-                Guide(arrange, "order" + destination, "点第" + (destination + 1) + "张牌「" +
-                    ShortStep(draft.order[destination]) + "」，让两张牌对调。");
-                return;
-            }
-            if (afterTrial && result.changed && !result.canRollout)
-            {
-                if (result.errors > 0 && draft.guard < 2)
-                {
-                    Guide("加一道检查", "guard", "点蓝色旋钮，改成「" + product.guards[draft.guard + 1] + "」。");
-                    return;
-                }
-                if (draft.mode == 0)
-                {
-                    Guide("缩短用时", "mode", "点绿色开关，试试「" + product.modes[1] + "」。");
-                    return;
-                }
-            }
-            if (draft.mode == 0 && draft.guard == 0 && draft.component == 0)
-            {
-                for (int i = 0; i < draft.order.Length; i++)
-                {
-                    if (draft.order[i] == i) continue;
-                    int slot = Array.IndexOf(draft.order, i);
-                    Guide(arrange, "order" + slot, "点写着「" + ShortStep(i) + "」的木牌，把它换到第" +
-                        (i + 1) + "步。");
-                    return;
-                }
-            }
-            Guide("找人试试", "test", "点红柄拉杆，让两个人按你的方案各试一遍。");
+            if(lifted >= 0)
+                Guide("要把这一步放在哪儿？", null, "点另一张木牌对调，或点回手里这张放下。");
+            else if(!IsOriginal())
+                Guide("试试你的改法", "test", "拉红柄让两人试用，看看谁受益。你也可以再改一处。");
+            else
+                Guide("先看哪儿出了问题", "test", "拉红柄看原样。也可以直接交换两张木牌，或点左边的开关改做法。");
+        }
+
+        private bool IsOriginal()
+        {
+            return draft.mode==0 && draft.guard==0 && draft.component==0 &&
+                draft.order[0]==product.baseline[0] && draft.order[1]==product.baseline[1] && draft.order[2]==product.baseline[2];
         }
 
         public static BenchPlay Open(Transform parent, string id, string serialized, Action<string> saveDraft,
-            Action<int, string, bool> finish, Action back)
+            Action<int, string, bool> finish, Action back, Action<int,string> bookShift=null,int shiftLayout=0)
         {
             if (!Products.TryGetValue(id, out var p)) throw new ArgumentException("未知产品", nameof(id));
             var owner = new GameObject("产品试制台　" + p.company);
             owner.transform.SetParent(parent, false);
             owner.transform.localPosition = new Vector3(0,1.25f,0);
             var bench = owner.AddComponent<BenchPlay>();
+            bench.shiftSeed=shiftLayout;
             bench.product = p; bench.draft = Restore(p, serialized);
-            bench.saveDraft = saveDraft; bench.onFinish = finish; bench.onBack = back;
+            bench.saveDraft = saveDraft; bench.onFinish = finish; bench.onBack = back; bench.bookShift=bookShift;
             bench.MakeBase();
             bench.MakeProduct();
             bench.PrepareVisitors();
@@ -299,7 +276,7 @@ namespace FirstCheque
             for(int i=0;i<3;i++) MakeToken(i);
             MakeCrank();
             Lever(tools,"test","开始试用",new Vector3(1.82f,.03f,-.58f),BeginTrials);
-            BackTool();
+            BackTool(); ShiftEntrance();
             Caption=product.goal;
             GuideEdit();
         }
@@ -621,6 +598,19 @@ namespace FirstCheque
             busy=false; draft.tested=true; Persist(); MakeProduct(); ShowResults();
         }
 
+        private static string Status(int state) => state==2?"出错":state==1?"超时":"准时";
+
+        private int PriorMinutes(int index) => HasComparison ? draft.previousMinutes[index] : result.before[index].minutes;
+        private int PriorState(int index) => HasComparison ? draft.previousStates[index] : result.before[index].State;
+        private bool HasComparison => draft.previousMinutes?.Length==2 && draft.previousStates?.Length==2;
+
+        private string ChangeLine(int index)
+        {
+            var current=result.after[index];
+            return current.user.name+"（"+current.user.pilotGroup+"）："+PriorMinutes(index)+"→"+current.minutes+"分钟，"+
+                (PriorState(index)==current.State?"仍"+Status(current.State):Status(PriorState(index))+"→"+Status(current.State));
+        }
+
         private void ShowResults()
         {
             result=Test(product,draft);
@@ -630,39 +620,48 @@ namespace FirstCheque
             {
                 visitors[i].localPosition=Waiting(i);visitors[i].localRotation=Quaternion.identity;
                 var observation=result.after[i];
-                indicators[i].GetComponent<Renderer>().sharedMaterial=Physical.Paint(observation.error?Rust:observation.delayed?Amber:Mint);
-                int index=i;
-                int replay=-1;
-                var tag=Physical.Button(tools,"trace"+i,observation.user.name+"　"+observation.minutes+"分钟",
-                    new Vector3(-1.02f+1.56f*i,.087f,-.65f),new Vector3(1.42f,.085f,.30f),
-                    observation.error?Rust:Olive,()=>
-                    {
-                        DisplayOutcome(observation);
-                        string text=replay<0?observation.detail+"原先用"+result.before[index].minutes+"分钟，这次用"+observation.minutes+"分钟。再点可逐步回看。":
-                            "记录 "+(replay+1)+"/"+observation.trail.Count+"　"+observation.trail[replay];
-                        Caption=observation.user.name+"："+text;
-                        replay = replay+1==observation.trail.Count ? -1 : replay+1;
-                    });
-                tag.name="试用票　"+result.after[index].user.name;
+                var color=observation.error?Rust:observation.delayed?Amber:Olive;
+                indicators[i].GetComponent<Renderer>().sharedMaterial=Physical.Paint(color);
+                int index=i, replay=-1;
+                var ticket=Group(tools,"试用票　"+observation.user.name,new Vector3(-1.02f+1.56f*i,.09f,-.65f));
+                Cube(ticket,"试用记录",0,0,0,1.45f,.08f,.34f,Paper);
+                Cube(ticket,"结果标记",-.68f,.044f,0,.035f,.01f,.27f,color);
+                string title=observation.user.name+"　"+observation.user.pilotGroup;
+                Engrave(ticket,title,new Vector3(0,.049f,.073f),.106f,Ink);
+                Engrave(ticket,Status(observation.State)+"　"+PriorMinutes(i)+"→"+observation.minutes+"分",new Vector3(0,.049f,-.080f),.104f,Ink);
+                Target(ticket,"trace"+i,title+" · 查看试用记录",new Vector3(0,.03f,0),new Vector3(1.45f,.10f,.34f),()=>
+                {
+                    DisplayOutcome(observation);
+                    Caption=replay<0?ChangeLine(index)+"。"+observation.detail:
+                        observation.user.name+"　第"+(replay+1)+"条记录："+observation.trail[replay];
+                    replay=replay+1==observation.trail.Count?-1:replay+1;
+                });
             }
-            Physical.Button(tools,"revise","再改改",new Vector3(-1.77f,.08f,-.19f),new Vector3(.65f,.11f,.27f),Amber,()=>
+            Physical.Button(tools,"revise","再改改",new Vector3(-1.77f,.08f,-.19f),new Vector3(.76f,.11f,.27f),Amber,()=>
             {
+                draft.previousMinutes=Array.ConvertAll(result.after, row=>row.minutes);
+                draft.previousStates=Array.ConvertAll(result.after, row=>row.State);
                 draft.tested=false;Persist();MakeProduct();ShowTools();
-                GuideEdit(true);
+                Caption="刚才的两张试用记录留好了。再改一处，就能比出这一改帮了谁。";
             });
-            Lever(tools,"test","再试一次",new Vector3(1.85f,.02f,-.52f),BeginTrials);
-            MakeStamp("pilot","小范围试行",new Vector3(-1.73f,.05f,.29f),Olive,result.changed,()=>Sign(false));
-            MakeStamp("rollout","全面采用",new Vector3(-1.73f,.05f,.76f),Rust,result.canRollout,()=>Sign(true));
-            BackTool();
-            var problem=Array.Find(result.after,a=>a.error) ?? Array.Find(result.after,a=>a.delayed);
-            Caption=problem==null?"两人都顺利完成了试用。":problem.user.name+"："+problem.detail;
-            Caption+=" 点姓名牌可看试用记录。";
-            if (!result.changed)
-                Guide("动手改一处", "revise", "刚试的是原方案。点「再改改」，动手调整后再试。");
-            else if (!result.canRollout)
-                Guide("决定试行范围", "revise", "点「再改改」解决问题，或盖「小范围试行」章。");
+            Lever(tools,"test","重看试用",new Vector3(1.85f,.02f,-.52f),BeginTrials);
+            for(int i=0;i<2;i++)
+            {
+                int index=i;
+                MakeStamp(i==0?"pilot":"pilot1","先试"+product.people[i].pilotGroup,
+                    new Vector3(i==0?-1.73f:1.80f,.05f,i==0?.29f:.10f),Olive,result.CanPilot(i),()=>Sign(false,index));
+            }
+            MakeStamp("rollout","全面采用",new Vector3(-1.73f,.05f,.76f),Rust,result.canRollout,()=>Sign(true,0));
+            BackTool(); ShiftEntrance();
+            string reference=HasComparison?"上次和这次":"原样和这次";
+            Caption=reference+"相比　"+ChangeLine(0)+"；"+ChangeLine(1)+"。点姓名牌看具体经过。";
+            if(!result.changed)
+                Guide("原样试完了", "revise", "点「再改改」动手改一处，然后看看两个人的结果怎么变。");
+            else if(result.errors==result.after.Length)
+                Guide("两边都出了错", "revise", "点姓名牌看他们分别卡在哪一步，再点「再改改」。");
             else
-                Guide("决定试行范围", "rollout", "盖「全面采用」章正式推行，也可以先小范围试行。");
+                Guide("这次改动给谁用？", null, "可让顺利办完的一类人先试（"+Fund.WorkshopDays(false)+"天、"+Fund.WorkshopCash(false)+"万元），也能再改。"+
+                    (result.canRollout?"也可全面采用（"+Fund.WorkshopDays(true)+"天、"+Fund.WorkshopCash(true)+"万元）。":"这次试用还不适合全面采用。"));
         }
 
         private void MakeStamp(string id,string label,Vector3 position,Color color,bool active,Action press)
@@ -671,25 +670,37 @@ namespace FirstCheque
             Cube(stamp,"印台",0,.045f,0,.66f,.08f,.30f,active?color:Steel);
             Drum(stamp,"印柄",-.18f,.135f,.02f,.08f,.13f,.08f,Walnut);
             Ball(stamp,"印钮",-.18f,.215f,.02f,.145f,.095f,.14f,active?Amber:Steel);
-            Engrave(stamp,label,new Vector3(.08f,.09f,0),.05f,Paper);
-            Target(stamp,id,active?"盖章："+label+"（"+Fund.WorkshopTime+"天、"+Fund.WorkshopCost+"万元）":label+"（暂不可用）",
+            bool broad=id=="rollout";
+            var person=product.people[id=="pilot1"?1:0];
+            string top=broad?label:person.name+"这组";
+            string bottom=broad?(active?"":"待改"):(active?"试":"待改：")+person.pilotGroup;
+            Engrave(stamp,top,new Vector3(.09f,.09f,bottom.Length==0?0:.060f),.081f,active?Paper:Ink);
+            Engrave(stamp,bottom,new Vector3(.09f,.09f,-.066f),Mathf.Min(.081f,.50f/Math.Max(1,bottom.Length)),active?Paper:Ink);
+            if(!broad)label="先试"+person.pilotGroup+"（"+person.name+"）";
+            Target(stamp,id,label+" · "+(active?Fund.WorkshopDays(broad)+"天、"+Fund.WorkshopCash(broad)+"万元":"暂不可用"),
                 new Vector3(0,.12f,0),new Vector3(.67f,.25f,.31f),()=>
             {
                 if(active)press();
                 else if (!result.changed) Caption="这次试的是原方案。点「再改改」，至少改一处再请他们试。";
+                else if(!broad){
+                    var user=result.after[id=="pilot"?0:1];
+                    Caption=user.user.name+"这次没办成。"+user.detail+"先改一处，再请这组人试。";
+                }
                 else Caption=result.errors>0?product.founder+"：“"+product.reason+"”":"两个人都超时了。再试试更省时间的办法，或者先小范围试行。";
             });
         }
 
-        private void Sign(bool broad)
+        private void Sign(bool broad,int index)
         {
-            if(signed || busy || !result.changed || (broad&&!result.canRollout))return;
+            if(signed || busy || (broad ? !result.canRollout : !result.CanPilot(index)))return;
             signed=true;
             string time=result.saved==0?"总用时和原来一样":(result.saved>0?"合计比原来快":"合计比原来慢")+Math.Abs(result.saved)+"分钟";
             string part=draft.component==1?"改用"+product.parts[1]+"，"+product.partCost+"。":"";
-            string summary=product.artifact+"："+(broad?product.full:product.pilot)+"。"+part+
-                (result.errors==0?"两个人都顺利完成":"有"+result.errors+"人遇到了问题")+"，"+time+"。";
-            onFinish?.Invoke(result.score,summary,broad);
+            var served=result.after[index];
+            string summary=broad?product.artifact+"："+product.full+"。"+part+"两人都完成了试用，"+time+"。":
+                product.artifact+"先给"+served.user.pilotGroup+"试用。"+part+served.user.name+"用了"+served.minutes+"分钟。"+served.detail;
+            CaptureSchoolForm(broad,index);
+            onFinish?.Invoke(broad?result.score:result.pilotScores[index],summary,broad);
         }
     }
 }

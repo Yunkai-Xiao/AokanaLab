@@ -1,0 +1,14 @@
+Field recordings
+
+HumpbackWhup.wav and HydrophoneBed.wav contain excerpts of Contact Call (whup), recorded on October 24, 2000, by the U.S. National Park Service at Glacier Bay National Park and Preserve, Alaska. The game uses an excerpt of a humpback call at 15.72–17.48 seconds and a quiet hydrophone bed at 7.40–9.00 seconds. Both excerpts have band filtering, fades, and gain adjustments.
+
+Recording collection and attribution
+https://www.nps.gov/glba/learn/nature/soundclips.htm
+
+Original recording
+https://www.nps.gov/glba/learn/nature/upload/Humpback_whale_whup_24Oct00-131753.mp3
+
+NPS identifies these recordings as its own work. NPS-created materials are generally in the public domain in the United States unless otherwise indicated. No claim to original U.S. Government works.
+https://www.nps.gov/aboutus/disclaimer.htm
+
+BearingNeedle, RangeRelay, ShutterLeaf, PrintDevelops and PaperTurn are original synthesized instrument, camera and paper sounds created for this game.

@@ -9,7 +9,7 @@ namespace FirstCheque
     [Serializable] public class CompanyFact { public string label, value; }
     [Serializable] public class Investigation { public string id, label, text, insight; public int cost; }
     [Serializable] public class Commitment { public string id, label, summary; public int fit; }
-    [Serializable] public class ConversationOption { public string id, label, approach, response; }
+    [Serializable] public class ConversationOption { public string id, label, approach, response; public bool ifInvested; }
     [Serializable] public class Conversation { public string question; public ConversationOption[] options; }
     [Serializable] public class GrowthOption { public string id, label, summary, tag, promise, result, extra; public int cost, time, gain; }
     [Serializable] public class Market { public float bid, future; public string risk, strong, weak, outside; }
@@ -28,6 +28,12 @@ namespace FirstCheque
     [Serializable] public class FundAction
     {
         public string id, label, summary, release;
+        public string openingReceiptId, openingRoster;
+        public SchoolRoster.Registration schoolForm;
+        public SchoolRoster.Draft schoolPlan;
+        public PlacementRun.Draft yardReceipt;
+        public FirstMonday.Draft mondayReceipt;
+        public bool schoolOverrideTeacher;
         public int cost, time, saleAdjustment, holdingAdjustment;
         public float score;
         public string[] changes;
@@ -37,8 +43,19 @@ namespace FirstCheque
     {
         public string id, status = "open", reason = "", news = "", commitment;
         public float invested, stake;
+        public int financingCounter, financingLots;
+        public float financingAmount, financingEquity, financingReserve;
+        public string financingPromise;
         public int trust = 50, gain;
         public bool fulfilled;
+        public bool yardDeparted;
+        public PlacementRun.Draft yardDraft;
+        public bool mondayStarted;
+        public FirstMonday.Draft mondayDraft;
+        public bool nightAsked, nightPriceConcern;
+        public int nightNegotiation;
+        public float nightOfferAmount, nightOfferEquity;
+        public string nightOfferPromise;
         public ConversationOption conversation;
         public ExitRecord exit;
         public List<Investigation> evidence = new List<Investigation>();
@@ -47,13 +64,16 @@ namespace FirstCheque
     [Serializable] public class LogEntry { public string id, company, type, text; }
     [Serializable] public class FundState
     {
-        public int version = 1, time, round;
+        public int version = 1, time, round, batchSeed, batchReading;
+        public bool batchLooseObserved;
+        public bool schoolPurchaseRead;
+        public LiquidityState liquidity;
         public float cash;
         public string phase = "deal";
         public List<DealState> deals = new List<DealState>();
         public List<LogEntry> log = new List<LogEntry>();
     }
-    [Serializable] public class FundResult { public bool ok, accepted; public string message; }
+    [Serializable] public class FundResult { public bool ok, accepted, counter; public string message; }
     [Serializable] public class TermsPreview { public float valuation, remainingCash; public string founderHint, commitmentLabel; }
     [Serializable] public class ExitOption { public string id, label, summary; public float value; }
     [Serializable] public class ReportRow
@@ -72,9 +92,11 @@ namespace FirstCheque
         public ReportRow[] companies;
     }
 
-    public static class Fund
+    public static partial class Fund
     {
-        public const int StartCash = 160, StartTime = 10, WorkshopCost = 2, WorkshopTime = 2;
+        public const int StartCash = 160, StartTime = 10;
+        public static int WorkshopDays(bool broad)=>broad?2:1;
+        public static int WorkshopCash(bool broad)=>broad?3:1;
         public static readonly Company[] Companies = new[]
         {
             new Company
@@ -274,6 +296,11 @@ namespace FirstCheque
             foreach (var c in Companies) s.deals.Add(new DealState { id = c.id });
             return s;
         }
+        public static FundState Create(int seasonSeed)
+        {
+            if(seasonSeed==0)throw new ArgumentOutOfRangeException(nameof(seasonSeed));
+            var s=Create();s.version=8;s.batchSeed=seasonSeed;return s;
+        }
 
         // Unity's inline-class serialization may deserialize a null reference into an empty DTO.
         public static FundState Normalize(FundState s)
@@ -282,6 +309,8 @@ namespace FirstCheque
             if (s.phase != "deal" && s.phase != "operations" && s.phase != "exit" && s.phase != "complete") return null;
             if (s.phase == "deal" && s.round >= Companies.Length) return null;
             if (s.log == null) s.log = new List<LogEntry>();
+            if (s.liquidity!=null && !Liquidity.HasOpened(s)) s.liquidity=null;
+            ClearBatch.RestoreReadings(s);
             foreach (var c in Companies)
             {
                 var d = s.deals.Find(x => x != null && x.id == c.id);
@@ -290,13 +319,16 @@ namespace FirstCheque
                 if (d.actions == null) d.actions = new List<FundAction>();
                 if (d.exit != null && string.IsNullOrEmpty(d.exit.choice)) d.exit = null;
                 if (d.conversation != null && string.IsNullOrEmpty(d.conversation.id)) d.conversation = null;
-                if (d.conversation != null)
+                if (d.conversation != null && !d.conversation.ifInvested){
                     d.conversation = Array.Find(c.conversation.options, o => o.id == d.conversation.id) ?? d.conversation;
+                    if(NightNegotiation.Active(s,c.id))d.conversation=NightNegotiation.Reply(s,d.conversation);
+                }
                 for (int i = 0; i < d.evidence.Count; i++)
                 {
                     var entry = d.evidence[i];
                     if (entry != null)
-                        d.evidence[i] = Array.Find(c.investigations, clue => clue.id == entry.id) ?? entry;
+                        d.evidence[i] = c.id=="clear" && entry.id=="returns" && ClearBatch.Active(s)
+                            ? ClearBatch.Evidence(ClearBatch.ChequeNote(s)):Array.Find(c.investigations, clue => clue.id == entry.id) ?? entry;
                 }
             }
             return s;
@@ -310,39 +342,75 @@ namespace FirstCheque
             ++s.round;
             if (s.round == Companies.Length) s.phase = s.deals.Any(d => d.status == "owned") ? "operations" : "complete";
         }
-        public static FundResult Investigate(FundState s, string id)
+        public static FundResult Investigate(FundState s, string id) => Investigate(s,id,null);
+        public static FundResult Investigate(FundState s, string id, string fieldNote)=>RecordInvestigation(s,id,fieldNote,false);
+        internal static FundResult RecordInvestigation(FundState s,string id,string fieldNote,bool pressureTest)
         {
             var c = Current(s);
             if (c == null) return Fail("这场会面已经结束了。");
             var d = Deal(s, c.id);
+            if(ClearBatch.Active(s) && c.id=="clear" && id=="returns" && !pressureTest)return Fail("先取出退件，装上滤芯试水。");
+            if(d.nightNegotiation!=0)return Fail("首份报价已经交了。只能修改这张支票，或结束会面。");
             var item = Array.Find(c.investigations, e => e.id == id);
             if (item == null) return Fail("请先选一份调查材料。");
             if (d.evidence.Any(e => e.id == id)) return Fail("这条线索已经记下了。");
             if (s.time < item.cost) return Fail("这次调查需要" + item.cost + "天，本季只剩" + s.time + "天。");
             s.time -= item.cost;
-            d.evidence.Add(item);
-            Record(s, c, "investigate", item.text);
-            return Ok(item.text);
+            d.evidence.Add(pressureTest?ClearBatch.Evidence(fieldNote):item);
+            bool visited=item.insight=="product" && !string.IsNullOrWhiteSpace(fieldNote);
+            string entry=visited?fieldNote:item.text;
+            Record(s, c, visited?"fieldVisit":"investigate", entry);
+            return Ok(entry);
         }
-        public static FundResult Talk(FundState s, string replyId)
+        public static FundResult Talk(FundState s,string replyId)=>Talk(s,replyId,false);
+        public static FundResult Talk(FundState s,string replyId,bool ifInvested)
         {
             var c = Current(s);
             if (c == null) return Fail("这场会面已经结束了。");
             var d = Deal(s, c.id);
-            if (d.conversation != null) return Fail("你们已经谈过这件事了。");
+            if (d.conversation != null || d.nightNegotiation!=0) return Fail("你们已经谈过这件事了。");
             var reply = Array.Find(c.conversation.options, o => o.id == replyId);
             if (reply == null) return Fail("请先选一句你想说的话。");
+            if(NightNegotiation.Active(s,c.id))reply=ifInvested?NightNegotiation.InvestmentOffer(s,reply):NightNegotiation.Reply(s,reply);
             d.conversation = reply;
             Record(s, c, "talk", "你说：“" + reply.label + "” " + c.founder + "说：“" + reply.response + "”");
             return Ok(reply.response);
+        }
+        public static FundResult AskNight(FundState s){
+            var c=Current(s);
+            if(c==null || !NightNegotiation.Active(s,c.id))return Fail("眼下没有这场会面。");
+            var d=Deal(s,c.id);
+            if(d.nightAsked || d.nightNegotiation!=0)return Fail("你已经问过沈禾了。");
+            d.nightAsked=true;string answer=NightNegotiation.Answer(s);Record(s,c,"question",answer);return Ok(answer);
+        }
+        public static FundResult ReviseNight(FundState s){
+            var c=Current(s);
+            if(c==null || !NightNegotiation.Active(s,c.id))return Fail("这场会面已经结束。");
+            var d=Deal(s,c.id);
+            if(d.nightNegotiation==2)return Ok("继续填写最后一份报价。");
+            if(d.nightNegotiation!=1 || s.time<1)return Fail("这次没有约好再谈。");
+            s.time--;d.nightNegotiation=2;
+            Record(s,c,"revision","你把明天留给沈禾，占用1个工作日，只能再递一次报价。");
+            return Ok("把修改过的支票重新交给沈禾。");
+        }
+        public static FundResult ReviseFinancing(FundState s)
+        {
+            var c=Current(s);
+            if(c==null || !Financing.Active(s))return Fail("这场会面已经结束。");
+            var d=Deal(s,c.id);
+            if(d.financingCounter==2)return Ok("继续填写最后一份报价。");
+            if(d.financingCounter!=1 || s.time<1)return Fail("本季已没有约好的改价时间。");
+            s.time--;d.financingCounter=2;
+            Record(s,c,"revision","你为修改用途和股份留出一天，明天再交最后一份报价。");
+            return Ok("请按刚谈过的收款人、股比和承诺改支票。");
         }
         public static TermsPreview Terms(FundState s, float amount, float equity, string commitment)
         {
             var c = Current(s);
             if (c == null) return null;
             var collaboration = Array.Find(c.commitments, o => o.id == commitment);
-            return new TermsPreview { valuation = Finite(amount) && Finite(equity) && equity > 0 ? Money(amount * 100 / equity) : 0,
-                remainingCash = Finite(amount) ? Money(s.cash - amount) : s.cash, founderHint = c.voice, commitmentLabel = collaboration?.label ?? "" };
+            return new TermsPreview { valuation = Finite(amount) && Finite(equity) && equity > 0 ? Money(Financing.EquityCash(s,c.id,amount) * 100 / equity) : 0,
+                remainingCash = Finite(amount) ? Money(s.cash - amount) : s.cash, founderHint = NightNegotiation.Active(s,c.id)?NightNegotiation.Voice(s):c.voice, commitmentLabel = collaboration?.label ?? "" };
         }
         public static FundResult Offer(FundState s, float amount, float equity, string commitment)
         {
@@ -354,21 +422,57 @@ namespace FirstCheque
                 return Fail("请定好投资金额和持股比例，再选一项合作约定。");
             if (amount > s.cash) return Fail("现金不够。调低投资金额后再盖章。");
             var d = Deal(s, c.id);
-            double runway = amount / c.ask.amount;
+            bool night=NightNegotiation.Active(s,c.id);
+            if(night && d.nightNegotiation==1)return Fail("先和沈禾约好再谈，或收起支票。");
+            if(night && d.nightNegotiation==2 && amount==d.nightOfferAmount && equity==d.nightOfferEquity && commitment==d.nightOfferPromise)
+                return Fail("这还是原来的报价。请改出资、股份或承诺；不想改就把支票收回来。");
+            if(Financing.Active(s)){
+                if(d.financingCounter==1)return Fail("先约好时间再改价，或收起支票。");
+                if(d.financingCounter==2 && d.financingAmount==amount && d.financingEquity==equity && d.financingPromise==commitment)
+                    return Fail("还没有改动。请改支票或收起来。");
+                var objection=Financing.Objection(c.id,amount,equity);
+                if(objection.Length>0){
+                    d.financingAmount=amount;d.financingEquity=equity;d.financingPromise=commitment;
+                    if(d.financingCounter==0 && d.nightNegotiation==0 && s.time>0){
+                        d.financingCounter=1;d.reason=c.founder+"把支票退给你。"+objection+"改一份，明天再来。";
+                        Record(s,c,"counter",d.reason);return new FundResult{ok=true,counter=true,message=d.reason};
+                    }
+                    d.financingCounter=3;d.status="lost";d.reason=c.founder+"选择了"+c.rival.name+"。"+objection;
+                    d.news=c.market.outside;if(night)d.nightNegotiation=3;Record(s,c,"offer",d.reason);Advance(s);return Ok(d.reason);
+                }
+            }
+            var equityCash=Financing.EquityCash(s,c.id,amount);
+            double runway = equityCash / c.ask.amount;
             double askRatio = c.ask.amount / c.ask.equity;
-            double economics = Math.Min(1.65, amount / equity / askRatio) * 48 + Math.Min(1.35, runway) * 17;
+            double economics = Math.Min(1.65, equityCash / equity / askRatio) * 48 + Math.Min(1.35, runway) * 17;
             double rivalScore = Math.Min(1.65, c.rival.amount / c.rival.equity / askRatio) * 48 + c.rival.amount / c.ask.amount * 17;
             int credibility = 0;
             if (d.conversation != null) credibility = d.conversation.approach == commitment ? 4 : -2;
-            bool accepted = runway >= 0.72 && economics + priority.fit + credibility + d.evidence.Count * 1.5 >= rivalScore;
+            if(night && NightNegotiation.RequestedChange(s,d,commitment))credibility=4;
+            int fit=night?NightNegotiation.Fit(s,commitment):priority.fit;
+            double score=economics+fit+credibility+d.evidence.Count*1.5;
+            bool accepted = runway >= 0.72 && score >= rivalScore;
+            bool pledgeNeeded=night && commitment!=NightNegotiation.Priority(s);
+            // Quote the objection that would remain after meeting her request. Revisions she
+            // explicitly asked for earn the same credibility as keeping the initial word.
+            double bestPromiseScore=economics+15+(pledgeNeeded?4:credibility)+d.evidence.Count*1.5;
+            bool priceNeeded=runway<.72 || bestPromiseScore<rivalScore;
+            if(night && !accepted && d.nightNegotiation==0 && d.financingCounter==0 && s.time>=1 && runway>=.82 && score>=rivalScore-24){
+                d.nightNegotiation=1;d.nightOfferAmount=amount;d.nightOfferEquity=equity;d.nightOfferPromise=commitment;
+                d.nightPriceConcern=priceNeeded;
+                d.reason=NightNegotiation.Feedback(s,amount,equity,pledgeNeeded,priceNeeded,false);
+                Record(s,c,"counter",d.reason);
+                return new FundResult{ok=true,counter=true,message=d.reason};
+            }
             if (accepted)
             {
                 s.cash = Money(s.cash - amount);
                 d.status = "owned"; d.invested = amount; d.stake = equity; d.commitment = commitment;
-                d.trust = 49 + priority.fit + d.evidence.Count * 3 + credibility;
-                d.reason = priority.fit >= 10 ? c.signingLine
+                if(Financing.Active(s))Financing.Sign(d);
+                d.trust = 49 + fit + d.evidence.Count * 3 + credibility;
+                d.reason = night?NightNegotiation.Signed(s,commitment):priority.fit >= 10 ? c.signingLine
                     : c.founder + "接受了报价。资金够用，团队也能保留足够的股份。";
-                if (credibility > 0 && priority.fit < 10) d.reason += "你们刚谈过的事也写进了协议。";
+                if (!night && credibility > 0 && priority.fit < 10) d.reason += "你们刚谈过的事也写进了协议。";
             }
             else
             {
@@ -376,8 +480,11 @@ namespace FirstCheque
                 d.reason = runway < 0.72 ? "这笔钱撑不到下一阶段，" + c.founder + "最后选了" + c.rival.name + "。"
                     : c.founder + "觉得另一家的条件更合适，最后选了" + c.rival.name + "。";
                 if (runway >= 0.72 && credibility < 0) d.reason += "你答应帮的忙，和刚才谈的不一样。";
+                if(night && d.nightNegotiation==2)d.reason=NightNegotiation.Feedback(s,amount,equity,pledgeNeeded,priceNeeded,true);
                 d.news = c.market.outside;
             }
+            if(night)d.nightNegotiation=3;
+            if(d.financingCounter!=0)d.financingCounter=3;
             Record(s, c, "offer", d.reason);
             Advance(s);
             return Ok(d.reason, accepted);
@@ -388,6 +495,7 @@ namespace FirstCheque
             if (c == null) return Fail("这场会面已经结束了。");
             var d = Deal(s, c.id);
             d.status = "passed"; d.reason = "你决定这次不投。团队接受了" + c.rival.name + "的投资。"; d.news = c.market.outside;
+            if(NightNegotiation.Active(s,c.id))d.nightNegotiation=3;
             Record(s, c, "pass", d.reason);
             Advance(s);
             return Ok(d.reason);
@@ -399,13 +507,13 @@ namespace FirstCheque
             if (s.cash < cost) return Fail("这件事需要" + cost + "万元，手头的现金不够。");
             return null;
         }
-        static FundResult ApplyAction(FundState s, Company c, FundAction action, int gain, string promise)
+        static FundResult ApplyAction(FundState s, Company c, FundAction action, int gain, string promise,int ordinaryTrust=4)
         {
             var d = Deal(s, c.id);
             s.time -= action.time; s.cash = Money(s.cash - action.cost); d.gain += gain;
             bool matches = !string.IsNullOrEmpty(promise) && d.commitment == promise;
             d.fulfilled |= matches;
-            d.trust = Math.Min(100, d.trust + (matches ? 12 : 4));
+            d.trust = Math.Min(100, d.trust + (matches ? 12 : ordinaryTrust));
             d.actions.Add(action);
             Record(s, c, action.id, action.summary);
             return Ok(action.summary);
@@ -415,6 +523,7 @@ namespace FirstCheque
             var c = Company(id);
             var action = c == null ? null : Array.Find(c.growth, x => x.id == actionId);
             if (action == null) return Fail("这家公司没有这项安排。");
+            if (UsesYard(s,id) && actionId=="employers") return Fail("两位师傅在园区等着。到收货台交过工单，再一起确认试岗。");
             var denied = CheckAction(s, id, action.time, action.cost);
             if (denied != null) return denied;
             var d = Deal(s, id);
@@ -427,11 +536,61 @@ namespace FirstCheque
         public static bool HasFieldEvidence(DealState d)
         {
             return d.evidence.Any(e => e != null && e.insight == "product") ||
-                d.actions.Any(a => a.id == "workshop" && a.score >= 60);
+                d.actions.Any(a => a.id == "workshop" && a.score >= 60 || a.id == "shift" && a.score >= 60);
+        }
+        public static bool ReadyToExpand(FundState s,DealState d)
+        {
+            if(UsesSchoolRoster(s,d.id)){
+                var signed=SignedSchoolRoster(s);
+                return signed!=null && signed.WarehouseSeats==SchoolRoster.TuesdayPlaces && signed.TeacherAgrees;
+            }
+            if(!ClearBatch.Active(s) || d.id!="clear")return HasFieldEvidence(d);
+            return d.actions.Any(a=>a.id=="rework" || (a.id=="workshop" || a.id=="shift") && a.score>=60);
         }
 
+        public const int OpeningDays=1, OpeningCash=1;
+        public static bool UsesOpeningBoard(FundState s,string id)=>s!=null && s.version>=4 && id=="night";
+        public static FundResult ApplyOpening(FundState s,OpeningRun run)
+        {
+            if(!UsesOpeningBoard(s,"night"))return Fail("本季沿用原来的门店上线安排。");
+            var denied=CheckAction(s,"night",OpeningDays,OpeningCash);
+            if(denied!=null)return denied;
+            if(Deal(s,"night").actions.Any(a=>a.id=="decision"))return Fail("这季的上线安排已经入账了。");
+            if(run==null || !run.Finished)return Fail("先排完最后一段，看八家店各自能不能交班。");
+            int supported=run.PaidCount-run.IndependentCount;
+            string unpaid=string.Join("、",run.Shops.Where(x=>!x.Paid).Select(x=>x.Name));
+            string needsHelp=string.Join("、",run.Shops.Where(x=>x.Paid && !x.Independent).Select(x=>x.Name));
+            string result=run.PaidCount+"家付了首月月费，共"+run.MonthlyFees.ToString("N0")+"元。"+
+                run.IndependentCount+"家明天能自己交班。";
+            if(needsHelp.Length>0)result+=needsHelp+"还要人帮忙。";
+            if(unpaid.Length>0)result+=unpaid+"没赶上这次上线。";
+            var action=new FundAction{id="decision",release="opening",label="八店上线交班",cost=OpeningCash,time=OpeningDays,
+                summary=result,changes=run.Shops.Select(x=>x.Name+"　"+(x.Independent?"已付费，能独立交班":x.Paid?"已付费，下班仍需带教":"错过上线窗口，未付费")).ToArray(),
+                saleAdjustment=run.PaidCount,holdingAdjustment=run.IndependentCount*2-supported*2};
+            if(s.version>=5){
+                action.openingReceiptId=Guid.NewGuid().ToString("N");
+                action.openingRoster=OpeningFollowup.EncodeRoster(run.Snapshot());
+            }
+            return ApplyAction(s,Company("night"),action,0,null);
+        }
+        public static FundResult ApplyOpeningFollowup(FloorSave book,OpeningFollowup visit)
+        {
+            var s=book?.fund;
+            if(s==null || s.version<5)return Fail("这份八店回执没有签下逐店交班底单。");
+            var denied=CheckAction(s,"night",OpeningFollowup.Days,OpeningFollowup.Cost);
+            if(denied!=null)return denied;
+            if(Deal(s,"night").actions.Any(a=>a.id=="openingFollowup"))return Fail("这次回访已经入账。");
+            var verified=OpeningFollowup.Restore(book,visit?.Snapshot());
+            var action=verified?.ProposedAction();
+            if(action==null)return Fail("先完成本次签收底单上的回访，再确认入账。");
+            var result=ApplyAction(s,Company("night"),action,0,null,0);
+            book.morning=null;
+            return result;
+        }
         public static FundResult Decide(FundState s, string id, string choice)
         {
+            if(UsesSchoolRoster(s,id))return Fail("先把学员和仓库的席位排好，再交给唐蕙签字。");
+            if(UsesOpeningBoard(s,id))return Fail("先和沈禾排完八家店的交班，再采用当晚的安排。");
             var decision = OwnerDecisionCase.For(id);
             if (decision == null || (choice != "steady" && choice != "expand"))
                 return Fail("没有这项安排。");
@@ -442,7 +601,7 @@ namespace FirstCheque
             if (denied != null) return denied;
             var d = Deal(s, id);
             if (d.actions.Any(a => a.id == "decision")) return Fail("这件事已经定了。");
-            bool ready = HasFieldEvidence(d);
+            bool ready = ReadyToExpand(s,d);
             var action = new FundAction {
                 id = "decision", release = choice, label = expand ? decision.expand : decision.steady,
                 summary = expand ? (ready ? decision.readyResult : decision.rushedResult) : decision.steadyResult,
@@ -460,27 +619,75 @@ namespace FirstCheque
             return result;
         }
 
+        static int ShiftGain(int score) => (int)Math.Round((score-45)*.22,MidpointRounding.AwayFromZero);
+        public static string ShiftOutcome(int score){
+            int gain=ShiftGain(score);
+            return gain==0?"本季经营持平":gain>0?"本季经营改善 "+gain+" 点":"本季经营损失 "+(-gain)+" 点";
+        }
+        public static string ShiftOutcome(string company,int score)
+        {
+            int gain=ShiftGain(score);
+            if(company=="night")
+                return gain>0?"采购愿意拿这两家店的交接单去谈续约":gain<0?"采购看了交接单，打算压低续约价":"采购先维持原来的续约条件";
+            if(company=="clear")
+                return gain>0?"经销商看完交机记录，愿意再谈下批货":gain<0?"经销商担心返修，要在货款里多留一笔保证金":"经销商决定按原条件收货";
+            return gain>0?"园区看过两班的报名记录，愿意接着谈包班":gain<0?"园区担心学员排不上班，想先缩小合作人数":"园区先按原来的人数留位";
+        }
+        public static FundResult FieldShift(FundState s,string id,int score,string summary)
+        {
+            var denied=CheckAction(s,id,1,0);
+            if(denied!=null)return denied;
+            if(Deal(s,id).actions.Any(a=>a.id=="shift"))return Fail("这家公司的交班记录已经入账了。");
+            if(score<0 || score>100 || string.IsNullOrWhiteSpace(summary))return Fail("请先办完一单，再记下这班的实绩。");
+            var action=new FundAction {id="shift",label="现场交班",score=score,time=1,
+                summary=summary+ShiftOutcome(id,score)+"。"};
+            return ApplyAction(s,Company(id),action,ShiftGain(score),null);
+        }
+
         public static FundResult Workshop(FundState s, string id, float score, string summary, string release = "pilot", string[] changes = null)
         {
-            var denied = CheckAction(s, id, WorkshopTime, WorkshopCost);
+            bool broad=release=="rollout";
+            int days=WorkshopDays(broad), cash=WorkshopCash(broad);
+            var denied = CheckAction(s, id, days, cash);
             if (denied != null) return denied;
             if (Deal(s, id).actions.Any(a => a.id == "workshop")) return Fail("这家公司本季已经用上了你的改动。");
             if (!Finite(score) || score < 0 || score > 100 || string.IsNullOrWhiteSpace(summary)) return Fail("先让两位用户试完，再决定怎么用这次改动。");
             release = release == "rollout" ? "rollout" : "pilot";
             var action = new FundAction { id = "workshop", label = release == "rollout" ? "全面采用改动" : "小范围试用", score = score, release = release,
                 changes = changes == null ? Array.Empty<string>() : changes.Where(x => !string.IsNullOrEmpty(x)).ToArray(),
-                summary = summary, time = WorkshopTime, cost = WorkshopCost };
+                summary = summary, time = days, cost = cash };
             int gain = (int)Math.Floor((score - 38) * (release == "rollout" ? 0.35 : 0.26) + 0.5);
             return ApplyAction(s, Company(id), action, gain, "pilot");
+        }
+        public static FundResult ReworkBatch(FundState s){
+            if(!ClearBatch.Active(s))return Fail("这季没有这批样机。");
+            var denied=CheckAction(s,"clear",2,9);
+            if(denied!=null)return denied;
+            if(Deal(s,"clear").actions.Any(a=>a.id=="rework"))return Fail("这批锁扣已经换过了。");
+            return ApplyAction(s,Company("clear"),new FundAction{id="rework",label="整批换锁扣",cost=9,time=2,
+                summary="工厂停线拆开这批机头，换上新锁扣，逐台打水复验后再发货。"},0,null);
         }
         public static FundResult CloseOperations(FundState s)
         {
             if (s.phase != "operations") return Fail("请先结束本季的会面。");
+            if (UsesYard(s,"class") && Deal(s,"class").yardDeparted)
+            {
+                var visit = OpenYard(s,false);
+                if(visit==null)return Fail("园区的交接单还没核对好。");
+                var receipt = CloseYard(s,visit);
+                if(!receipt.ok)return receipt;
+            }
+            if(UsesYard(s,"class") && Deal(s,"class").mondayStarted){
+                var monday=OpenMonday(s);
+                if(monday==null)return Fail("周一的交接单和原工单对不上，暂时不能结账。");
+                var filed=CloseMonday(s,monday);
+                if(!filed.ok)return filed;
+            }
             foreach (var c in Companies)
             {
                 var d = Deal(s, c.id);
                 if (d.status != "owned") continue;
-                if (d.commitment == "autonomy") d.fulfilled = !d.actions.Any(a => a.id == "decision" && a.release == "expand");
+                if (d.commitment == "autonomy") d.fulfilled = !OverruledTeam(d);
                 if (!d.fulfilled) d.trust = Math.Max(0, d.trust - 10);
                 var reports = new List<string>();
                 foreach (var act in d.actions)
@@ -490,6 +697,8 @@ namespace FirstCheque
                     else reports.Add(act.summary);
                 }
                 d.news = reports.Count > 0 ? string.Join(" ", reports.ToArray()) : c.market.weak;
+                d.news+=ClearBatch.Quarter(s,d);
+                d.news+=NightNegotiation.Quarter(s,d);
                 var promise = Array.Find(c.commitments, x => x.id == d.commitment);
                 Record(s, c, "quarter", d.news + (d.fulfilled ? "你兑现了“" : "你还没有兑现“") + promise.label + "”的约定。");
             }
@@ -501,15 +710,24 @@ namespace FirstCheque
         {
             return Money(PositionBase(c, d) * c.market.bid);
         }
+        public static float UnmanagedSaleValue(FundState s,Company c,DealState d)
+        {
+            return Money(PositionBase(c,d)*c.market.bid+ClearBatch.Value(s,d,false,false)+NightNegotiation.Value(s,d,false,false)+Financing.Value(s,d,false,false));
+        }
         public static ExitOption[] ExitOptions(FundState s, string id)
         {
             var c = Company(id); var d = Deal(s, id);
             if (c == null || d == null || d.status != "owned" || s.phase != "exit" || d.exit != null) return Array.Empty<ExitOption>();
-            float sell = Money(PositionBase(c, d) * (c.market.bid + (d.gain + d.actions.Sum(a => a.saleAdjustment)) / 100.0));
+            float sell = SeasonBid(s,c,d);
             return new[] {
                 new ExitOption { id = "sell", label = "卖出股份", summary = "按本季报价卖出，到账" + sell.ToString("0.#") + "万元。", value = sell },
                 new ExitOption { id = "hold", label = "继续持有", summary = c.market.risk + "继续持有，按下季的估值结算。" }
             };
+        }
+        internal static float SeasonBid(FundState s,Company c,DealState d)
+        {
+            return Money(PositionBase(c, d) * (c.market.bid + (d.gain + d.actions.Sum(a => a.saleAdjustment)) / 100.0)
+                + ClearBatch.Value(s,d,false) + NightNegotiation.Value(s,d,false) + Financing.Value(s,d,false));
         }
         public static FundResult Exit(FundState s, string id, string choice)
         {
@@ -522,11 +740,12 @@ namespace FirstCheque
             {
                 double execution = d.gain >= 9 ? 0.12 : -0.23;
                 double alignment = d.fulfilled ? 0.12 : -0.07;
-                value = Money(PositionBase(c, d) * (c.market.future + d.gain / 95.0 + d.actions.Sum(a => a.holdingAdjustment) / 100.0 + execution + alignment));
+                value = Money(PositionBase(c, d) * (c.market.future + d.gain / 95.0 + d.actions.Sum(a => a.holdingAdjustment) / 100.0 + execution + alignment)+ClearBatch.Value(s,d,true)+NightNegotiation.Value(s,d,true)+Financing.Value(s,d,true));
                 reason = (d.fulfilled ? "你兑现了约定。按下轮融资的报价，你手里的股份值"
                     : "你还没兑现约定，新投资人的报价偏低。你手里的股份估值为") + value.ToString("0.#") + "万元。";
             }
             else s.cash = Money(s.cash + value);
+            if(Financing.Active(s) && d.financingLots>0)reason+=choice=="hold"?"订单垫款的可收回额和已约定回款已并入这笔估值。":"订单垫款的可收回额和首期回款已并入这笔交割款。";
             d.exit = new ExitRecord { choice = choice, value = value, reason = reason };
             Record(s, c, choice, reason);
             if (s.deals.All(item => item.status != "owned" || item.exit != null)) s.phase = "complete";
@@ -545,7 +764,10 @@ namespace FirstCheque
                     if (d.fulfilled) fulfilled++;
                     if (d.exit?.choice != "sell") holdings += value;
                 }
-                rows.Add(new ReportRow { id = c.id, name = c.name, status = d.status, news = d.news, reason = d.reason,
+                string news=d.news;
+                if(s.phase=="complete" && d.status!="owned" && ClearBatch.Active(s) && c.id=="clear")
+                    news=ClearBatch.Quarter(s,d);
+                rows.Add(new ReportRow { id = c.id, name = c.name, status = d.status, news = news, reason = d.reason,
                     invested = d.invested, stake = d.stake, value = value, profit = Money(value - d.invested - d.actions.Sum(a => a.cost)),
                     exit = d.exit, actions = d.actions, fulfilled = d.fulfilled, conversation = d.conversation });
             }

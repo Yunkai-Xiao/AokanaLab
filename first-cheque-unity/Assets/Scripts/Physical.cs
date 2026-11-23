@@ -18,7 +18,6 @@ namespace FirstCheque
             switch (id)
             {
                 case "order": title = "轮换步骤"; break;
-                case "pilot": title = "小范围试行"; break;
                 case "rollout": title = "全面采用"; break;
                 case "order0": case "order1": case "order2":
                     var words = label.Split('　');
@@ -29,7 +28,7 @@ namespace FirstCheque
                     if (start>=0 && end>start) title = label.Substring(start+1,end-start-1);
                     break;
             }
-            if ((id=="pilot" || id=="rollout") && label.Contains("暂不可用")) title+="（未获批）";
+            if ((id=="pilot" || id=="pilot1" || id=="rollout") && label.Contains("暂不可用")) title+="（未获批）";
             ShortCaption = title;
         }
         public Action press;

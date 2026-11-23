@@ -11,14 +11,24 @@ namespace FirstCheque
         Vector3 chestRest, eyesRest;
         float style, blinkAt, blinkStart = -1f, reactAt = -10f;
         bool approved;
+        int classroomJob=-1;
+        internal Transform ToolGrip {get;private set;}
 
-        public static RoomCast Person(Transform parent, string companyId, Vector3 localPosition, float facingDegrees)
+        public static RoomCast Person(Transform parent, string companyId, Vector3 localPosition, float facingDegrees,bool standing=false)
         {
             var root = CastShape.Anchor(parent, "会客席 · " + companyId, localPosition);
             root.localRotation = Quaternion.Euler(0, facingDegrees, 0);
             var cast = root.gameObject.AddComponent<RoomCast>();
-            cast.Build(companyId);
+            cast.Build(companyId,-1,standing);
             return cast;
+        }
+        internal static RoomCast Student(Transform parent,int badge,string name,Vector3 at,int job,bool standing=false){
+            var root=CastShape.Anchor(parent,name,at);
+            var cast=root.gameObject.AddComponent<RoomCast>();cast.classroomJob=job;
+            cast.Build("student",badge,standing);return cast;
+        }
+        internal static void EmptySeat(Transform parent,Vector3 at){
+            var chair=CastShape.Anchor(parent,"实训椅",at);Chair(chair);
         }
 
         public static GameObject Prop(Transform parent, string kind, Vector3 pos)
@@ -33,7 +43,7 @@ namespace FirstCheque
             blinkAt = reactAt + .16f;
         }
 
-        void Build(string id)
+        void Build(string id,int student=-1,bool standing=false)
         {
             bool baker = id == "night", engineer = id == "clear", teacher = id == "class";
             style = baker ? .7f : engineer ? 2.2f : teacher ? 3.7f : 5f;
@@ -42,13 +52,20 @@ namespace FirstCheque
             uint jacket = baker ? 0xA24B36u : engineer ? 0x356B68u : teacher ? 0xA87636u : 0x364D63u;
             uint shirt = baker ? 0xF2D9ABu : engineer ? 0xDBD7C5u : teacher ? 0x49605Bu : 0xEEE2CBu;
             uint trousers = baker ? 0x3E4949u : engineer ? 0x434A4Cu : teacher ? 0x4D4145u : 0x3F474Eu;
-            Chair(transform);
+            if(student<0){if(!standing)Chair(transform);}
+            else{
+                uint[] coats={0x4E787Bu,0x9D7154u,0x805E73u,0x8D713Cu,0x4D697Du,0x57684Du};
+                jacket=coats[student];style=.5f+student*.85f;
+                skin=student%2==0?0xC0835Cu:0xD19B74u;
+                baker=student==0 || student==2;engineer=student==1 || student==4;
+                hair=student==3?0x695A4Bu:student==5?0x554A42u:0x39302Du;
+            }
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * .158f;
                 var hip = new Vector3(x,.82f,.01f);
-                var knee = new Vector3(x + side*.035f,.72f,-.38f);
-                var ankle = new Vector3(x + side*.055f,.19f,-.33f - (side > 0 ? .07f : 0));
+                var knee = new Vector3(x + side*.035f,standing?.47f:.72f,standing?-.06f:-.38f);
+                var ankle = new Vector3(x + side*.055f,.19f,(standing?.02f:-.33f) - (side > 0 ? .07f : 0));
                 CastShape.Limb(transform,"裤腿",hip,knee,.148f,.12f,trousers);
                 CastShape.Limb(transform,"裤脚",knee,ankle,.122f,.083f,trousers);
                 CastShape.Box(transform,"鞋底",ankle + new Vector3(0,-.132f,-.058f),new Vector3(.192f,.049f,.32f),0x36332Fu);
@@ -94,8 +111,20 @@ namespace FirstCheque
             CastShape.Limb(chest,"颈部",new Vector3(0,.64f,0),new Vector3(0,.794f,0),.084f,.078f,skin);
             head = CastShape.Anchor(chest,"转头",new Vector3(0,.716f,-.006f));
             Head(head,skin,hair,baker,engineer,teacher);
+            if(student>=0){
+                CastShape.Seam(chest,"挂绳",new Vector3(-.078f,.66f,-.12f),new Vector3(.006f,.39f,-.19f),.009f,0x365A61u);
+                CastShape.Seam(chest,"挂绳",new Vector3(.078f,.66f,-.12f),new Vector3(.006f,.39f,-.19f),.009f,0x365A61u);
+                CastShape.Box(chest,"实训胸牌",new Vector3(.006f,.37f,-.185f),new Vector3(.108f,.078f,.011f),0xE4D5AEu);
+                if(student>=3){
+                    uint shell=student==3?0xAD853Du:student==4?0xD3B872u:0xB0773Fu;
+                    CastShape.Ball(head,"安全帽壳",new Vector3(0,.407f,-.006f),new Vector3(.418f,.204f,.405f),shell);
+                    CastShape.Ball(head,"硬帽檐",new Vector3(0,.362f,-.056f),new Vector3(.449f,.033f,.464f),shell);
+                    CastShape.Box(chest,"工装反光条",new Vector3(0,.26f,-.165f),new Vector3(.438f,.031f,.016f),0xBDBB9Du);
+                }
+            }
             leftArm = Arm(-1,jacket,skin,shirt,baker);
             rightArm = Arm(1,jacket,skin,shirt,baker);
+            if(student>=0)ToolGrip=CastShape.Anchor(rightArm,"手中工具",new Vector3(baker?-.060f:-.088f,-.105f,-.464f));
             CastBatch.Combine(transform,chest);
             CastBatch.Combine(chest,head,leftArm,rightArm);
             CastBatch.Combine(head,eyes);
@@ -221,6 +250,12 @@ namespace FirstCheque
             head.localRotation=Quaternion.Euler(2f+nod+.8f*breathing,turn+(!approved?pulse*Mathf.Sin(elapsed*8.5f)*10f:0f),1.7f*Mathf.Sin(.47f*t+style));
             rightArm.localRotation=Quaternion.Euler(approved?-18f*pulse:6f*pulse,approved?8f*pulse:0,-4f*pulse);
             leftArm.localRotation=Quaternion.Euler(!approved?-9f*pulse:0,0,Mathf.Sin(.75f*t+style)*.7f);
+            if(classroomJob>=0){
+                float stroke=(Mathf.Sin(t*2.7f+style)+1)*.5f;
+                head.localRotation*=Quaternion.Euler(8+stroke*4,0,0);
+                rightArm.localRotation=Quaternion.Euler(10+stroke*(classroomJob==2?24:13),Mathf.Sin(t*2.7f+style)*(classroomJob==0?18:6),0);
+                leftArm.localRotation=Quaternion.Euler(-4-stroke*8,-6,0);
+            }
         }
     }
 
@@ -353,3 +388,4 @@ namespace FirstCheque
         }
     }
 }
+

@@ -9,7 +9,7 @@ namespace FirstCheque
     // A spread held up to the camera. The ink, paper, stamp, and pick surfaces
     // all share one transform so printed controls stay aligned while resizing.
     [DefaultExecutionOrder(80)]
-    public sealed class ChequeSheet : MonoBehaviour
+    public sealed partial class ChequeSheet : MonoBehaviour
     {
         const float PageWidth=1040, PageHeight=632;
         static readonly Color Leather=Tone("#2F5344"), Pine=Tone("#29533F"), Ink=Tone("#302F27"),
@@ -45,21 +45,33 @@ namespace FirstCheque
         static Vector3 Pos(float x,float y,float z)=>new Vector3(x-PageWidth*.5f,PageHeight*.5f-y,z);
 
         public void Open(Camera camera,Company company,DealState state,FloorSave save,float available,
-            Action<bool,int> turn,Action<Commitment> choose,Action sign,Action back,Func<string> focus,Func<string> notice)
+            Action<bool,int> turn,Action<Commitment> choose,Action sign,Action back,Func<string> focus,Func<string> notice,Action keep=null,Action<string> tell=null)
         {
             eye=camera;firm=company;deal=state;draft=save;cash=available;focusKey=focus;getNotice=notice;
             sans=Resources.Load<Font>("Fonts/DeskSans");serif=Resources.Load<Font>("Fonts/DeskSerif");
             paper=new Material(Resources.Load<Shader>("BookPaper"));
             Spread();
-            MeetingNotes();
+            storeQuote=keep;quoteNotice=tell;
+            if(Financing.Active(save.fund)){
+                capitalLeft=Section("融资订单底联",CapitalAllocation);
+                meetingLeft=Section("会谈手记",()=>{MeetingNotes();Pad("capitalPlan",39,575,348,32,"查看钱花在哪儿",()=>SetCapitalLeaf(0),false);});
+                capitalRight=Section("采购附件",Procurement);
+                quoteRight=Section("报价正本",()=>OfferPage(company,turn,choose,sign,back));
+                SetCapitalLeaf(save.capitalLeaf,false);
+            }else{MeetingNotes();OfferPage(company,turn,choose,sign,back);}
+            Fit();Synchronize();
+        }
+
+        void OfferPage(Company company,Action<bool,int> turn,Action<Commitment> choose,Action sign,Action back){
             Text("title","投资报价单",452,39,34,Ink,true);
             Text("client","收件人　"+firm.name+"　"+firm.founder,453,88,16,Faded);
             Block(452,121,545,2,0,Ink);
-            Text("amount heading","出资金额",452,141,18,Pine,true);
-            Text("share heading","持股比例",732,141,18,Pine,true);
+            Text("amount heading",Financing.Active(draft.fund)?"你出多少钱":"出资金额",452,141,18,Pine,true);
+            Text("share heading","你要多少股份",732,141,18,Pine,true);
             amountValue=Stepper(452,174,"amount","调整出资金额",v=>turn(true,v));
             shareValue=Stepper(732,174,"share","调整持股比例",v=>turn(false,v));
-            Text("promise heading","写进合同的承诺",452,248,23,Ink,true);
+            if(Financing.Active(draft.fund))voteInk=Text("团队表决权","",732,232,13,Faded);
+            Text("promise heading","投了钱，你答应做什么？",452,248,23,Ink,true);
             Text("pick caption","勾选一项",995,255,15,Faded,false,TextAnchor.UpperRight);
             for(int i=0;i<company.commitments.Length;i++){
                 var term=company.commitments[i];
@@ -69,7 +81,7 @@ namespace FirstCheque
             agreement=Text("alignment","",453,520,15,Faded);
             warning=Text("notice","",453,542,15,Rust);
             Pad("back",452,569,132,43,"收起草稿",back,false);
-            Pad("sign",775,560,222,54,"盖章递交报价",sign,true);
+            Pad("sign",775,560,222,54,"签字，给对方看",sign,true);
             Text("navigation","Tab 选取　回车确认",593,582,13,Faded);
 
             // The actual turned wooden stamp moves onto the paper when the player signs.
@@ -84,7 +96,6 @@ namespace FirstCheque
             var print=Text("seal imprint","报价已递交",690,569,18,Rust,true,TextAnchor.UpperCenter);
             print.transform.SetParent(seal.transform,true);
             seal.SetActive(false);
-            Fit();Synchronize();
         }
 
         void Spread()
@@ -110,14 +121,26 @@ namespace FirstCheque
 
         void MeetingNotes()
         {
-            Text("notebook title","会谈手记",57,43,31,Ink,true);
+            Text("notebook title","见面时谈了什么",57,43,31,Ink,true);
             Text("folio",firm.name,386,55,19,Pine,true,TextAnchor.UpperRight);
             var spoken=deal.conversation;
-            Text("own heading","你当时说",39,126,16,Pine);
+            Text("own heading","你说过",39,126,16,Pine);
             Text("player quote",Wrap(spoken==null?"还没和"+firm.founder+"谈过条件。":"“"+spoken.label+"”",17),
                 39,155,19,Ink,true);
             Text("founder heading",firm.founder+(spoken==null?"的打算":"当时的回答"),39,217,16,Pine);
-            Text("founder quote",Wrap("“"+(spoken==null?firm.voice:spoken.response)+"”",19),39,247,17,Ink);
+            bool night=NightNegotiation.Active(draft.fund,firm.id);
+            string heard=spoken!=null?spoken.response:night?NightNegotiation.Voice(draft.fund):firm.voice;
+            Text("founder quote",Wrap("“"+heard+"”",19),39,247,17,Ink);
+            if(night){
+                string slip=deal.nightNegotiation==2?"最后一次报价　原单 "+deal.nightOfferAmount.ToString("0.#")+"万 / "+deal.nightOfferEquity.ToString("0.#")+"%":
+                    NightNegotiation.Document(draft.fund)+(deal.nightAsked?(NightNegotiation.BuyerWeek(draft.fund)?"　采购会需要股东引荐":"　店长要看一次晚班试改"):"");
+                Text("night slip",Wrap(slip,22),39,310,15,Pine,true);
+            }
+            if(firm.id=="clear"){
+                var observation=ClearBatch.ChequeNote(draft.fund);
+                if(!string.IsNullOrEmpty(observation))
+                    Text("observed sample",Wrap("退件实测　"+observation,22),39,310,15,Pine,true);
+            }
             Text("comparison title","谈到的钱和股份",39,377,21,Ink,true);
             Text("ask label",firm.name+"想筹",39,430,16,Faded);
             Text("rival label",firm.rival.name+"出价",39,478,16,Faded);
@@ -157,7 +180,9 @@ namespace FirstCheque
             a.transform.SetParent(check.transform,true);b.transform.SetParent(check.transform,true);
             checks[key]=check;
             Text(key+" label",term.label,499,y+1,20,Ink,true);
-            Text(key+" details",term.summary,499,y+30,15,Faded);
+            var detail=Fund.UsesYard(draft.fund,firm.id) && term.id=="channel"
+                ?"本季为两名学员谈妥带薪试岗，班次要本人同意。":term.summary;
+            Text(key+" details",detail,499,y+30,15,Faded);
             Hit(key,term.label,452,y,545,60,select);
         }
 
@@ -226,6 +251,7 @@ namespace FirstCheque
         {
             var output=new StringBuilder();int n=0;
             foreach(char c in text){
+                if(c=='\n'){output.Append(c);n=0;continue;}
                 if(n>=width && "，。？！、”」".IndexOf(c)<0){output.Append('\n');n=0;}
                 output.Append(c);n++;
             }
@@ -247,10 +273,17 @@ namespace FirstCheque
                 foreach(var row in checks)row.Value.SetActive(row.Key==key);
                 foreach(var row in bands)row.Value.SetActive(row.Key==key);
                 var picked=Array.Find(firm.commitments,c=>c.id==selected);
-                written.text="书面承诺　"+(picked==null?"尚未勾选":picked.label);
+                written.text="我答应　"+(picked==null?"尚未勾选":picked.label);
                 agreement.color=Faded;
-                if(picked==null)agreement.text="点上面任意一行，把这条写进报价。";
-                else if(deal.conversation==null)agreement.text="这项承诺将在对方接受报价后生效。";
+                if(picked==null && Financing.Active(draft.fund) && deal.conversation!=null){
+                    var previous=Array.Find(firm.commitments,c=>c.id==deal.conversation.approach);
+                    agreement.text=previous==null?"选一条写进合同。":"当面谈过“"+previous.label+"”，请勾选你愿意签的那一条。";
+                }else if(picked==null)agreement.text="点上面任意一行，把这条写进报价。";
+                else if(NightNegotiation.RequestedChange(draft.fund,deal,selected)){
+                    agreement.color=Pine;
+                    agreement.text=deal.nightPriceConcern?"已按沈禾的意思改约。她也提出要再谈出资或股比。":"已按沈禾当面提出的要求改约。";
+                }
+                else if(deal.conversation==null)agreement.text="对方签字后，你就要照这句话做。";
                 else if(deal.conversation.approach==selected)agreement.text="和你在会谈中说的一致。";
                 else{
                     var spoken=Array.Find(firm.commitments,c=>c.id==deal.conversation.approach);
@@ -263,6 +296,7 @@ namespace FirstCheque
             string note=getNotice();
             if(string.IsNullOrEmpty(note))note=draft.amount>cash?"这笔报价超过了手头的现金。":"";
             if(oldWarning!=note){oldWarning=note;warning.text=note;}
+            if(capitalLeft)RefreshCapitalInk();
             string focused=focusKey();
             foreach(var z in zones)if(z.outline.activeSelf!=(z.key==focused))z.outline.SetActive(z.key==focused);
         }

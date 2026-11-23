@@ -17,11 +17,13 @@ namespace FirstCheque
             public int[] order;
             public int mode, guard, component;
             public bool tested;
+            // Two observations from the last trial the player chose to revise.
+            public int[] previousMinutes, previousStates;
         }
 
         private sealed class Customer
         {
-            public string name, role, scene, good, slow, missed, badMode;
+            public string name, role, pilotGroup, scene, good, slow, missed, badMode;
             public string inspectNote, manualNote, fastNote, partNote, partFault, partRepair;
             public int time, fast, deadline, partTime;
             public bool risk, orderRisk, modeRisk, partPrevents, partCauses;
@@ -29,7 +31,7 @@ namespace FirstCheque
 
         private sealed class Product
         {
-            public string id, company, artifact, document, brief, goal, guardNote, pilot, full;
+            public string id, company, artifact, document, brief, goal, guardNote, full;
             public string founder, reason, measure, schedule, guardResult, modeLabel, guardLabel;
             public string slot, partCost, partDescription;
             public string[] steps, notes, modes, guards, parts;
@@ -50,9 +52,8 @@ namespace FirstCheque
                 artifact = "晚班盘点单",
                 document = "门店交接联",
                 brief = "晚班店员要逐项填完 40 种面包。关店时多数已经卖光，冷柜却容易漏盘。",
-                goal = "冷柜里明明还有三明治，厨房却又送了一箱。看看晚班店员是怎么交单的。",
+                goal = "社区店的阿莲想早点交班，空架填零太慢。商场店的小田多了一个冷柜，漏记一格，明早就要多送六份。你想先帮谁？",
                 guardNote = "再数一遍要花时间，也能把漏记的货补上。",
-                pilot = "先拿两家直营店试一周",
                 full = "所有门店都改用新盘点单",
                 founder = "沈禾",
                 reason = "单子上少记六份，厨房明早就会多送六份。我想先在两家店试一周。",
@@ -77,7 +78,7 @@ namespace FirstCheque
                 {
                     new Customer
                     {
-                        name = "阿莲",
+                        name = "阿莲", pilotGroup = "社区店",
                         role = "社区店　常温货架",
                         scene = "快打烊了，只剩三条吐司，别的架子都空了。",
                         time = 16,
@@ -102,7 +103,7 @@ namespace FirstCheque
                     },
                     new Customer
                     {
-                        name = "小田",
+                        name = "小田", pilotGroup = "商场店",
                         role = "商场店　独立冷柜",
                         scene = "面包架已空，冷柜里还有六份三明治。",
                         time = 15,
@@ -134,9 +135,8 @@ namespace FirstCheque
                 artifact = "滤芯更换套件",
                 document = "滤座样件与安装折页",
                 brief = "新用户常把半扣合的滤芯当成装好了。熟练用户又抱怨每次换芯都要重复一长串确认。",
-                goal = "第一次换滤芯的住户常常没扣紧就开水阀。看看安装步骤该怎么排。",
+                goal = "周女士第一次换滤芯，怕卡扣没锁牢。老段一天要跑好几户，手上这台还是旧滤座。你想先让谁用顺手？",
                 guardNote = "轻轻回拉滤芯，能试出卡扣有没有锁紧。",
-                pilot = "在两家维修站由师傅陪同试装",
                 full = "推广到全部授权维修站",
                 founder = "梁屿",
                 reason = "住户要能自己换好，老师傅也得能用。先在维修站试，等这两边都放心了再推。",
@@ -161,7 +161,7 @@ namespace FirstCheque
                 {
                     new Customer
                     {
-                        name = "周女士",
+                        name = "周女士", pilotGroup = "新手住户",
                         role = "住户　首次换芯",
                         scene = "第一次自己换芯，旋到第一个阻力点就想松手。",
                         time = 13,
@@ -169,14 +169,14 @@ namespace FirstCheque
                         deadline = 13,
                         risk = true,
                         orderRisk = true,
-                        modeRisk = false,
+                        modeRisk = true,
                         good = "两条刻线对齐了。她打开水阀，接口一滴水也没漏。",
                         slow = "滤芯锁牢了，她仍旧来回拉了几次才敢开水。",
                         missed = "她以为已经拧紧了，一开水阀，接口就往外渗水。",
-                        badMode = "用户没能找到锁定位置。",
+                        badMode = "图里两条线对齐了，她以为装好了。卡扣还没扣到底，一开水就漏。",
                         inspectNote = "找到滤座上的刻线，知道卡扣要旋到哪里。",
                         manualNote = "读了两遍说明，在第一个阻力点停下来。",
-                        fastNote = "照着图，在滤座上找到了对应的刻线。",
+                        fastNote = "照着图找到两条刻线，她没再多拧半圈听锁扣声。",
                         partNote = "没拧到底，水就出不来。她再拧半圈，听见咔哒一声才出了水。",
                         partFault = "",
                         partRepair = "",
@@ -186,7 +186,7 @@ namespace FirstCheque
                     },
                     new Customer
                     {
-                        name = "老段",
+                        name = "老段", pilotGroup = "维修师傅",
                         role = "物业师傅　熟练换芯",
                         scene = "这户是早期滤座，他已换过七次，今天还要跑下一户。",
                         time = 10,
@@ -218,9 +218,8 @@ namespace FirstCheque
                 artifact = "第一堂课报名页",
                 document = "招生站点预览",
                 brief = "不少学员付款后才发现晚班满了。招生说报名很热，老师却看到第一堂课有空椅子。",
-                goal = "有学员交了钱才发现晚班没座。把报名的步骤重新排一排。",
+                goal = "轮班学员许宁只能等周二晚的空位。陆齐能灵活选班，希望赶紧报名。你想先照顾哪一种人？",
                 guardNote = "交钱前和学员再核对一次，看看这个时间能不能来。",
-                pilot = "先在两个校区开放报名",
                 full = "所有校区都改用新报名办法",
                 founder = "唐蕙",
                 reason = "钱交了，人却来不了，到时还得找前台退费。我想先在两个校区试试。",
@@ -245,7 +244,7 @@ namespace FirstCheque
                 {
                     new Customer
                     {
-                        name = "许宁",
+                        name = "许宁", pilotGroup = "轮班学员",
                         role = "轮班护士　仅周二晚有空",
                         scene = "周二晚班刚满，她愿意候补，但不能去白天的班。",
                         time = 8,
@@ -270,7 +269,7 @@ namespace FirstCheque
                     },
                     new Customer
                     {
-                        name = "陆齐",
+                        name = "陆齐", pilotGroup = "灵活班学员",
                         role = "应届生　时间灵活",
                         scene = "这周都有空，希望尽快报上最早开课的班。",
                         time = 8,
@@ -302,6 +301,7 @@ namespace FirstCheque
         {
             public Customer user;
             public int minutes;
+            public int State => error ? 2 : delayed ? 1 : 0;
             public bool error, delayed;
             public string detail, partNote;
             public List<string> trail = new List<string>();
@@ -311,7 +311,9 @@ namespace FirstCheque
         {
             public Observation[] before, after;
             public int errors, saved, score;
+            public int[] pilotScores;
             public bool changed, canRollout;
+            public bool CanPilot(int group) => changed && !after[group].error;
         }
 
         private static Draft Baseline(Product p)
@@ -379,12 +381,22 @@ namespace FirstCheque
             int delayed = r.after.Count(a => a.delayed);
             r.score = Mathf.Clamp(Mathf.RoundToInt(76 - r.errors * 26 - delayed * 4 + r.saved * .95f -
                 d.component * p.marginPenalty), 0, 100);
+            r.pilotScores = new int[r.after.Length];
+            for (int i=0;i<r.after.Length;i++)
+            {
+                var now=r.after[i];
+                var before=r.before[i];
+                int saved=before.minutes-now.minutes;
+                r.pilotScores[i]=Mathf.Clamp(70 + saved*2 + (before.error && !now.error ? 8:0)
+                    - (now.error ? 40:0) - (now.delayed ? 10:0) - d.component*p.marginPenalty, 0,100);
+            }
             r.canRollout = r.changed && r.errors == 0 && delayed < p.people.Length;
             return r;
         }
 
         public static int SelfTest()
         {
+            CheckSchoolForms();
             foreach (var p in Products.Values)
             {
                 var d = Baseline(p);
@@ -395,10 +407,29 @@ namespace FirstCheque
                 var swapped = Test(p, d);
                 if (!swapped.changed || swapped.canRollout || !swapped.after[1].error)
                     throw new InvalidOperationException(p.id + " compatibility");
+                if(!swapped.CanPilot(0) || swapped.CanPilot(1) || swapped.pilotScores[0]<=swapped.pilotScores[1])
+                    throw new InvalidOperationException(p.id + " targeted part trial");
+                var fast=Baseline(p);
+                fast.mode=1;
+                var fastResult=Test(p,fast);
+                int preferred=p.id=="night"?0:1;
+                if(fastResult.pilotScores[preferred]<=fastResult.pilotScores[1-preferred])
+                    throw new InvalidOperationException(p.id + " targeted shortcut trial");
+                var lean=Baseline(p);
+                lean.order=new[]{0,1,2}; lean.mode=1; lean.guard=1;
+                var simple=Test(p,lean);
+                lean.component=1; lean.guard=p.id=="night"?1:2;
+                var equipped=Test(p,lean);
+                if(!simple.canRollout || !equipped.canRollout ||
+                    equipped.pilotScores[0]<=simple.pilotScores[0] || simple.pilotScores[1]<=equipped.pilotScores[1])
+                    throw new InvalidOperationException(p.id + " hardware tradeoff across both trial groups");
                 d.order = new[] { 0,1,2 }; d.mode = 1; d.guard = 2; d.tested = true;
+                d.previousMinutes=Array.ConvertAll(swapped.after,a=>a.minutes);
+                d.previousStates=Array.ConvertAll(swapped.after,a=>a.State);
                 var recovered = Restore(p, JsonUtility.ToJson(d));
                 var corrected = Test(p, recovered);
-                if (corrected.errors > 0 || !corrected.canRollout || corrected.score <= swapped.score || !recovered.tested)
+                if (corrected.errors > 0 || !corrected.canRollout || corrected.score <= swapped.score || !recovered.tested ||
+                    !recovered.previousMinutes.SequenceEqual(d.previousMinutes) || !recovered.previousStates.SequenceEqual(d.previousStates))
                     throw new InvalidOperationException(p.id + " revision");
             }
             return Products.Count;

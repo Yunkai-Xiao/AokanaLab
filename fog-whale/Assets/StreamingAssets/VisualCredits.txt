@@ -1,0 +1,12 @@
+雾海听鲸 · 图像与字体
+
+封面、海图和三件仪器使用内置 imagegen 创作。海图的岸线、测深线和灯塔取材方向参考 NOAA 历史航海图藏品。
+https://oceanservice.noaa.gov/facts/historicchart.html
+
+航海底片及物种形态图来自 NOAA Fisheries。照片经过等比缩放；形态图经过裁边及单色处理。感谢 NOAA Fisheries。
+座头鲸跃身照片署名 NOAA Fisheries，物种资料与配图 https://www.fisheries.noaa.gov/species/humpback-whale
+抹香鲸群的空中照片署名 NOAA Northeast Fisheries Science Center，物种资料与配图 https://www.fisheries.noaa.gov/species/sperm-whale
+蓝鲸游泳照片署名 NOAA Fisheries，物种资料与配图 https://www.fisheries.noaa.gov/species/blue-whale
+特别底片的摄影署名与下载地址见 RarePhotoCredits.txt。
+
+字体为基于 Noto Serif SC 和 Noto Sans SC 的字形子集，按 SIL Open Font License 1.1 分发，详见同目录许可证。

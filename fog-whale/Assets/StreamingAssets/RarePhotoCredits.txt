@@ -1,0 +1,21 @@
+雾海听鲸 · 精良观测照片
+
+Rare0.jpg · 座头鲸（Megaptera novaeangliae）
+座头鲸从环形气泡网中央浮出。摄影署名为 Christin Khan，NOAA Northeast Fisheries Science Center。游戏将原图等比缩小并编码为 JPEG。
+照片与署名 https://www.fisheries.noaa.gov/species/humpback-whale
+原始图片 https://www.fisheries.noaa.gov/s3/dam-migration-miss/1280_Rk8sd0CKh8ls_0.jpg
+
+Rare1.jpg · 抹香鲸（Physeter macrocephalus）
+水面上的抹香鲸尾鳍。摄影署名为 Kim Shelden，NOAA Alaska Fisheries Science Center。游戏将原图从 PNG 转为 JPEG，保留原始尺寸。
+照片与署名 https://www.fisheries.noaa.gov/species/sperm-whale
+原始图片 https://www.fisheries.noaa.gov/s3/dam-migration-miss/md_wcXNxLENmFy8_0.png
+
+Rare2.jpg · 蓝鲸（Balaenoptera musculus）
+阿拉斯加湾蓝鲸近照，双喷气孔清晰可见。原图署名为 NOAA Fisheries。游戏将原图从 PNG 转为 JPEG，保留原始尺寸。
+照片与署名 https://www.fisheries.noaa.gov/species/blue-whale
+原始图片 https://www.fisheries.noaa.gov/s3/dam-migration-miss/1280_gFtrZinULRN7_0.png
+
+以上为 NOAA Fisheries 的公开图像。各原始图注均署名 NOAA 机构或研究人员。NOAA Fisheries 网站使用政策及原始出处如下。
+https://www.fisheries.noaa.gov/national/about-us/website-policies-and-disclaimers
+
+Courtesy of NOAA Fisheries. No claim to original U.S. Government works.
