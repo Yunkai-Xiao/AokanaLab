@@ -1,0 +1,31 @@
+symbol,global_rank,issuer,market_cap_snapshot
+AAPL,1,Apple Inc.,$2.83 T
+MSFT,2,Microsoft Corporation,$2.36 T
+GOOGL,4,Alphabet Inc.,$1.82 T
+AMZN,5,"Amazon.com, Inc.",$1.65 T
+TSLA,6,"Tesla, Inc.",$1.03 T
+META,7,"Meta Platforms, Inc.",$923.0 B
+BRK-B,8,Berkshire Hathaway Inc.,$711.8 B
+NVDA,9,NVIDIA Corporation,$679.0 B
+JPM,12,JPMorgan Chase & Co.,$494.0 B
+V,13,Visa Inc.,$471.6 B
+JNJ,14,Johnson & Johnson,$457.9 B
+UNH,16,UnitedHealth Group Incorporated,$431.9 B
+HD,17,"The Home Depot, Inc.",$411.0 B
+BAC,19,Bank of America Corporation,$402.5 B
+WMT,20,Walmart Inc.,$401.9 B
+PG,21,The Procter & Gamble Company,$393.8 B
+MA,24,Mastercard Incorporated,$363.2 B
+PFE,27,Pfizer Inc.,$312.8 B
+XOM,29,Exxon Mobil Corporation,$291.6 B
+DIS,30,The Walt Disney Company,$286.9 B
+KO,32,The Coca-Cola Company,$260.6 B
+CSCO,33,"Cisco Systems, Inc.",$257.8 B
+AVGO,34,Broadcom Inc.,$255.6 B
+NKE,38,"NIKE, Inc.",$248.5 B
+LLY,39,Eli Lilly and Company,$248.2 B
+ADBE,40,Adobe Inc.,$243.0 B
+CVX,41,Chevron Corporation,$241.0 B
+PEP,42,"PepsiCo, Inc.",$240.7 B
+ABT,43,Abbott Laboratories,$239.7 B
+NFLX,44,"Netflix, Inc.",$239.7 B
