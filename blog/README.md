@@ -164,7 +164,9 @@ The look is a clear summer sky: wide type, rounded cards, and a light nod to
   with stars.
 - **Mark:** four buoys on a rising course, the last one lit (`components/Buoys.astro`, `public/favicon.svg`).
 - **Home:** `SkyMasthead.astro` builds the sky as one SVG at build time: cumulus made of flat two-tone puffs
-  from a seeded random, flat-bottomed distant clouds, and a contrail that draws itself across four buoys.
+  from a seeded random, and flat-bottomed distant clouds. The contrail that draws itself across four buoys is
+  a second, small SVG that hangs off the corner of the wordmark and scales with its font size, so the two
+  cannot overlap at any window size. It is hidden below 1024px.
   `FeaturedLab.astro` is the card that rises out of the cloud bank. It shows the newest live lab item, with
   its sketch from `components/sketches/` if it has one.
 - **Lists:** posts and notes are whole-row links with a hover highlight (`PostList.astro`). Lab items are

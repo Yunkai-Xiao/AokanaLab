@@ -14,8 +14,7 @@ const { title, caption, wide = false } = Astro.props;
 
 <figure class:list={['demo', { wide }]}>
   <div class="head">
-    <span class="dot" aria-hidden="true"></span>
-    <span class="mono">{title}</span>
+    <span class="name mono">{title}</span>
     <span class="hint mono">interactive</span>
   </div>
   <div class="stage"><slot /></div>
@@ -38,12 +37,29 @@ const { title, caption, wide = false } = Astro.props;
     font-size: 0.75rem;
     color: var(--muted);
   }
-  .dot {
+  /* The dot lives in the label's own left padding, so the text can never sit on it. */
+  .name {
+    position: relative;
+    min-width: 0;
+    padding-left: 1.2rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .name::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 50%;
     width: 0.5rem;
     height: 0.5rem;
+    margin-top: -0.25rem;
     border-radius: 50%;
     background: var(--signal);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 22%, transparent);
+  }
+  .hint {
+    flex: none;
   }
   .hint {
     margin-left: auto;

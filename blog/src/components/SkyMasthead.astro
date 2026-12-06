@@ -41,7 +41,7 @@ function bank(seed: number, y: number, n: number, rMin: number, rMax: number): P
 }
 
 const towers = [
-  tower(11, 1190, 620, 470, 330, 46),
+  tower(11, 1190, 620, 470, 250, 46),
   tower(23, 860, 640, 320, 190, 28),
   tower(37, 230, 650, 360, 150, 26),
 ];
@@ -63,23 +63,23 @@ const stars = Array.from({ length: 70 }, () => ({
 }));
 
 // The contrail: a quadratic curve climbing to the upper right, four buoys on it.
-// It stays inside the middle 1000 units of the scene, which is all a 1024px-wide window shows.
-const P0 = [650, 405], P1 = [970, 315], P2 = [1215, 84];
+// It is drawn in its own small SVG that hangs off the bottom-right corner of the
+// title and scales with the title's font size (144 units = 1em), so it can never
+// run into the wordmark whatever the window size. The corner sits at (90, 230).
+const CW = 500, CH = 380, CORNER = [90, 230], EM = 144;
+const P0 = [0, 355], P1 = [260, 325], P2 = [500, 40];
 const at = (t: number) => [0, 1].map((i) => (1 - t) ** 2 * P0[i] + 2 * (1 - t) * t * P1[i] + t ** 2 * P2[i]);
 const buoys = [0.2, 0.44, 0.68, 0.92].map(at);
 const tip = at(1);
 const trail = `M${P0} Q${P1} ${P2}`;
+const em = (n: number) => `${(n / EM).toFixed(3)}em`;
+const courseBox = `left: calc(100% - ${em(CORNER[0])}); top: calc(100% - ${em(CORNER[1])}); width: ${em(CW)}; height: ${em(CH)};`;
 const f = (n: number) => n.toFixed(1);
 ---
 
 <section class="sky" aria-labelledby="masthead-title">
   <svg class="scene" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
-      <linearGradient id="trail-fade" gradientUnits="userSpaceOnUse" x1={P0[0]} y1={P0[1]} x2={P2[0]} y2={P2[1]}>
-        <stop offset="0" stop-color="#fff" stop-opacity="0" />
-        <stop offset="0.35" stop-color="#fff" stop-opacity="0.7" />
-        <stop offset="1" stop-color="#fff" stop-opacity="1" />
-      </linearGradient>
       {farClouds.map((c, i) => (
         <clipPath id={`far-${i}`}>
           <rect x="-100" y="0" width={W + 200} height={c.base + 10} />
@@ -112,17 +112,6 @@ const f = (n: number) => n.toFixed(1);
       ))}
     </g>
 
-    <g class="course">
-      <path class="trail" d={trail} pathLength="1" />
-      {buoys.map(([x, y], i) => (
-        <g class:list={['buoy', { lit: i === 3 }]} style={`--d: ${0.5 + i * 0.28}s`} transform={`translate(${f(x)} ${f(y)})`}>
-          <circle class="ring" r="11" />
-          <circle class="dot" r="5" />
-        </g>
-      ))}
-      <path class="glint" transform={`translate(${f(tip[0])} ${f(tip[1])})`} d="M0-13 L2.2-2.2 13 0 2.2 2.2 0 13 -2.2 2.2 -13 0 -2.2-2.2Z" />
-    </g>
-
     <g class="cloud">
       {backBank.map((p) => (
         <>
@@ -137,7 +126,31 @@ const f = (n: number) => n.toFixed(1);
   </svg>
 
   <div class="container inner">
-    <h1 id="masthead-title">Aokana<span>Lab</span></h1>
+    <div class="title">
+      <h1 id="masthead-title">Aokana<span>Lab</span></h1>
+      <svg class="course" viewBox={`0 0 ${CW} ${CH}`} style={courseBox} aria-hidden="true">
+        <defs>
+          <linearGradient id="trail-fade" gradientUnits="userSpaceOnUse" x1={P0[0]} y1={P0[1]} x2={P2[0]} y2={P2[1]}>
+            <stop offset="0" stop-color="#fff" stop-opacity="0" />
+            <stop offset="0.35" stop-color="#fff" stop-opacity="0.7" />
+            <stop offset="1" stop-color="#fff" stop-opacity="1" />
+          </linearGradient>
+        </defs>
+        <path class="trail" d={trail} pathLength="1" />
+        {/* The outer group places each buoy; the inner one animates, so it pops in place. */}
+        {buoys.map(([x, y], i) => (
+          <g transform={`translate(${f(x)} ${f(y)})`}>
+            <g class:list={['buoy', { lit: i === 3 }]} style={`--d: ${0.5 + i * 0.28}s`}>
+              <circle class="ring" r="11" />
+              <circle class="dot" r="5" />
+            </g>
+          </g>
+        ))}
+        <g transform={`translate(${f(tip[0])} ${f(tip[1])})`}>
+          <path class="glint" d="M0-13 L2.2-2.2 13 0 2.2 2.2 0 13 -2.2 2.2 -13 0 -2.2-2.2Z" />
+        </g>
+      </svg>
+    </div>
     <p class="lede">{SITE.description}</p>
   </div>
 </section>
@@ -252,7 +265,8 @@ const f = (n: number) => n.toFixed(1);
   }
   .buoy .ring {
     fill: #fff;
-    opacity: 0.9;
+    stroke: rgb(11 91 211 / 0.28);
+    stroke-width: 1;
   }
   .buoy .dot {
     fill: var(--sky-1);
@@ -275,8 +289,19 @@ const f = (n: number) => n.toFixed(1);
     fill: var(--signal);
   }
 
+  /* The wrapper is exactly as wide as the wordmark, so the course can hang off its corner. */
+  .title {
+    position: relative;
+    width: fit-content;
+    font-size: clamp(3.4rem, 10.5vw, 9rem);
+  }
+  .course {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+  }
   h1 {
-    font-size: clamp(3.4rem, 11.5vw, 9rem);
+    font-size: 1em;
     line-height: 0.95;
     letter-spacing: -0.055em;
     margin: 0 0 0 -0.05em;
@@ -301,7 +326,7 @@ const f = (n: number) => n.toFixed(1);
     }
   }
   /* On narrow screens the title fills the sky; the header mark carries the buoys. */
-  @media (max-width: 60rem) {
+  @media (max-width: 63.9rem) {
     .course {
       display: none;
     }
