@@ -4,8 +4,10 @@ export type Post = CollectionEntry<'posts'>;
 export type LabItem = CollectionEntry<'lab'>;
 
 const visible = (e: { data: { draft: boolean } }) => import.meta.env.DEV || !e.data.draft;
-const newestFirst = (a: { data: { date: Date } }, b: { data: { date: Date } }) =>
-  b.data.date.valueOf() - a.data.date.valueOf();
+type Dated = { id: string; data: { date: Date } };
+// Same-timestamp entries fall back to the slug so the order never depends on file-system order.
+const newestFirst = (a: Dated, b: Dated) =>
+  b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id);
 
 export async function getPosts(type?: 'post' | 'note') {
   const all = await getCollection('posts', visible);

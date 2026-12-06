@@ -1,7 +1,7 @@
 ---
 title: Custom pet products mapped for a newcomer
 description: A look at prices, production methods, and unit economics across custom pet product stores. Printed photo goods made on demand in the US look like the practical entry point, and the numbers hold at about $65 and above.
-date: 2026-12-06
+date: 2026-12-06T22:26:00Z
 tags: [ecommerce, dtc, pets]
 ---
 

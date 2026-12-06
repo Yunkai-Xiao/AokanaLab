@@ -1,7 +1,7 @@
 ---
 title: What $100 of Meta ads can and can't tell you
 description: Benchmarks and sample-size arithmetic show that $100 on Meta ads can separate weak creatives and catch broken funnel steps, but cannot prove whether a product is profitable.
-date: 2026-12-06
+date: 2026-12-06T22:27:00Z
 tags: [ecommerce, ads, statistics]
 ---
 

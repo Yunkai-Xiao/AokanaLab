@@ -1,7 +1,7 @@
 ---
 title: Seven notes on starting an online store, checked
 description: I checked seven tools and claims about starting an independent online store. The research tools exist and are cheap, but none report verified sales and they leave out creative, US parcel duty, and fulfilment.
-date: 2026-12-06
+date: 2026-12-06T22:28:00Z
 tags: [ecommerce, dtc, notes]
 ---
 

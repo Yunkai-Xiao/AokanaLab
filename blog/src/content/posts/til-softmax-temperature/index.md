@@ -1,7 +1,7 @@
 ---
 title: Temperature doesn't change which token is most likely
 description: Dividing logits by T keeps their ranking, so greedy decoding ignores temperature entirely.
-date: 2026-12-06
+date: 2026-12-06T18:49:00Z
 type: note
 tags: [llm, til]
 ---

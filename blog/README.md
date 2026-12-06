@@ -35,7 +35,7 @@ Front matter fields for posts and notes:
 |---|---|---|
 | `title` | yes | |
 | `description` | yes | One or two sentences. Shown in lists, search results and link previews. |
-| `date` | yes | `YYYY-MM-DD` |
+| `date` | yes | `YYYY-MM-DD`, or a UTC timestamp such as `2026-12-06T22:28:00Z`. Lists sort newest first, so same-day entries need the time to order correctly |
 | `type` | no | `post` (default) or `note` |
 | `tags` | no | `[llm, til]` |
 | `updated` | no | Date of a meaningful revision |

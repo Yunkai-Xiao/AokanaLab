@@ -29,7 +29,8 @@ if (!slug) {
   process.exit(1);
 }
 
-const date = new Date().toISOString().slice(0, 10);
+// Full UTC timestamp, so entries published on the same day still list newest first.
+const date = new Date().toISOString().slice(0, 19) + 'Z';
 const base = kind === 'lab' ? 'src/content/lab' : 'src/content/posts';
 const dir = path.join(base, slug);
 if (fs.existsSync(dir)) {
