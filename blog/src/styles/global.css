@@ -1,5 +1,6 @@
-@import '@fontsource/instrument-serif/400.css';
-@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource/sora/300.css';
+@import '@fontsource/sora/600.css';
+@import '@fontsource/sora/700.css';
 @import '@fontsource/geist/400.css';
 @import '@fontsource/geist/500.css';
 @import '@fontsource/geist/600.css';
@@ -7,64 +8,78 @@
 @import '@fontsource/geist-mono/500.css';
 
 /* ---------- Tokens ----------
-   蒼 — a summer sky over the sea. Ink navy for text, cerulean for links,
+   蒼 — a high-summer sky. Saturated blue, white cloud, ink text,
    and one warm signal colour (an FC buoy) used sparingly. */
 :root {
-  --bg: #f6f9fc;
+  --bg: #f6f9fd;
   --surface: #ffffff;
-  --surface-2: #ecf2f8;
-  --text: #0d1b2e;
-  --muted: #475870;
-  --faint: #617186;
-  --border: #d9e3ed;
-  --rule: #0d1b2e;
-  --accent: #2a8fe0;
-  --accent-soft: #dcecfb;
-  --accent-text: #1566ad;
+  --surface-2: #edf3fa;
+  --text: #0b1a30;
+  --muted: #47586f;
+  --faint: #64748b;
+  --border: #dde6f0;
+  --accent: #1673e6;
+  --accent-soft: #e3effd;
+  --accent-text: #0f5fc7;
   --signal: #ff6a3d;
-  --signal-text: #cf4518;
-  --code-bg: #eef3f8;
+  --signal-text: #c9431a;
+  --code-bg: #f0f5fb;
+  --shadow: 0 1px 2px rgb(15 60 130 / 0.05), 0 14px 34px -14px rgb(15 60 130 / 0.2);
+  --shadow-lg: 0 2px 4px rgb(15 60 130 / 0.05), 0 28px 60px -24px rgb(15 60 130 / 0.3);
 
-  /* Sky used by the home masthead and the wash at the top of articles. */
-  --sky-1: #6fb8f2;
-  --sky-2: #a9d6f8;
-  --sky-3: #dceffd;
-  --cloud: #ffffff;
+  /* The sky, top to horizon, and the clouds in it. */
+  --sky-0: #0b5bd3;
+  --sky-1: #1c7dec;
+  --sky-2: #55aeff;
+  --sky-3: #b9dfff;
+  --cloud-hi: #ffffff;
+  --cloud-lo: #cfe5fb;
+  --cloud-far: #9fd0ff;
 
-  --font-display: 'Instrument Serif', 'Yu Mincho', 'Hiragino Mincho ProN', 'Songti SC', 'Noto Serif CJK SC', serif;
+  --font-display: 'Sora', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans',
+    'Microsoft YaHei', sans-serif;
   --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
     sans-serif;
   --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  --font-mincho: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Songti SC', 'Noto Serif CJK JP', serif;
 
   --measure: 42rem;
-  --wide: 72rem;
-  --rail: 10.5rem;
-  --radius: 2px;
+  --wide: 70rem;
+  --r-sm: 8px;
+  --r: 14px;
+  --r-lg: 24px;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --bg: #07101d;
-  --surface: #0b1727;
-  --surface-2: #102035;
-  --text: #e4ecf5;
-  --muted: #9aaec5;
-  --faint: #869ab1;
-  --border: #1b2c42;
-  --rule: #2d4663;
-  --accent: #5cb3ff;
-  --accent-soft: #10284a;
-  --accent-text: #7ec4ff;
+  --bg: #060d19;
+  --surface: #0c1626;
+  --surface-2: #122036;
+  --text: #e6edf6;
+  --muted: #9db0c8;
+  --faint: #8094ae;
+  --border: #1c2b41;
+  --accent: #4da3ff;
+  --accent-soft: #0f2748;
+  --accent-text: #7dbcff;
   --signal: #ff7a52;
   --signal-text: #ff9470;
-  --code-bg: #0a1524;
+  --code-bg: #0a1322;
+  --shadow: 0 0 0 1px rgb(255 255 255 / 0.02), 0 16px 40px -16px rgb(0 0 0 / 0.7);
+  --shadow-lg: 0 0 0 1px rgb(255 255 255 / 0.03), 0 30px 70px -24px rgb(0 0 0 / 0.8);
 
-  --sky-1: #050c18;
-  --sky-2: #0c2140;
-  --sky-3: #1c4373;
-  --cloud: #9db8d8;
+  --sky-0: #020617;
+  --sky-1: #06163a;
+  --sky-2: #0d2b62;
+  --sky-3: #1b4486;
+  --cloud-hi: #223d6c;
+  --cloud-lo: #14294d;
+  --cloud-far: #133064;
   color-scheme: dark;
+}
+
+/* Pages cross-fade into each other where the browser supports it. */
+@view-transition {
+  navigation: auto;
 }
 
 /* ---------- Base ---------- */
@@ -76,7 +91,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 5.5rem;
 }
 body {
   margin: 0;
@@ -89,7 +104,6 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-feature-settings: 'ss01', 'cv11';
 }
 main {
   flex: 1;
@@ -97,14 +111,13 @@ main {
 a {
   color: var(--accent-text);
   text-decoration-line: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
   transition: text-decoration-color 0.12s, color 0.12s;
 }
 a:hover {
-  color: var(--text);
-  text-decoration-color: var(--signal);
+  text-decoration-color: currentColor;
 }
 img,
 svg,
@@ -113,12 +126,12 @@ video {
   height: auto;
 }
 ::selection {
-  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
 }
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: var(--radius);
+  border-radius: var(--r-sm);
 }
 
 .container {
@@ -133,28 +146,30 @@ video {
 .mono {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
 }
 .muted {
   color: var(--muted);
 }
+/* Wide-tracked small caps label. Used sparingly: hero, page heads, footer. */
 .eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-display);
   font-size: 0.72rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--faint);
-  margin: 0 0 0.9rem;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2em;
+  color: var(--accent-text);
+  margin: 0 0 1rem;
 }
+
 /* Skip link: hidden until focused from the keyboard. */
 .skip {
   position: fixed;
   top: 0.5rem;
   left: 0.5rem;
-  z-index: 11;
-  padding: 0.5rem 0.8rem;
+  z-index: 30;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
   background: var(--text);
   color: var(--bg);
   font-size: 0.9rem;
@@ -188,135 +203,146 @@ h1,
 h2,
 h3,
 h4 {
-  line-height: 1.2;
+  font-family: var(--font-display);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   text-wrap: balance;
 }
-h1,
-h2,
-.display {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.05;
-}
-.display em,
-h1 em,
-h2 em {
-  font-style: italic;
+h1 {
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
 
 /* ---------- Page scaffolding ---------- */
-/* Asymmetric editorial grid: a narrow label rail on the left, content on the right. */
-.ledger {
-  display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  column-gap: 2.5rem;
-  border-top: 1px solid var(--rule);
-  padding-top: 1.1rem;
-  margin-top: 4rem;
+.section {
+  margin-top: 4.25rem;
 }
-.ledger:first-child {
-  margin-top: 0;
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
-.ledger > .rail {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.sec-head h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.sec-head .count {
   color: var(--faint);
-  line-height: 1.5;
-  padding-top: 0.35rem;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1rem;
+  letter-spacing: 0;
+  margin-left: 0.5rem;
 }
-.ledger > .rail b {
-  display: block;
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.92rem;
   font-weight: 500;
-  color: var(--text);
-}
-.ledger > .rail a {
-  display: inline-block;
-  margin-top: 0.8rem;
-  color: var(--muted);
   text-decoration: none;
+  white-space: nowrap;
 }
-.ledger > .rail a:hover {
-  color: var(--text);
+.more::after {
+  content: '→';
+  transition: translate 0.15s;
 }
-@media (max-width: 48rem) {
-  .ledger {
-    grid-template-columns: 1fr;
-    row-gap: 0.6rem;
-  }
-  .ledger > .rail {
-    display: flex;
-    gap: 0.8rem;
-    align-items: baseline;
-    padding-bottom: 0.5rem;
-    margin-bottom: 0.6rem;
-    border-bottom: 1px solid var(--border);
-  }
-  .ledger > .rail a {
-    margin-left: auto;
-  }
-  .ledger > .rail b {
-    display: inline;
-  }
-  .ledger > .rail a {
-    margin-top: 0;
-  }
+.more:hover::after {
+  translate: 3px 0;
 }
 
 .page-head {
-  padding: 4.5rem 0 2.5rem;
+  padding: 4.5rem 0 2.75rem;
 }
 .page-head h1 {
-  font-size: clamp(3rem, 8vw, 4.75rem);
+  font-size: clamp(2.6rem, 7vw, 4.25rem);
+  line-height: 1.02;
   margin: 0;
 }
 .page-head .lede {
   max-width: 36rem;
   color: var(--muted);
-  font-size: 1.08rem;
-  margin: 1rem 0 0;
+  font-size: 1.1rem;
+  margin: 1.1rem 0 0;
 }
 
 /* ---------- Small parts ---------- */
 .tag {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0.38rem 0.65rem;
+  border-radius: 999px;
+  background: var(--surface-2);
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
-}
-.tag::before {
-  content: '#';
-  color: var(--faint);
+  transition: background-color 0.12s, color 0.12s;
 }
 a.tag:hover {
+  background: var(--accent-soft);
   color: var(--accent-text);
 }
 .badge {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 0.25rem 0.4rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
+  letter-spacing: 0.02em;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-2);
   color: var(--muted);
   vertical-align: 0.15em;
+  white-space: nowrap;
 }
 .badge.live {
-  border-color: color-mix(in srgb, var(--signal) 55%, transparent);
+  background: color-mix(in srgb, var(--signal) 14%, var(--surface));
   color: var(--signal-text);
 }
+.badge.live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+}
 
-/* The Four Rhythm mark: four buoys on a course, the last one lit. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.2rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: translate 0.15s, background-color 0.15s;
+}
+.btn:hover {
+  translate: 0 -1px;
+  background: color-mix(in srgb, var(--accent) 88%, #000);
+}
+.btn .arrow {
+  transition: translate 0.15s;
+}
+.btn:hover .arrow {
+  translate: 3px 0;
+}
+:root[data-theme='dark'] .btn {
+  color: #04101f;
+}
+
+/* The mark: four buoys on a rising course (Four Rhythm), the last one lit. */
 .buoys {
   display: inline-block;
   vertical-align: middle;
@@ -343,11 +369,12 @@ a.tag:hover {
   margin-bottom: 0;
 }
 .prose h2 {
-  font-size: 2.1rem;
-  margin: 2.2em 0 0.5em;
+  font-size: 1.7rem;
+  margin: 2.4em 0 0.6em;
 }
 .prose h3 {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
   margin: 2em 0 0.5em;
 }
 .prose h2 + *,
@@ -362,20 +389,14 @@ a.tag:hover {
   padding-left: 1.3em;
 }
 .prose li::marker {
-  color: var(--faint);
-}
-.prose ol > li::marker {
-  font-family: var(--font-mono);
-  font-size: 0.85em;
+  color: var(--accent);
 }
 .prose blockquote {
   margin-left: 0;
   margin-right: 0;
-  padding: 0.1em 0 0.1em 1.2em;
-  border-left: 2px solid var(--accent);
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  line-height: 1.4;
+  padding: 0.9em 1.2em;
+  border-radius: var(--r);
+  background: var(--accent-soft);
   color: var(--text);
 }
 .prose blockquote p {
@@ -386,32 +407,20 @@ a.tag:hover {
   height: 1px;
   background: var(--border);
   margin: 3em 0;
-  overflow: visible;
-  text-align: center;
-}
-.prose hr::after {
-  content: '· · · ·';
-  position: relative;
-  top: -0.85em;
-  padding: 0 0.8em;
-  background: var(--bg);
-  color: var(--accent);
-  font-family: var(--font-mono);
-  letter-spacing: 0.3em;
 }
 .prose img {
   display: block;
-  border-radius: var(--radius);
+  border-radius: var(--r);
   border: 1px solid var(--border);
 }
 .prose figure {
   margin: 2.2em 0;
 }
 .prose figcaption {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--muted);
   margin-top: 0.7em;
-  font-family: var(--font-mono);
+  text-align: center;
 }
 .prose table {
   width: 100%;
@@ -419,20 +428,16 @@ a.tag:hover {
   font-size: 0.95rem;
   display: block;
   overflow-x: auto;
-  border-top: 1px solid var(--rule);
 }
 .prose th,
 .prose td {
   border-bottom: 1px solid var(--border);
-  padding: 0.55em 0.8em 0.55em 0;
+  padding: 0.6em 0.9em 0.6em 0;
   text-align: left;
 }
 .prose th {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 .prose :not(pre) > code {
@@ -440,17 +445,16 @@ a.tag:hover {
   font-size: 0.86em;
   background: var(--code-bg);
   border: 1px solid var(--border);
-  padding: 0.08em 0.3em;
-  border-radius: var(--radius);
+  padding: 0.1em 0.38em;
+  border-radius: 6px;
 }
 .prose pre {
   font-family: var(--font-mono);
   font-size: 0.84rem;
   line-height: 1.65;
-  padding: 1rem 1.2rem;
-  border-radius: var(--radius);
+  padding: 1.1rem 1.3rem;
+  border-radius: var(--r);
   border: 1px solid var(--border);
-  border-left: 2px solid var(--accent);
   background: var(--code-bg) !important;
   overflow-x: auto;
 }
@@ -490,6 +494,9 @@ a.tag:hover {
   .container {
     padding: 0 1.15rem;
   }
+  .section {
+    margin-top: 3.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -498,5 +505,8 @@ a.tag:hover {
   *::after {
     transition: none !important;
     animation: none !important;
+  }
+  @view-transition {
+    navigation: none;
   }
 }

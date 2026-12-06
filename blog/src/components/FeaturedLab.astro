@@ -12,15 +12,14 @@ const Sketch = sketches[item.id] as any;
 
 <article class:list={['feature', { 'has-sketch': Sketch }]}>
   <div class="text">
-    <p class="kicker mono">
-      <span class={`badge ${d.status}`}>{d.status === 'live' ? 'try it' : d.status}</span>
-      <span>Runs in your browser</span>
+    <p class="kicker">
+      <span class={`badge ${d.status}`}>{d.status === 'live' ? 'Live demo' : d.status}</span>
     </p>
     <h2><a href={`/lab/${item.id}/`}>{d.title}</a></h2>
     <p class="desc">{d.description}</p>
     <p class="actions">
-      <a class="go" href={`/lab/${item.id}/`}>Open the playground <span aria-hidden="true">→</span></a>
-      {d.post && <a href={`/posts/${d.post}/`}>Read the write-up</a>}
+      <a class="btn" href={`/lab/${item.id}/`}>Open the playground <span class="arrow" aria-hidden="true">→</span></a>
+      {d.post && <a class="more" href={`/posts/${d.post}/`}>Read the write-up</a>}
     </p>
   </div>
   {Sketch && (
@@ -35,22 +34,28 @@ const Sketch = sketches[item.id] as any;
     display: grid;
     gap: 2.5rem;
     align-items: center;
+    padding: 2.75rem;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
   }
   .feature.has-sketch {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
   .kicker {
     display: flex;
-    gap: 0.8rem;
+    gap: 0.7rem;
     align-items: center;
-    margin: 0 0 1rem;
-    font-size: 0.72rem;
+    margin: 0 0 1.1rem;
+    font-size: 0.85rem;
     color: var(--faint);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
   }
   h2 {
-    font-size: clamp(2.4rem, 4.5vw, 3.4rem);
+    font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    font-weight: 700;
     margin: 0;
   }
   h2 a {
@@ -58,58 +63,33 @@ const Sketch = sketches[item.id] as any;
     text-decoration: none;
   }
   h2 a:hover {
-    text-decoration: underline 1px var(--signal);
-    text-underline-offset: 6px;
+    color: var(--accent-text);
   }
   .desc {
     color: var(--muted);
     margin: 1rem 0 0;
-    max-width: 30rem;
+    max-width: 28rem;
   }
   .actions {
     display: flex;
     gap: 1.4rem;
-    align-items: baseline;
-    flex-wrap: wrap;
-    margin: 1.6rem 0 0;
-    font-size: 0.95rem;
-  }
-  .go {
-    display: inline-flex;
-    gap: 0.5rem;
     align-items: center;
-    padding: 0.65rem 1.05rem;
-    background: var(--text);
-    color: var(--bg);
-    border-radius: var(--radius);
-    text-decoration: none;
-    font-weight: 500;
-  }
-  .go:hover {
-    color: var(--bg);
-    background: color-mix(in srgb, var(--text) 85%, var(--accent));
-  }
-  :global([data-theme='dark']) .go {
-    background: var(--accent-soft);
-    color: var(--accent-text);
-    box-shadow: inset 0 0 0 1px var(--accent);
-  }
-  :global([data-theme='dark']) .go:hover {
-    background: color-mix(in srgb, var(--accent-soft) 70%, var(--accent));
-    color: var(--text);
-  }
-  .go span {
-    transition: translate 0.15s;
-  }
-  .go:hover span {
-    translate: 3px 0;
+    flex-wrap: wrap;
+    margin: 1.8rem 0 0;
   }
   .figure {
     min-width: 0;
+    padding: 1.5rem 1.6rem 1.2rem;
+    border-radius: var(--r);
+    background: linear-gradient(160deg, var(--accent-soft), var(--surface-2));
   }
   @media (max-width: 56rem) {
     .feature.has-sketch {
       grid-template-columns: 1fr;
+    }
+    .feature {
+      padding: 1.6rem;
+      gap: 1.75rem;
     }
   }
 </style>

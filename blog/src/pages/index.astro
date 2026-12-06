@@ -11,39 +11,44 @@ const notes = (await getPosts('note')).slice(0, 5);
 const lab = await getLab();
 const featured = lab.find((l) => l.data.status === 'live') ?? lab[0];
 const moreLab = lab.filter((l) => l !== featured).slice(0, 3);
-
-let n = 0;
-const no = () => String(++n).padStart(2, '0');
 ---
 
 <Base sky>
   <SkyMasthead />
 
-  <div class="container sections">
+  <div class="container">
     {featured && (
-      <section class="ledger first" aria-labelledby="s-featured">
-        <div class="rail"><span>{no()}</span><b id="s-featured">Featured</b><a href="/lab/">All demos →</a></div>
+      <section class="lift" aria-label="Featured experiment">
         <FeaturedLab item={featured} />
       </section>
     )}
 
     {posts.length > 0 && (
-      <section class="ledger" aria-labelledby="s-log">
-        <div class="rail"><span>{no()}</span><b id="s-log">Logbook</b><a href="/posts/">All posts →</a></div>
+      <section class="section" aria-labelledby="s-writing">
+        <div class="sec-head">
+          <h2 id="s-writing">Latest writing</h2>
+          <a class="more" href="/posts/">All posts</a>
+        </div>
         <PostList posts={posts} />
       </section>
     )}
 
     {notes.length > 0 && (
-      <section class="ledger" aria-labelledby="s-notes">
-        <div class="rail"><span>{no()}</span><b id="s-notes">Today I learned</b><a href="/notes/">All notes →</a></div>
+      <section class="section" aria-labelledby="s-notes">
+        <div class="sec-head">
+          <h2 id="s-notes">Today I learned</h2>
+          <a class="more" href="/notes/">All notes</a>
+        </div>
         <PostList posts={notes} showDescription={false} />
       </section>
     )}
 
     {moreLab.length > 0 && (
-      <section class="ledger" aria-labelledby="s-lab">
-        <div class="rail"><span>{no()}</span><b id="s-lab">From the lab</b><a href="/lab/">All demos →</a></div>
+      <section class="section" aria-labelledby="s-lab">
+        <div class="sec-head">
+          <h2 id="s-lab">More from the lab</h2>
+          <a class="more" href="/lab/">All demos</a>
+        </div>
         <LabGrid items={moreLab} />
       </section>
     )}
@@ -51,18 +56,15 @@ const no = () => String(++n).padStart(2, '0');
 </Base>
 
 <style>
-  .sections {
-    padding-top: 3.5rem;
+  /* The featured card rises out of the cloud bank at the foot of the sky. */
+  .lift {
+    position: relative;
+    z-index: 1;
+    margin-top: -4.5rem;
   }
   @media (max-width: 40rem) {
-    .sections {
-      padding-top: 2rem;
+    .lift {
+      margin-top: -3.5rem;
     }
-  }
-  /* The horizon line of the sky above already rules off the first section. */
-  .ledger.first {
-    border-top: 0;
-    padding-top: 0;
-    margin-top: 0;
   }
 </style>

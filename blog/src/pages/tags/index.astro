@@ -8,17 +8,13 @@ const tags = await getAllTags();
 <Base title="Tags" description="Everything on AokanaLab, by topic.">
   <div class="container">
     <header class="page-head">
-      <p class="eyebrow">Index · {tags.length} topics</p>
+      <p class="eyebrow">Index</p>
       <h1>Tags</h1>
     </header>
-    <ul class="index">
+    <ul class="cloud">
       {tags.map(([t, n]) => (
         <li>
-          <a href={`/tags/${tagSlug(t)}/`}>
-            <span class="name">{t}</span>
-            <span class="leader" aria-hidden="true"></span>
-            <span class="n mono">{String(n).padStart(2, '0')}</span>
-          </a>
+          <a href={`/tags/${tagSlug(t)}/`}><span class="name">#{t}</span><span class="n">{n}</span></a>
         </li>
       ))}
     </ul>
@@ -26,47 +22,47 @@ const tags = await getAllTags();
 </Base>
 
 <style>
-  .index {
+  .cloud {
     list-style: none;
     margin: 0;
     padding: 0;
-    columns: 2 18rem;
-    column-gap: 3rem;
-    border-top: 1px solid var(--rule);
-    padding-top: 0.5rem;
-  }
-  li {
-    break-inside: avoid;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
   }
   a {
-    display: flex;
-    align-items: baseline;
-    gap: 0.6rem;
-    padding: 0.55rem 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.6rem 0.7rem 0.6rem 1.1rem;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
     color: var(--text);
     text-decoration: none;
-    border-bottom: 1px solid var(--border);
+    transition: translate 0.15s, box-shadow 0.15s, border-color 0.15s;
+  }
+  a:hover {
+    translate: 0 -2px;
+    box-shadow: var(--shadow);
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
   }
   .name {
     font-family: var(--font-display);
-    font-size: 1.55rem;
-    line-height: 1.1;
-  }
-  .name::before {
-    content: '#';
-    color: var(--faint);
-    margin-right: 0.05em;
-  }
-  .leader {
-    flex: 1;
+    font-weight: 600;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
   }
   .n {
-    color: var(--muted);
-  }
-  a:hover .name {
+    min-width: 1.6rem;
+    padding: 0.25rem 0.45rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
     color: var(--accent-text);
-  }
-  a:hover .n {
-    color: var(--signal-text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 </style>

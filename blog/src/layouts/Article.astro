@@ -2,7 +2,7 @@
 import 'katex/dist/katex.min.css';
 import Base from './Base.astro';
 import Comments from '@/components/Comments.astro';
-import { formatDate, isoDate, logDate, tagSlug } from '@/lib/content';
+import { formatDate, isoDate, tagSlug } from '@/lib/content';
 
 export interface Props {
   title: string;
@@ -15,8 +15,8 @@ export interface Props {
   kind?: string;
   ogImage?: string;
   commentsTerm?: string;
-  /** Logbook number (001, 002, …) shown next to the kind. */
-  logNo?: string;
+  /** Headings from `render()`, used for the "On this page" list. */
+  headings?: { depth: number; slug: string; text: string }[];
   /** Link to the same article in the other language, if it exists. */
   translation?: { lang: 'en' | 'zh'; href: string };
 }
@@ -33,7 +33,7 @@ const {
   ogImage,
   commentsTerm,
   translation,
-  logNo,
+  headings = [],
 } = Astro.props;
 
 const zh = lang === 'zh';
@@ -43,80 +43,111 @@ const alternates = translation
       { lang: translation.lang === 'zh' ? 'zh-CN' : 'en', href: translation.href },
     ]
   : [];
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = toc.length >= 3;
 ---
 
 <Base {title} {description} {lang} {ogImage} type="article" published={date} {alternates}>
+  <div class="progress" aria-hidden="true"></div>
   <div class="wash" aria-hidden="true"></div>
-  <article class="container article">
-    <header class="head">
-      <p class="kind mono">{logNo && <span class="no">№ {logNo}</span>}{kind ?? (zh ? '文章' : 'Post')}</p>
-      <div class="titles">
-        <h1>{title}</h1>
-        <p class="lede">{description}</p>
-        <slot name="head-extra" />
-      </div>
-    </header>
-
-    <div class="layout">
-      <aside class="meta mono" aria-label={zh ? '文章信息' : 'Article details'}>
-        <dl>
-          <div>
-            <dt>{zh ? '日期' : 'Logged'}</dt>
-            <dd><time datetime={isoDate(date)} title={formatDate(date, lang)}>{logDate(date)}</time></dd>
-          </div>
-          {updated && (
-            <div>
-              <dt>{zh ? '更新' : 'Updated'}</dt>
-              <dd><time datetime={isoDate(updated)}>{logDate(updated)}</time></dd>
-            </div>
-          )}
-          {minutes && (
-            <div>
-              <dt>{zh ? '阅读' : 'Reading'}</dt>
-              <dd>{zh ? `${minutes} 分钟` : `${minutes} min`}</dd>
-            </div>
-          )}
-          {tags.length > 0 && (
-            <div>
-              <dt>{zh ? '标签' : 'Tags'}</dt>
-              <dd class="tags">{tags.map((t) => <a class="tag" href={`/tags/${tagSlug(t)}/`}>{t}</a>)}</dd>
-            </div>
-          )}
-        </dl>
+  <article>
+    <header class="container head">
+      <p class="eyebrow">{kind ?? (zh ? '文章' : 'Post')}</p>
+      <h1>{title}</h1>
+      <p class="lede">{description}</p>
+      <div class="meta">
+        <span class="facts">
+          <time datetime={isoDate(date)}>{formatDate(date, lang)}</time>
+          {minutes && <span>{zh ? `${minutes} 分钟阅读` : `${minutes} min read`}</span>}
+          {updated && <span>{zh ? '更新于 ' : 'Updated '}{formatDate(updated, lang)}</span>}
+        </span>
+        {tags.length > 0 && (
+          <span class="tags">{tags.map((t) => <a class="tag" href={`/tags/${tagSlug(t)}/`}>#{t}</a>)}</span>
+        )}
         {translation && (
           <a class="lang-switch" href={translation.href} hreflang={translation.lang === 'zh' ? 'zh-CN' : 'en'}>
-            {translation.lang === 'zh' ? '阅读中文版 →' : 'Read in English →'}
+            {translation.lang === 'zh' ? '阅读中文版' : 'Read in English'}
           </a>
         )}
-      </aside>
+      </div>
+      <slot name="head-extra" />
+    </header>
 
+    <div class:list={['container', 'layout', { 'with-toc': showToc }]}>
       <div class="main">
         <div class="prose">
           <slot />
         </div>
         <footer class="article-foot">
-          <p class="end mono" aria-hidden="true"><span></span><span></span><span></span><span></span></p>
+          <p class="end" aria-hidden="true"><span></span><span></span><span></span><span></span></p>
           <slot name="foot" />
           {commentsTerm && <Comments term={commentsTerm} {lang} />}
         </footer>
       </div>
+
+      {showToc && (
+        <nav class="toc" aria-label={zh ? '本页目录' : 'On this page'}>
+          <p class="toc-title">{zh ? '本页目录' : 'On this page'}</p>
+          <ol>
+            {toc.map((h) => (
+              <li class:list={[{ sub: h.depth === 3 }]}><a href={`#${h.slug}`}>{h.text}</a></li>
+            ))}
+          </ol>
+        </nav>
+      )}
     </div>
   </article>
 </Base>
 
+<script>
+  // Highlight the section being read in the "On this page" list.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  if (links.length) {
+    const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+    const targets = [...byId.keys()].map((id) => document.getElementById(id)).filter((el) => el !== null);
+    const update = () => {
+      let current = targets[0];
+      for (const el of targets) if (el.getBoundingClientRect().top <= 120) current = el;
+      for (const a of links) a.classList.toggle('active', a === byId.get(current?.id ?? ''));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+</script>
+
 <style>
-  /* A thin band of sky behind the header, fading into the page. */
+  /* Reading progress, driven by the scroll position where the browser supports it. */
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    z-index: 30;
+    background: linear-gradient(90deg, var(--accent), var(--signal));
+    transform-origin: 0 50%;
+    scale: 0 1;
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes grow {
+    to {
+      scale: 1 1;
+    }
+  }
+  @supports not (animation-timeline: scroll()) {
+    .progress {
+      display: none;
+    }
+  }
+
+  /* A band of sky behind the header, fading into the page. */
   .wash {
     position: absolute;
     inset: 0 0 auto;
-    height: 26rem;
+    height: 30rem;
     z-index: -1;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--sky-2) 70%, var(--bg)) 0%,
-      color-mix(in srgb, var(--sky-3) 45%, var(--bg)) 45%,
-      var(--bg) 100%
-    );
+    background:
+      radial-gradient(50% 70% at 85% 0%, color-mix(in srgb, var(--sky-2) 26%, transparent), transparent 70%),
+      linear-gradient(180deg, color-mix(in srgb, var(--sky-2) 24%, var(--bg)) 0%, var(--bg) 100%);
     pointer-events: none;
   }
   :global(body) {
@@ -124,91 +155,131 @@ const alternates = translation
     isolation: isolate;
   }
 
-  .head,
-  .layout {
-    display: grid;
-    grid-template-columns: var(--rail) minmax(0, 1fr);
-    column-gap: 2.5rem;
-  }
   .head {
-    padding: 4.5rem 0 2.5rem;
-    border-bottom: 1px solid var(--rule);
-    margin-bottom: 2.5rem;
-  }
-  .kind {
-    margin: 0.9rem 0 0;
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .kind .no {
-    color: var(--text);
-    margin-right: 0.7rem;
-  }
-  .kind::before {
-    content: '';
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--signal);
-    margin-right: 0.6rem;
-    vertical-align: 0.1em;
+    padding-top: 4.5rem;
+    padding-bottom: 3rem;
   }
   h1 {
-    font-size: clamp(2.6rem, 6vw, 4.4rem);
-    line-height: 1;
+    font-size: clamp(2.3rem, 5.6vw, 3.9rem);
+    line-height: 1.04;
     margin: 0;
-    max-width: 22ch;
+    max-width: 20ch;
   }
   .lede {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     color: var(--muted);
     margin: 1.2rem 0 0;
     line-height: 1.55;
-    max-width: 36rem;
+    max-width: 38rem;
   }
-
   .meta {
-    align-self: start;
-    position: sticky;
-    top: 5.5rem;
-    font-size: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.75rem;
+    font-size: 0.9rem;
+    color: var(--muted);
   }
-  dl {
-    margin: 0;
+  .facts {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-variant-numeric: tabular-nums;
   }
-  dl > div {
-    padding: 0 0 0.75rem;
-  }
-  dt {
+  .facts > * + *::before {
+    content: '·';
+    margin-right: 0.6rem;
     color: var(--faint);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.66rem;
-  }
-  dd {
-    margin: 0.15rem 0 0;
-    color: var(--text);
   }
   .tags {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .tags .tag {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border);
   }
   .lang-switch {
-    display: inline-block;
-    margin-top: 0.4rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.75rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1;
     text-decoration: none;
-    font-size: 0.8rem;
+  }
+  .lang-switch::after {
+    content: '→';
+  }
+  .lang-switch:hover {
+    background: var(--accent-soft);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 4rem;
+    align-items: start;
   }
   .main {
     container-type: inline-size;
     min-width: 0;
+    max-width: 50rem;
   }
+  .toc {
+    display: none;
+  }
+  @media (min-width: 68rem) {
+    .layout.with-toc {
+      grid-template-columns: minmax(0, 1fr) 13.5rem;
+    }
+    .toc {
+      display: block;
+      position: sticky;
+      top: 6rem;
+      font-size: 0.88rem;
+    }
+  }
+  .toc-title {
+    margin: 0 0 0.8rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--text);
+  }
+  .toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--border);
+  }
+  .toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.3rem 0 0.3rem 0.9rem;
+    border-left: 2px solid transparent;
+    color: var(--muted);
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .toc .sub a {
+    padding-left: 1.7rem;
+    font-size: 0.84rem;
+  }
+  .toc a:hover {
+    color: var(--text);
+  }
+  .toc a:global(.active) {
+    font-weight: 600;
+    color: var(--accent-text);
+    border-left-color: var(--accent);
+  }
+
   .article-foot {
     max-width: var(--measure);
     margin-top: 3.5rem;
@@ -219,8 +290,8 @@ const alternates = translation
     margin: 0 0 2.5rem;
   }
   .end span {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--accent);
   }
@@ -230,52 +301,8 @@ const alternates = translation
 
   @media (max-width: 40rem) {
     .head {
-      padding: 2rem 0 1.5rem;
-      margin-bottom: 1.25rem;
-    }
-    .meta {
-      margin-bottom: 1.25rem !important;
-    }
-    .prose > :global(:first-child) {
-      margin-top: 0;
-    }
-  }
-  @media (max-width: 64rem) {
-    .head,
-    .layout {
-      grid-template-columns: 1fr;
-    }
-    .head {
-      border-bottom: 0;
-      margin-bottom: 0;
-      padding-bottom: 1.5rem;
-    }
-    .kind {
-      margin: 0 0 1rem;
-    }
-    .meta {
-      position: static;
-      margin-bottom: 2rem;
-      padding: 0.85rem 0 1rem;
-      border-top: 1px solid var(--rule);
-      border-bottom: 1px solid var(--border);
-    }
-    dl {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem 1.8rem;
-    }
-    dl > div {
-      padding: 0;
-    }
-    .tags {
-      flex-direction: row;
-      gap: 0.7rem;
-    }
-    .lang-switch {
-      border-top: 0;
-      padding-top: 0;
-      margin-top: 0.8rem;
+      padding-top: 2.5rem;
+      padding-bottom: 2rem;
     }
   }
 </style>

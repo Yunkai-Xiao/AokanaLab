@@ -9,20 +9,11 @@ const notes = await getPosts('note');
 <Base title="Notes" description="Short notes on things I learned, one day at a time.">
   <div class="container">
     <header class="page-head">
-      <p class="eyebrow">Today I learned · {notes.length} {notes.length === 1 ? 'note' : 'notes'}</p>
+      <p class="eyebrow">Today I learned</p>
       <h1>Notes</h1>
       <p class="lede">Small, quick and unpolished on purpose.</p>
     </header>
-    <section class="ledger">
-      <div class="rail"><b>All notes</b><span>newest first</span></div>
-      <PostList posts={notes} />
-    </section>
+    <PostList posts={notes} />
     {notes.length === 0 && <p class="muted">Nothing here yet.</p>}
   </div>
 </Base>
-
-<style>
-  .ledger {
-    margin-top: 0;
-  }
-</style>

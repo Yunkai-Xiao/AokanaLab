@@ -48,12 +48,3 @@ export function formatDate(date: Date, lang: 'en' | 'zh' = 'en') {
 }
 
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
-
-/** Compact logbook date: 2026.12.06 */
-export const logDate = (d: Date) => isoDate(d).replaceAll('-', '.');
-
-/** Logbook number for every post and note, counting up from the oldest (001, 002, …). */
-export async function getLogNumbers() {
-  const all = (await getPosts()).slice().reverse();
-  return new Map(all.map((p, i) => [p.id, String(i + 1).padStart(3, '0')]));
-}

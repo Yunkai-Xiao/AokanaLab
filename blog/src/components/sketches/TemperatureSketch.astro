@@ -12,7 +12,7 @@ const panels = [
   { T: 0.5, p: softmax(0.5) },
   { T: 1.6, p: softmax(1.6) },
 ];
-const W = 220, H = 120, gap = 4;
+const W = 220, H = 120, gap = 5;
 const bw = (W - gap * (tokens.length - 1)) / tokens.length;
 ---
 
@@ -20,43 +20,38 @@ const bw = (W - gap * (tokens.length - 1)) / tokens.length;
   <div class="panels">
     {panels.map(({ T, p }) => (
       <div class="panel">
-        <p class="mono label">T = {T.toFixed(1)}</p>
+        <p class="label">T = {T.toFixed(1)}</p>
         <svg viewBox={`0 0 ${W} ${H + 18}`} role="img" aria-label={`Token probabilities at temperature ${T}: top token ${(p[0] * 100).toFixed(0)}%`}>
-          <line x1="0" x2={W} y1={H} y2={H} class="base" />
           {p.map((v, i) => {
-            const h = Math.max(1.5, v * H);
+            const h = Math.max(2.5, v * H);
             return (
               <g>
-                <rect x={i * (bw + gap)} y={H - h} width={bw} height={h} class:list={{ top: i === 0 }} />
+                <rect x={i * (bw + gap)} y={H - h} width={bw} height={h} rx="3" class:list={{ top: i === 0 }} />
                 {i === 0 && (
-                  <text x={i * (bw + gap)} y={H - h - 6} class="val">{(v * 100).toFixed(0)}%</text>
+                  <text x={bw + gap} y={H - h + 11} class="val">{(v * 100).toFixed(0)}%</text>
                 )}
               </g>
             );
           })}
           {tokens.map((t, i) => (
-            <text x={i * (bw + gap) + bw / 2} y={H + 13} class="tok" text-anchor="middle">{t}</text>
+            <text x={i * (bw + gap) + bw / 2} y={H + 14} class="tok" text-anchor="middle">{t}</text>
           ))}
         </svg>
       </div>
     ))}
   </div>
-  <figcaption class="mono">Same logits, two temperatures. Low T sharpens, high T flattens.</figcaption>
+  <figcaption>Same logits, two temperatures. Low T sharpens, high T flattens.</figcaption>
 </figure>
 
 <style>
   .sketch {
     container-type: inline-size;
     margin: 0;
-    padding: 1.1rem 1.2rem 0.9rem;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    border-radius: var(--radius);
   }
   .panels {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.4rem;
+    gap: 1.6rem;
   }
   @container (max-width: 19rem) {
     .panels {
@@ -64,9 +59,15 @@ const bw = (W - gap * (tokens.length - 1)) / tokens.length;
     }
   }
   .label {
-    margin: 0 0 0.4rem;
+    display: inline-block;
+    margin: 0 0 0.7rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    background: var(--surface);
+    font-family: var(--font-mono);
     font-size: 0.72rem;
-    color: var(--muted);
+    line-height: 1;
+    color: var(--text);
   }
   svg {
     display: block;
@@ -75,30 +76,26 @@ const bw = (W - gap * (tokens.length - 1)) / tokens.length;
     overflow: visible;
   }
   rect {
-    fill: color-mix(in srgb, var(--accent) 55%, var(--surface));
+    fill: color-mix(in srgb, var(--accent) 38%, transparent);
   }
   rect.top {
     fill: var(--accent);
   }
-  .base {
-    stroke: var(--rule);
-    stroke-width: 1;
-  }
   .tok {
     font-family: var(--font-mono);
-    font-size: 9.5px;
-    fill: var(--faint);
+    font-size: 9px;
+    fill: var(--muted);
   }
   .val {
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
     fill: var(--text);
   }
   figcaption {
-    margin-top: 0.8rem;
-    padding-top: 0.6rem;
-    border-top: 1px solid var(--border);
-    font-size: 0.7rem;
-    color: var(--faint);
+    margin-top: 0.9rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--muted);
   }
 </style>

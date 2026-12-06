@@ -154,20 +154,27 @@ cookies or a consent banner.
 
 ## Design
 
-The look is a "flight log" under a summer sky, with a light nod to *Aokana: Four Rhythms Across the Blue*.
-No art or logos from the game are used.
+The look is a clear summer sky: wide type, rounded cards, and a light nod to
+*Aokana: Four Rhythms Across the Blue*. No art or logos from the game are used.
 
-- **Type:** Instrument Serif for headings, Geist for body text, Geist Mono for dates and metadata.
-  Chinese and Japanese text falls back to the system fonts.
-- **Colour:** ink navy text, cerulean links, and one coral signal accent (`--signal`) for small highlights:
-  the current page, the lit buoy, and hover underlines. Dark mode is a night sky.
+- **Type:** Sora (a wide geometric sans) for headings and the wordmark, Geist for body text, Geist Mono for
+  code. Chinese and Japanese text falls back to the system fonts.
+- **Colour:** deep navy text on a pale sky background, one blue accent, and one coral signal colour
+  (`--signal`) for small highlights such as the lit buoy and the "Live demo" dot. Dark mode is a night sky
+  with stars.
 - **Mark:** four buoys on a rising course, the last one lit (`components/Buoys.astro`, `public/favicon.svg`).
-- **Layout:** sections use a `.ledger` grid with a narrow label rail on the left. Posts and notes are numbered
-  logbook rows (`001`, `002`, …) counted from the oldest.
-- **Home:** `SkyMasthead.astro` draws the static sky. `FeaturedLab.astro` shows the newest live lab item, with
+- **Home:** `SkyMasthead.astro` builds the sky as one SVG at build time: cumulus made of flat two-tone puffs
+  from a seeded random, flat-bottomed distant clouds, and a contrail that draws itself across four buoys.
+  `FeaturedLab.astro` is the card that rises out of the cloud bank. It shows the newest live lab item, with
   its sketch from `components/sketches/` if it has one.
+- **Lists:** posts and notes are whole-row links with a hover highlight (`PostList.astro`). Lab items are
+  cards (`LabGrid.astro`).
+- **Articles:** `layouts/Article.astro` adds a sticky "On this page" list on wide screens when a page has
+  three or more headings, a scroll progress bar, and page-to-page view transitions. All three are CSS-first
+  and degrade to nothing in browsers that lack them.
+- **Share images:** `pages/og/[...slug].png.ts` renders the same sky and wordmark for each page.
 
-All tokens live at the top of `src/styles/global.css`.
+All tokens (colours, fonts, radii, shadows) live at the top of `src/styles/global.css`.
 
 ## Layout
 

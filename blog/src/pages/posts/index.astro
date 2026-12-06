@@ -10,13 +10,15 @@ const byYear = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
 <Base title="Posts" description="Longer write-ups on what I build and learn.">
   <div class="container">
     <header class="page-head">
-      <p class="eyebrow">Logbook · {posts.length} {posts.length === 1 ? 'entry' : 'entries'}</p>
+      <p class="eyebrow">Writing</p>
       <h1>Posts</h1>
       <p class="lede">Longer write-ups. For the short daily ones, see <a href="/notes/">Notes</a>.</p>
     </header>
     {[...byYear].map(([year, list]) => (
-      <section class="ledger">
-        <div class="rail"><b>{year}</b><span>{list.length} {list.length === 1 ? 'post' : 'posts'}</span></div>
+      <section class="year">
+        <div class="sec-head">
+          <h2>{year}<span class="count">{list.length} {list.length === 1 ? 'post' : 'posts'}</span></h2>
+        </div>
         <PostList posts={list} />
       </section>
     ))}
@@ -25,10 +27,7 @@ const byYear = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
 </Base>
 
 <style>
-  .ledger {
-    margin-top: 0;
-  }
-  .ledger + .ledger {
-    margin-top: 3rem;
+  .year + .year {
+    margin-top: 3.5rem;
   }
 </style>

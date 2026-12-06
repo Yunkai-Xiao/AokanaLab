@@ -15,13 +15,12 @@ const active = (href: string) => path === href || (href !== '/' && path.startsWi
   <div class="container bar">
     <a class="brand" href="/" aria-label={`${SITE.name} home`}>
       <Buoys size={24} />
-      <span class="word">Aokana<em>Lab</em></span>
+      <span class="word">Aokana<span>Lab</span></span>
     </a>
     <nav aria-label="Main">
       {NAV.map((n) => (
-        <a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a>
+        <a class="link" href={n.href} aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a>
       ))}
-      <span class="sep" aria-hidden="true"></span>
       <a class="icon" href="/rss.xml" aria-label="RSS feed" title="RSS">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M5 3a16 16 0 0 1 16 16h-3A13 13 0 0 0 5 6V3Zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7V9Zm1.5 6.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
       </a>
@@ -57,118 +56,105 @@ const active = (href: string) => path === href || (href !== '/' && path.startsWi
   .site-header {
     position: sticky;
     top: 0;
-    z-index: 10;
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: saturate(1.3) blur(12px);
-    -webkit-backdrop-filter: saturate(1.3) blur(12px);
-    border-bottom: 1px solid var(--border);
-    transition: background-color 0.2s, border-color 0.2s;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: saturate(1.6) blur(14px);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s;
   }
-  .site-header.over-sky:not(.scrolled) nav a,
-  .site-header.over-sky:not(.scrolled) nav button {
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 4rem;
+    gap: 1rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
     color: var(--text);
   }
-  :global(:root:not([data-theme='dark'])) .site-header.over-sky:not(.scrolled) :global(.buoys circle:not(:last-child)) {
-    fill: var(--text);
+  .word {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.12rem;
+    letter-spacing: -0.04em;
   }
+  .word span {
+    font-weight: 300;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+  nav a,
+  nav button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.8rem;
+    border-radius: 999px;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  nav a:hover,
+  nav button:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+  nav a[aria-current='page'] {
+    color: var(--accent-text);
+    background: var(--accent-soft);
+  }
+  .icon {
+    padding: 0 0.6rem;
+  }
+  :global([data-theme='dark']) .sun,
+  :global([data-theme='light']) .moon {
+    display: none;
+  }
+
+  /* Over the sky: clear bar, white ink. */
   .site-header.over-sky:not(.scrolled) {
     background: transparent;
     border-bottom-color: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 3.75rem;
-    gap: 1rem;
+  .site-header.over-sky:not(.scrolled) .brand,
+  .site-header.over-sky:not(.scrolled) nav a,
+  .site-header.over-sky:not(.scrolled) nav button {
+    color: #fff;
   }
-  .brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    text-decoration: none;
-    color: var(--text);
+  .site-header.over-sky:not(.scrolled) nav a:hover,
+  .site-header.over-sky:not(.scrolled) nav button:hover {
+    background: rgb(255 255 255 / 0.16);
   }
-  .word {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    line-height: 1;
-    letter-spacing: -0.01em;
-    padding-top: 0.1rem;
+  .site-header.over-sky:not(.scrolled) :global(.buoys circle:not(:last-child)) {
+    fill: #fff;
   }
-  .word em {
-    font-style: italic;
-    color: var(--accent-text);
-    margin-left: 0.04em;
-  }
-  nav {
-    display: flex;
-    align-items: center;
-    gap: 0.1rem;
-  }
-  nav a,
-  nav button {
-    position: relative;
-    color: var(--muted);
-    text-decoration: none;
-    padding: 0.45rem 0.65rem;
-    border-radius: var(--radius);
-    background: none;
-    border: 0;
-    cursor: pointer;
-    font: inherit;
-    font-size: 0.9rem;
-    line-height: 1;
-  }
-  nav a:hover,
-  nav button:hover {
-    color: var(--text);
-  }
-  nav a[aria-current='page'] {
-    color: var(--text);
-  }
-  nav a[aria-current='page']::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: -0.15rem;
-    width: 4px;
-    height: 4px;
-    margin-left: -2px;
-    border-radius: 50%;
-    background: var(--signal);
-  }
-  .sep {
-    width: 1px;
-    height: 1rem;
-    background: var(--border);
-    margin: 0 0.4rem;
-  }
-  .icon {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.45rem !important;
-  }
-  :global([data-theme='dark']) .sun,
-  :global([data-theme='light']) .moon {
-    display: none;
-  }
+
   @media (max-width: 34rem) {
     .word {
       display: none;
     }
-    .sep {
-      display: none;
-    }
     nav a,
     nav button {
-      display: inline-flex;
-      align-items: center;
       min-height: 2.5rem;
-      padding: 0 0.45rem;
-      font-size: 0.88rem;
+      padding: 0 0.55rem;
+      font-size: 0.9rem;
     }
   }
 </style>

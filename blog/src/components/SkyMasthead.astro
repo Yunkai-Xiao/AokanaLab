@@ -1,184 +1,318 @@
 ---
-// Full-bleed summer sky that opens the home page. Static on purpose:
-// a gradient, a cloud bank on the horizon, faint grain, and one flight
-// path with four buoys on it. The bottom edge is the horizon line.
+// The home page opens on a high-summer sky: saturated blue, towering
+// cumulus drawn as flat anime-style puffs, and one contrail that draws
+// itself across four buoys. Everything is generated here at build time
+// from a seeded random, so the sky is the same on every visit.
 import { SITE } from '@/site.config';
 
-// Flight path: a quadratic curve rising through the right half of a 1440×560
-// box (anchored right, so the buoys stay clear of the title), buoys at even steps.
-const P0 = [760, 400], P1 = [1080, 260], P2 = [1460, 60];
-const at = (t: number) =>
-  [0, 1].map((i) => (1 - t) ** 2 * P0[i] + 2 * (1 - t) * t * P1[i] + t ** 2 * P2[i]);
-const buoys = [0.3, 0.48, 0.66, 0.84].map(at);
-const path = `M${P0} Q${P1} ${P2}`;
+const W = 1440, H = 640;
+
+function rng(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+type Puff = { x: number; y: number; r: number };
+const frontFirst = (a: Puff, b: Puff) => a.y + a.r * 0.4 - (b.y + b.r * 0.4);
+
+/** A cumulus tower: many puffs, wide at the base and narrowing as it climbs. */
+function tower(seed: number, cx: number, base: number, w: number, h: number, n: number): Puff[] {
+  const rand = rng(seed);
+  return Array.from({ length: n }, () => {
+    const k = rand() ** 1.5; // 0 at the base, 1 at the top
+    return {
+      x: cx + (rand() - 0.5) * w * (1 - 0.72 * k),
+      y: base - k * h,
+      r: (0.13 + 0.12 * rand()) * w * (1 - 0.5 * k),
+    };
+  }).sort(frontFirst);
+}
+/** A cloud bank: one row of puffs across the whole width. */
+function bank(seed: number, y: number, n: number, rMin: number, rMax: number): Puff[] {
+  const rand = rng(seed);
+  return Array.from({ length: n }, (_, i) => ({
+    x: -40 + ((i + rand() * 0.7) * (W + 80)) / (n - 1),
+    y: y + (rand() - 0.5) * rMin * 0.7,
+    r: rMin + rand() * (rMax - rMin),
+  }));
+}
+
+const towers = [
+  tower(11, 1190, 620, 470, 330, 46),
+  tower(23, 860, 640, 320, 190, 28),
+  tower(37, 230, 650, 360, 150, 26),
+];
+// Distant clouds are cut flat along their base, the way far cumulus sits on one level.
+const farClouds = [
+  { base: 500, puffs: tower(5, 470, 500, 300, 46, 14) },
+  { base: 158, puffs: tower(8, 1150, 158, 250, 30, 12) },
+  { base: 330, puffs: tower(13, 1330, 330, 180, 30, 9) },
+];
+const backBank = bank(41, 610, 16, 55, 95);
+const frontBank = bank(53, 690, 13, 80, 115);
+
+const starRand = rng(71);
+const stars = Array.from({ length: 70 }, () => ({
+  x: starRand() * W,
+  y: starRand() ** 1.6 * H * 0.75,
+  r: 0.6 + starRand() * 1.1,
+  o: 0.35 + starRand() * 0.65,
+}));
+
+// The contrail: a quadratic curve climbing to the upper right, four buoys on it.
+// It stays inside the middle 1000 units of the scene, which is all a 1024px-wide window shows.
+const P0 = [650, 405], P1 = [970, 315], P2 = [1215, 84];
+const at = (t: number) => [0, 1].map((i) => (1 - t) ** 2 * P0[i] + 2 * (1 - t) * t * P1[i] + t ** 2 * P2[i]);
+const buoys = [0.2, 0.44, 0.68, 0.92].map(at);
+const tip = at(1);
+const trail = `M${P0} Q${P1} ${P2}`;
+const f = (n: number) => n.toFixed(1);
 ---
 
 <section class="sky" aria-labelledby="masthead-title">
-  <div class="air" aria-hidden="true">
-    <div class="clouds">
-      <span style="--x: 58%; --y: 78%; --w: 34rem; --h: 9rem"></span>
-      <span style="--x: 70%; --y: 70%; --w: 22rem; --h: 11rem"></span>
-      <span style="--x: 80%; --y: 80%; --w: 30rem; --h: 8rem"></span>
-      <span style="--x: 90%; --y: 66%; --w: 18rem; --h: 12rem"></span>
-      <span style="--x: 12%; --y: 88%; --w: 28rem; --h: 5rem; --o: 0.55"></span>
-      <span style="--x: 30%; --y: 24%; --w: 26rem; --h: 2.2rem; --o: 0.35"></span>
-    </div>
-    <svg class="course" viewBox="0 0 1440 560" preserveAspectRatio="xMaxYMid slice">
-      <defs>
-        <linearGradient id="trail" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stop-color="currentColor" stop-opacity="0" />
-          <stop offset="0.45" stop-color="currentColor" stop-opacity="0.65" />
-          <stop offset="1" stop-color="currentColor" stop-opacity="0.9" />
-        </linearGradient>
-      </defs>
-      <path d={path} fill="none" stroke="url(#trail)" stroke-width="1.25" />
-      {buoys.map(([x, y], i) => (
-        <g class:list={['buoy', { lit: i === 3 }]} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
-          <circle r="11" class="halo" />
-          <circle r="4.5" />
+  <svg class="scene" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="trail-fade" gradientUnits="userSpaceOnUse" x1={P0[0]} y1={P0[1]} x2={P2[0]} y2={P2[1]}>
+        <stop offset="0" stop-color="#fff" stop-opacity="0" />
+        <stop offset="0.35" stop-color="#fff" stop-opacity="0.7" />
+        <stop offset="1" stop-color="#fff" stop-opacity="1" />
+      </linearGradient>
+      {farClouds.map((c, i) => (
+        <clipPath id={`far-${i}`}>
+          <rect x="-100" y="0" width={W + 200} height={c.base + 10} />
+        </clipPath>
+      ))}
+    </defs>
+
+    <g class="stars">
+      {stars.map((s) => <circle cx={f(s.x)} cy={f(s.y)} r={f(s.r)} opacity={s.o.toFixed(2)} />)}
+    </g>
+
+    <g class="far drift-slow">
+      {farClouds.map((c, i) => (
+        <g clip-path={`url(#far-${i})`}>
+          {c.puffs.map((p) => <circle cx={f(p.x)} cy={f(p.y)} r={f(p.r)} />)}
         </g>
       ))}
-    </svg>
-    <div class="grain"></div>
-  </div>
+    </g>
+
+    <g class="drift">
+      {towers.map((puffs) => (
+        <g class="cloud">
+          {puffs.map((p) => (
+            <>
+              <circle class="lo" cx={f(p.x)} cy={f(p.y)} r={f(p.r)} />
+              <circle class="hi" cx={f(p.x - p.r * 0.08)} cy={f(p.y - p.r * 0.1)} r={f(p.r * 0.92)} />
+            </>
+          ))}
+        </g>
+      ))}
+    </g>
+
+    <g class="course">
+      <path class="trail" d={trail} pathLength="1" />
+      {buoys.map(([x, y], i) => (
+        <g class:list={['buoy', { lit: i === 3 }]} style={`--d: ${0.5 + i * 0.28}s`} transform={`translate(${f(x)} ${f(y)})`}>
+          <circle class="ring" r="11" />
+          <circle class="dot" r="5" />
+        </g>
+      ))}
+      <path class="glint" transform={`translate(${f(tip[0])} ${f(tip[1])})`} d="M0-13 L2.2-2.2 13 0 2.2 2.2 0 13 -2.2 2.2 -13 0 -2.2-2.2Z" />
+    </g>
+
+    <g class="cloud">
+      {backBank.map((p) => (
+        <>
+          <circle class="lo" cx={f(p.x)} cy={f(p.y)} r={f(p.r)} />
+          <circle class="hi" cx={f(p.x - p.r * 0.1)} cy={f(p.y - p.r * 0.13)} r={f(p.r * 0.9)} />
+        </>
+      ))}
+    </g>
+    <g class="ground">
+      {frontBank.map((p) => <circle cx={f(p.x)} cy={f(p.y)} r={f(p.r)} />)}
+    </g>
+  </svg>
 
   <div class="container inner">
-    <p class="eyebrow">A lab notebook kept in public · est. 2026</p>
-    <h1 id="masthead-title" class="display">Aokana<em>Lab</em></h1>
+    <h1 id="masthead-title">Aokana<span>Lab</span></h1>
     <p class="lede">{SITE.description}</p>
-    <p class="coords mono" aria-hidden="true">N 32°42′ E 128°50′</p>
   </div>
 </section>
 
 <style>
   /* Let the sky run up under the transparent header. */
   :global(main.has-sky) {
-    margin-top: -3.75rem;
+    margin-top: -4rem;
   }
 
   .sky {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    min-height: clamp(26rem, 62svh, 36rem);
-    display: flex;
-    align-items: flex-end;
-    padding: 7rem 0 3.25rem;
-    background: linear-gradient(
-      180deg,
-      var(--sky-1) 0%,
-      var(--sky-2) 46%,
-      var(--sky-3) 82%,
-      color-mix(in srgb, var(--sky-3) 55%, var(--bg)) 100%
-    );
-    border-bottom: 1px solid var(--rule);
+    min-height: clamp(32rem, 82svh, 46rem);
+    padding: 9.5rem 0 13rem;
+    color: #fff;
+    background:
+      radial-gradient(70% 60% at 88% -10%, rgb(255 255 255 / 0.28), transparent 70%),
+      linear-gradient(180deg, var(--sky-0) 0%, var(--sky-1) 34%, var(--sky-2) 68%, var(--sky-3) 100%);
   }
-  .air {
+  :global([data-theme='dark']) .sky {
+    background:
+      radial-gradient(60% 50% at 85% 0%, rgb(77 163 255 / 0.16), transparent 70%),
+      linear-gradient(180deg, var(--sky-0) 0%, var(--sky-1) 40%, var(--sky-2) 78%, var(--sky-3) 100%);
+  }
+  /* At night the clouds sink into the dark toward the horizon, so the page-coloured bank doesn't read as a hard black edge. */
+  :global([data-theme='dark']) .sky::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 46%;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 82%, transparent));
+  }
+
+  .scene {
     position: absolute;
     inset: 0;
     z-index: -1;
-    pointer-events: none;
-  }
-
-  .clouds span {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: var(--w);
-    height: var(--h);
-    translate: -50% -50%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, var(--cloud), transparent);
-    opacity: var(--o, 0.9);
-    filter: blur(6px);
-  }
-  :global([data-theme='dark']) .clouds span {
-    opacity: calc(var(--o, 0.9) * 0.3);
-  }
-
-  .course {
-    position: absolute;
-    inset: 0;
     width: 100%;
     height: 100%;
-    color: #ffffff;
+    pointer-events: none;
   }
-  .buoy circle {
-    fill: var(--accent);
+  .cloud .lo {
+    fill: var(--cloud-lo);
   }
-  .buoy .halo {
-    fill: #ffffff;
-    opacity: 0.55;
+  .cloud .hi {
+    fill: var(--cloud-hi);
   }
-  .buoy.lit circle:not(.halo) {
-    fill: var(--signal);
+  /* Distant cloud: one flat tint, faded as a group so the puffs don't show through each other. */
+  .far {
+    opacity: 0.5;
   }
-  .buoy.lit .halo {
-    fill: var(--signal);
-    opacity: 0.22;
+  .far circle {
+    fill: var(--cloud-far);
   }
-  :global([data-theme='dark']) .course {
-    color: var(--accent);
+  /* The nearest bank is the page colour, so the sky ends in cloud, not a line. */
+  .ground circle {
+    fill: var(--bg);
   }
-  :global([data-theme='dark']) .buoy .halo {
-    fill: var(--accent);
-    opacity: 0.18;
+  .stars circle {
+    fill: #fff;
+    display: none;
   }
-
-  .grain {
-    position: absolute;
-    inset: 0;
-    opacity: 0.07;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  :global([data-theme='dark']) .stars circle {
+    display: inline;
   }
 
-  .inner {
-    position: relative;
+  .drift {
+    animation: drift 80s ease-in-out infinite alternate;
   }
-  .eyebrow {
-    color: color-mix(in srgb, var(--text) 62%, transparent);
+  .drift-slow {
+    animation: drift 120s ease-in-out infinite alternate-reverse;
   }
+  @keyframes drift {
+    from {
+      translate: 14px 0;
+    }
+    to {
+      translate: -22px 0;
+    }
+  }
+
+  .trail {
+    fill: none;
+    stroke: url(#trail-fade);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    /* Resting state is the finished drawing; the animation only fills backwards,
+       so the course still shows if animations never run. */
+    animation: draw 1.9s 0.25s cubic-bezier(0.3, 0.6, 0.2, 1) backwards;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  .buoy,
+  .glint {
+    animation: pop 0.45s var(--d, 1.9s) cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.3;
+    }
+  }
+  .buoy .ring {
+    fill: #fff;
+    opacity: 0.9;
+  }
+  .buoy .dot {
+    fill: var(--sky-1);
+  }
+  .buoy.lit .dot {
+    fill: var(--signal);
+  }
+  .glint {
+    fill: #fff;
+  }
+  :global([data-theme='dark']) .buoy .ring {
+    fill: var(--sky-1);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+  :global([data-theme='dark']) .buoy .dot {
+    fill: var(--accent);
+  }
+  :global([data-theme='dark']) .buoy.lit .dot {
+    fill: var(--signal);
+  }
+
   h1 {
-    font-size: clamp(4.5rem, 14vw, 10.5rem);
-    line-height: 0.88;
-    letter-spacing: -0.01em;
-    margin: 0 0 0 -0.04em;
-    color: var(--text);
+    font-size: clamp(3.4rem, 11.5vw, 9rem);
+    line-height: 0.95;
+    letter-spacing: -0.055em;
+    margin: 0 0 0 -0.05em;
+    color: #fff;
   }
-  h1 em {
-    color: color-mix(in srgb, var(--accent-text) 80%, var(--text));
-  }
-  :global([data-theme='dark']) h1 em {
-    color: var(--accent-text);
+  h1 span {
+    font-weight: 300;
+    letter-spacing: -0.045em;
   }
   .lede {
-    max-width: 31rem;
+    max-width: 30rem;
     margin: 1.6rem 0 0;
-    font-size: 1.1rem;
-    line-height: 1.55;
-    color: color-mix(in srgb, var(--text) 80%, transparent);
+    font-size: 1.12rem;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.94);
   }
-  .coords {
-    position: absolute;
-    right: 1.75rem;
-    bottom: 0;
-    margin: 0;
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    color: color-mix(in srgb, var(--text) 45%, transparent);
-  }
+
   @media (max-width: 40rem) {
     .sky {
-      min-height: 25rem;
-      padding-bottom: 2.25rem;
+      min-height: 28rem;
+      padding: 6.5rem 0 10.5rem;
     }
-    .coords {
-      display: none;
-    }
-    /* On phones the title fills the sky; the header mark carries the buoys. */
+  }
+  /* On narrow screens the title fills the sky; the header mark carries the buoys. */
+  @media (max-width: 60rem) {
     .course {
       display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .trail {
+      stroke-dashoffset: 0;
+    }
+    .buoy,
+    .glint {
+      opacity: 1;
     }
   }
 </style>
