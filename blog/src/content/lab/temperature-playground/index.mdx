@@ -1,0 +1,30 @@
+---
+title: Temperature & top-p playground
+description: Drag two sliders and watch a language model's next-token distribution sharpen, flatten and lose its tail.
+date: 2026-12-06
+status: live
+tags: [llm, sampling]
+post: hello-aokanalab
+---
+
+import TemperaturePlayground from '@/components/poc/TemperaturePlayground';
+
+<Demo title="temperature-playground" wide>
+  <TemperaturePlayground client:load />
+</Demo>
+
+## What you're looking at
+
+Each bar is one candidate next token. Its probability comes from a softmax over made-up logits:
+
+$$
+p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}
+$$
+
+- **Temperature** $T$ rescales the logits before the softmax. Low $T$ sharpens the distribution and high $T$
+  flattens it. The ranking never changes.
+- **Top-p** (nucleus sampling) keeps the smallest set of tokens whose probabilities add up to at least $p$ and drops
+  the rest. Then it renormalises.
+- **Entropy** measures how uncertain the distribution is, in bits. With 8 candidates the maximum is 3 bits.
+
+Everything runs in your browser. Nothing is sent anywhere.

@@ -1,0 +1,56 @@
+---
+import Base from '@/layouts/Base.astro';
+import { SITE } from '@/site.config';
+
+// Edit this page freely: it's plain HTML inside an Astro component.
+const projects = [
+  ['Bot detection with a small language model', 'Fine-tuning Qwen3.5-0.8B with LoRA on one consumer GPU to tell AI customers from human ones in support chats.'],
+  ['Ticket classifier', 'Distilling a large model into a small ModernBERT that predicts why a customer contacted support.'],
+  ['Weight-space programming', 'Reconstructing a published weight edit with tensor hash checks and paired evaluation.'],
+  ['Flying Circus training', 'A keyboard-and-mouse air-racing practice game with AI rivals and a coastal course.'],
+];
+---
+
+<Base title="About" description={`What ${SITE.name} is, and who's behind it.`}>
+  <div class="container">
+    <div class="prose about">
+      <p class="eyebrow">About</p>
+      <h1>A lab notebook, kept in public</h1>
+      <p>
+        <strong>{SITE.name}</strong> is where I write down what I learn, explain what I build, and put up small demos
+        people can try. Most of it is about machine learning and the tools around it, with a game or a video experiment
+        now and then.
+      </p>
+      <p>
+        I write here for two reasons. Explaining something is the fastest way to find out whether I understand it, and a
+        dated record of what I learned is worth having in a year. If it helps you as well, even better.
+      </p>
+
+      <h2>Things I've been working on</h2>
+      <ul>
+        {projects.map(([name, blurb]) => <li><strong>{name}</strong>: {blurb}</li>)}
+      </ul>
+      <p>Write-ups for these will turn up under <a href="/posts/">Posts</a> over time.</p>
+
+      <h2>Get in touch</h2>
+      <p>
+        The easiest way is a comment under any post or demo. You can also find me on
+        <a href={SITE.links.github}>GitHub</a>, and the source for this site is
+        <a href={SITE.links.repo}>in the AokanaLab repo</a>.
+      </p>
+      <p>
+        To follow along, subscribe to the <a href="/rss.xml">RSS feed</a>.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .about {
+    padding-top: 3.5rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 4.5vw, 2.6rem);
+    margin: 0 0 0.5rem;
+  }
+</style>

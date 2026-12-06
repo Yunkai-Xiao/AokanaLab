@@ -1,0 +1,31 @@
+---
+import { render } from 'astro:content';
+import Article from '@/layouts/Article.astro';
+import { mdxComponents } from '@/components/mdx';
+import { getPosts, getTranslations, readingMinutes, type Post } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const zh = await getTranslations();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, hasZh: zh.has(post.id) } }));
+}
+
+const { post, hasZh } = Astro.props as { post: Post; hasZh: boolean };
+const { Content } = await render(post);
+const d = post.data;
+---
+
+<Article
+  title={d.title}
+  description={d.description}
+  date={d.date}
+  updated={d.updated}
+  tags={d.tags}
+  kind={d.type === 'note' ? 'Note' : 'Post'}
+  minutes={readingMinutes(post.body)}
+  ogImage={`/og/posts/${post.id}.png`}
+  commentsTerm={d.comments ? `posts/${post.id}` : undefined}
+  translation={hasZh ? { lang: 'zh', href: `/zh/posts/${post.id}/` } : undefined}
+>
+  <Content components={mdxComponents} />
+</Article>

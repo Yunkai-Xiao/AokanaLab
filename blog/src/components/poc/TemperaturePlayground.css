@@ -1,0 +1,141 @@
+.tp {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  font-size: 0.92rem;
+}
+.tp-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  margin-bottom: 0.35rem;
+}
+.tp-label output {
+  color: var(--text);
+  font-weight: 500;
+}
+.tp select {
+  width: 100%;
+  font: inherit;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+}
+.tp-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem;
+}
+.tp input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.tp-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.tp-bars li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 3.6rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 !important;
+  transition: opacity 0.2s;
+}
+.tp-bars li.cut {
+  opacity: 0.35;
+}
+.tp-token {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tp-track {
+  height: 0.9rem;
+  border-radius: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.tp-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 0.18s ease-out;
+}
+.tp-pct {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-align: right;
+  color: var(--muted);
+}
+.tp-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+.tp-stat {
+  color: var(--muted);
+}
+.tp-stat strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.tp-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.tp button {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.tp button:hover {
+  border-color: var(--accent);
+}
+.tp-samples {
+  margin: 0 !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  font-size: 0.82rem;
+  color: var(--faint);
+}
+.tp-samples span {
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.tp-samples mark {
+  background: none;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+@media (max-width: 34rem) {
+  .tp-controls {
+    grid-template-columns: 1fr;
+  }
+  .tp-bars li {
+    grid-template-columns: 5.5rem 1fr 3.2rem;
+  }
+}

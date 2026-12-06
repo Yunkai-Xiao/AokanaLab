@@ -1,0 +1,168 @@
+# AokanaLab blog
+
+The source of the AokanaLab site: posts, short daily notes, and proof-of-concept demos people can try in the
+browser. It is built with [Astro](https://astro.build) into plain static HTML and deployed on Cloudflare.
+
+## Quick start
+
+```bash
+cd blog
+npm install
+npm run dev        # http://localhost:4321, reloads as you edit
+npm run build      # production build into dist/
+npm run preview    # serve dist/ locally
+```
+
+Node 22.23.4 or newer is required (`.node-version` pins 24).
+
+## Writing
+
+### A new post or note
+
+```bash
+npm run new -- "What I learned about KV caches"          # long post
+npm run new -- "Python's walrus operator in loops" note   # short note
+npm run new -- "Tokenizer explorer" lab                   # lab demo page
+```
+
+The command creates `src/content/posts/<slug>/index.mdx` (or `src/content/lab/<slug>/index.mdx`) with
+`draft: true`. Drafts appear in `npm run dev` but not in the production build. Set `draft: false` and push to
+publish.
+
+Front matter fields for posts and notes:
+
+| Field | Required | Notes |
+|---|---|---|
+| `title` | yes | |
+| `description` | yes | One or two sentences. Shown in lists, search results and link previews. |
+| `date` | yes | `YYYY-MM-DD` |
+| `type` | no | `post` (default) or `note` |
+| `tags` | no | `[llm, til]` |
+| `updated` | no | Date of a meaningful revision |
+| `cover` / `coverAlt` | no | Relative path to an image in the same folder |
+| `draft` | no | `true` hides it from production |
+| `comments` | no | `false` turns the comment box off for this page |
+
+### Images
+
+Put image files next to `index.mdx` and use normal Markdown:
+
+```md
+![What the image shows](./figure.png)
+```
+
+Astro converts them to WebP, resizes them and adds width and height attributes.
+
+### Code and math
+
+Fenced code blocks are highlighted at build time. Write math as `$inline$` or `$$display$$`. KaTeX renders it to
+HTML at build time, so readers download no JavaScript for it.
+
+### Chinese versions (optional)
+
+Add `index.zh.mdx` next to `index.mdx`. Only `title` and `description` are needed in its front matter; the date,
+tags and type come from the English post. The translation is served at `/zh/posts/<slug>/`, and both versions show
+a language switch. Both versions share one comment thread.
+
+### Built-in MDX components
+
+These work in any `.mdx` file without an import:
+
+```mdx
+<Callout type="tip" title="Optional title">Text. Types are note, tip and warn.</Callout>
+
+<Embed src="https://huggingface.co/spaces/..." title="My Space" height={600} />
+
+<Demo title="my-demo" caption="Optional caption" wide>
+  ...an interactive component...
+</Demo>
+```
+
+## Interactive demos (PoCs)
+
+A demo is a React component in `src/components/poc/`. Import it in a post and give it a `client:` directive, which
+tells Astro to ship its JavaScript and run it in the browser:
+
+```mdx
+import TokenizerExplorer from '@/components/poc/TokenizerExplorer';
+
+<Demo title="tokenizer-explorer" wide>
+  <TokenizerExplorer client:visible />
+</Demo>
+```
+
+- `client:visible` loads the component when it scrolls into view. Use it inside articles.
+- `client:load` loads it right away. Use it when the demo is the whole page, as in a lab entry.
+
+`TemperaturePlayground.tsx` is a working example. Everything else on the page stays static HTML.
+
+For a demo that is not React, such as a plain HTML/JS page, a Pyodide notebook or a WebGPU toy, put it under
+`public/embeds/<name>/` and use `<Embed src="/embeds/<name>/index.html" ... />`. To show a demo hosted elsewhere,
+pass that URL to `Embed` instead.
+
+When a demo needs a backend (running a model, storing data), host it separately, for example on a VPS at
+`api.aokanalab.com`, and call it from the component. The blog itself stays static.
+
+## Comments
+
+Comments use [giscus](https://giscus.app). Each thread is a GitHub Discussion in the repo, and readers sign in with
+GitHub to comment.
+
+1. The repository must be **public**.
+2. In the repo settings, enable **Discussions** and create a discussion category called `Comments`. Use the
+   "Announcement" type so that only giscus can open new threads.
+3. Install the giscus GitHub app on the repo: <https://github.com/apps/giscus>.
+4. On <https://giscus.app>, enter the repo and copy `data-repo-id` and `data-category-id` into `GISCUS` in
+   `src/site.config.ts`.
+
+Until `repoId` is set, comment boxes are hidden. In dev, a short placeholder explains why.
+
+## SEO and sharing
+
+- Every page has a title, description, canonical URL and Open Graph and Twitter tags.
+- Share images (1200×630) are generated for every post and lab page at `/og/...png` by
+  `src/pages/og/[...slug].png.ts`.
+- `/rss.xml`, `/sitemap-index.xml` and `/robots.txt` are generated at build time.
+- English and Chinese versions link each other with `hreflang`.
+
+## Deploy (Cloudflare)
+
+The site is static: `npm run build` writes everything to `dist/`. `wrangler.jsonc` sets it up as a Cloudflare
+Worker with static assets.
+
+One-time setup in the Cloudflare dashboard:
+
+1. **Workers & Pages → Create → Import a repository**, then pick `Yunkai-Xiao/AokanaLab`.
+2. Set **Root directory** to `blog`, the **build command** to `npm run build` and the **deploy command** to
+   `npx wrangler deploy`.
+3. Under **Build watch paths**, include only `blog/*` so pushes to other projects don't trigger a rebuild.
+4. Add the environment variable `SITE_URL` with the final URL, for example `https://aokanalab.com`. It defaults to
+   that value.
+5. Once the domain is on Cloudflare, attach it under **Settings → Domains & Routes → Custom domain**.
+
+After that, every push to `main` that touches `blog/` redeploys the site in about a minute.
+
+Optional: turn on **Web Analytics** in the Cloudflare dashboard to get privacy-friendly page-view counts without
+cookies or a consent banner.
+
+## Layout
+
+```
+blog/
+├── astro.config.mjs        site URL, integrations, Markdown (Shiki and KaTeX)
+├── wrangler.jsonc          Cloudflare deploy config
+├── scripts/new-post.mjs    `npm run new`
+├── public/                 copied as-is (favicon, embeds/)
+└── src/
+    ├── site.config.ts      name, tagline, links, nav, giscus IDs
+    ├── content.config.ts   schemas for posts, postsZh and lab
+    ├── content/
+    │   ├── posts/<slug>/   index.mdx, optional index.zh.mdx, images
+    │   └── lab/<slug>/     index.mdx
+    ├── components/         Header, PostList, Comments, Callout, Demo, Embed, ...
+    │   └── poc/            interactive demos (React)
+    ├── layouts/            Base (head and SEO), Article (posts and lab pages)
+    ├── lib/                content helpers, KaTeX plugin
+    ├── pages/              routes: /, /posts, /notes, /lab, /tags, /zh/posts, /about, rss, og images
+    └── styles/global.css   design tokens, light and dark themes, prose styles
+```

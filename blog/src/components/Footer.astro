@@ -1,0 +1,44 @@
+---
+import { SITE } from '@/site.config';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container row">
+    <span class="mono">© {year} {SITE.name}</span>
+    <span class="links">
+      <a href="/rss.xml">RSS</a>
+      <a href={SITE.links.github} rel="me">GitHub</a>
+      <a href="/tags/">Tags</a>
+    </span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 6rem;
+    border-top: 1px solid var(--border);
+    color: var(--faint);
+    font-size: 0.875rem;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1.6rem;
+    padding-bottom: 2.2rem;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .links {
+    display: flex;
+    gap: 1.2rem;
+  }
+  a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--text);
+  }
+</style>

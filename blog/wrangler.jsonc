@@ -1,0 +1,11 @@
+// Cloudflare Workers static-assets deploy. The build runs `npm run build` in blog/
+// and uploads ./dist. See README.md → "Deploy".
+{
+  "name": "aokanalab",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "force-trailing-slash"
+  }
+}

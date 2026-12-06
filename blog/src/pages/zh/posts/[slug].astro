@@ -1,0 +1,33 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Article from '@/layouts/Article.astro';
+import { mdxComponents } from '@/components/mdx';
+import { getPosts, readingMinutes, type Post } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const en = new Map((await getPosts()).map((p) => [p.id, p]));
+  const zh = await getCollection('postsZh');
+  return zh
+    .filter((t) => en.has(t.id)) // a translation needs its English original
+    .map((t) => ({ params: { slug: t.id }, props: { zh: t, en: en.get(t.id)! } }));
+}
+
+const { zh, en } = Astro.props as { zh: CollectionEntry<'postsZh'>; en: Post };
+const { Content } = await render(zh);
+---
+
+<Article
+  lang="zh"
+  title={zh.data.title}
+  description={zh.data.description}
+  date={en.data.date}
+  updated={zh.data.updated ?? en.data.updated}
+  tags={en.data.tags}
+  kind={en.data.type === 'note' ? '笔记' : '文章'}
+  minutes={readingMinutes(zh.body)}
+  ogImage={`/og/posts/${en.id}.png`}
+  commentsTerm={en.data.comments ? `posts/${en.id}` : undefined}
+  translation={{ lang: 'en', href: `/posts/${en.id}/` }}
+>
+  <Content components={mdxComponents} />
+</Article>

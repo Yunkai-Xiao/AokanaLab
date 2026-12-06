@@ -1,0 +1,58 @@
+---
+// Frame for an interactive proof-of-concept inside an article.
+// Usage in MDX:
+//   <Demo title="Temperature playground" wide>
+//     <TemperaturePlayground client:visible />
+//   </Demo>
+export interface Props {
+  title: string;
+  caption?: string;
+  wide?: boolean;
+}
+const { title, caption, wide = false } = Astro.props;
+---
+
+<figure class:list={['demo', { wide }]}>
+  <div class="head">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="mono">{title}</span>
+    <span class="hint mono">interactive</span>
+  </div>
+  <div class="stage"><slot /></div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .demo {
+    margin: 2.2rem 0;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #1a9e5a;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #1a9e5a 20%, transparent);
+  }
+  .hint {
+    margin-left: auto;
+    color: var(--faint);
+    font-size: 0.7rem;
+  }
+  .stage {
+    border: 1px solid var(--border);
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--surface);
+    padding: 1.25rem;
+  }
+</style>

@@ -1,0 +1,121 @@
+---
+import { NAV, SITE } from '@/site.config';
+const path = Astro.url.pathname;
+const active = (href: string) => path === href || (href !== '/' && path.startsWith(href));
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="/" aria-label={`${SITE.name} home`}>
+      <span class="mark" aria-hidden="true"></span>
+      <span class="word">Aokana<span>Lab</span></span>
+    </a>
+    <nav aria-label="Main">
+      {NAV.map((n) => (
+        <a href={n.href} aria-current={active(n.href) ? 'page' : undefined}>{n.label}</a>
+      ))}
+      <a class="icon" href="/rss.xml" aria-label="RSS feed" title="RSS">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M5 3a16 16 0 0 1 16 16h-3A13 13 0 0 0 5 6V3Zm0 6a10 10 0 0 1 10 10h-3a7 7 0 0 0-7-7V9Zm1.5 6.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
+      </a>
+      <button class="icon" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+        <svg class="sun" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></g></svg>
+        <svg class="moon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('theme-toggle');
+  btn?.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+    document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 3.75rem;
+    gap: 1rem;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-size: 1.05rem;
+  }
+  .word span {
+    color: var(--accent);
+  }
+  .mark {
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 4px;
+    background: linear-gradient(160deg, #8cc4ff 0%, var(--accent) 55%, #123a7a 100%);
+    box-shadow: inset 0 -0.35rem 0 rgb(255 255 255 / 0.18);
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+  }
+  nav a,
+  nav button {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.92rem;
+    padding: 0.4rem 0.65rem;
+    border-radius: 7px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.92rem;
+    line-height: 1;
+  }
+  nav a:hover,
+  nav button:hover {
+    color: var(--text);
+    background: var(--surface-2);
+  }
+  nav a[aria-current='page'] {
+    color: var(--text);
+    font-weight: 550;
+  }
+  .icon {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem !important;
+  }
+  :global([data-theme='dark']) .sun,
+  :global([data-theme='light']) .moon {
+    display: none;
+  }
+  @media (max-width: 34rem) {
+    .word {
+      display: none;
+    }
+    nav a,
+    nav button {
+      padding: 0.4rem 0.45rem;
+      font-size: 0.88rem;
+    }
+  }
+</style>

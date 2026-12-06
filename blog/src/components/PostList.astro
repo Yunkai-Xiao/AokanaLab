@@ -1,0 +1,76 @@
+---
+import type { Post } from '@/lib/content';
+import { formatDate, isoDate, getTranslations } from '@/lib/content';
+
+export interface Props {
+  posts: Post[];
+  showDescription?: boolean;
+}
+const { posts, showDescription = true } = Astro.props;
+const zh = await getTranslations();
+---
+
+<ol class="post-list">
+  {posts.map((p) => (
+    <li>
+      <time class="mono" datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time>
+      <div class="body">
+        <a class="title" href={`/posts/${p.id}/`}>
+          {p.data.title}
+        </a>
+        {p.data.type === 'note' && <span class="badge">note</span>}
+        {zh.has(p.id) && <span class="badge" lang="zh-CN" title="Also available in Chinese">中文</span>}
+        {p.data.draft && <span class="badge">draft</span>}
+        {showDescription && <p class="desc">{p.data.description}</p>}
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  }
+  li:last-child {
+    border-bottom: 0;
+  }
+  time {
+    color: var(--faint);
+    padding-top: 0.2rem;
+    white-space: nowrap;
+  }
+  .title {
+    color: var(--text);
+    font-weight: 560;
+    text-decoration: none;
+    margin-right: 0.4rem;
+  }
+  .title:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+  .badge {
+    margin-right: 0.3rem;
+  }
+  .desc {
+    margin: 0.2rem 0 0;
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+  @media (max-width: 34rem) {
+    li {
+      grid-template-columns: 1fr;
+      gap: 0.15rem;
+    }
+  }
+</style>

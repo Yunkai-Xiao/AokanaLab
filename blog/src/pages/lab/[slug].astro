@@ -1,0 +1,41 @@
+---
+import { render } from 'astro:content';
+import Article from '@/layouts/Article.astro';
+import { mdxComponents } from '@/components/mdx';
+import { getLab, type LabItem } from '@/lib/content';
+
+export async function getStaticPaths() {
+  return (await getLab()).map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props as { item: LabItem };
+const { Content } = await render(item);
+const d = item.data;
+---
+
+<Article
+  title={d.title}
+  description={d.description}
+  date={d.date}
+  tags={d.tags}
+  kind="Lab"
+  ogImage={`/og/lab/${item.id}.png`}
+  commentsTerm={d.comments ? `lab/${item.id}` : undefined}
+>
+  {(d.repo || d.post) && (
+    <p slot="head-extra" class="links">
+      {d.post && <a href={`/posts/${d.post}/`}>Read the write-up →</a>}
+      {d.repo && <a href={d.repo}>Source code ↗</a>}
+    </p>
+  )}
+  <Content components={mdxComponents} />
+</Article>
+
+<style>
+  .links {
+    display: flex;
+    gap: 1.2rem;
+    margin: 1rem 0 0;
+    font-size: 0.92rem;
+  }
+</style>

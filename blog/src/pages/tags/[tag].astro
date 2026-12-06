@@ -1,0 +1,53 @@
+---
+import Base from '@/layouts/Base.astro';
+import PostList from '@/components/PostList.astro';
+import LabGrid from '@/components/LabGrid.astro';
+import { getAllTags, getLab, getPosts, tagSlug, type LabItem, type Post } from '@/lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const lab = await getLab();
+  return (await getAllTags()).map(([tag]) => ({
+    params: { tag: tagSlug(tag) },
+    props: {
+      tag,
+      posts: posts.filter((p) => p.data.tags.includes(tag)),
+      lab: lab.filter((l) => l.data.tags.includes(tag)),
+    },
+  }));
+}
+
+const { tag, posts, lab } = Astro.props as { tag: string; posts: Post[]; lab: LabItem[] };
+---
+
+<Base title={`#${tag}`} description={`Posts, notes and demos tagged “${tag}”.`}>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow"><a href="/tags/">Tags</a></p>
+      <h1>#{tag}</h1>
+    </header>
+    {posts.length > 0 && <div class="measure-wide"><PostList posts={posts} /></div>}
+    {lab.length > 0 && (
+      <section>
+        <div class="section-head"><h2>Lab</h2></div>
+        <LabGrid items={lab} />
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .page-head {
+    padding: 3.5rem 0 1rem;
+  }
+  .eyebrow a {
+    color: inherit;
+  }
+  h1 {
+    font-size: 2.3rem;
+    margin: 0;
+  }
+  .measure-wide {
+    max-width: 52rem;
+  }
+</style>

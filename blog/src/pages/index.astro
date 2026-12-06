@@ -1,0 +1,116 @@
+---
+import Base from '@/layouts/Base.astro';
+import PostList from '@/components/PostList.astro';
+import LabGrid from '@/components/LabGrid.astro';
+import { getPosts, getLab } from '@/lib/content';
+import { SITE } from '@/site.config';
+
+const posts = (await getPosts('post')).slice(0, 6);
+const notes = (await getPosts('note')).slice(0, 5);
+const lab = (await getLab()).slice(0, 3);
+---
+
+<Base>
+  <div class="container">
+    <section class="hero">
+      <p class="eyebrow">Lab notebook · since 2026</p>
+      <h1>
+        Learning in public,<br /><span>one experiment at a time.</span>
+      </h1>
+      <p class="intro measure">{SITE.description}</p>
+      <div class="cta">
+        <a class="btn primary" href="/posts/">Read the posts</a>
+        <a class="btn" href="/lab/">Try a demo</a>
+        <a class="btn ghost" href="/rss.xml">Subscribe via RSS</a>
+      </div>
+    </section>
+
+    {posts.length > 0 && (
+      <section>
+        <div class="section-head">
+          <h2>Latest posts</h2>
+          <a href="/posts/">All posts →</a>
+        </div>
+        <PostList posts={posts} />
+      </section>
+    )}
+
+    {lab.length > 0 && (
+      <section>
+        <div class="section-head">
+          <h2>From the lab</h2>
+          <a href="/lab/">All demos →</a>
+        </div>
+        <LabGrid items={lab} />
+      </section>
+    )}
+
+    {notes.length > 0 && (
+      <section>
+        <div class="section-head">
+          <h2>Today I learned</h2>
+          <a href="/notes/">All notes →</a>
+        </div>
+        <PostList posts={notes} showDescription={false} />
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .hero {
+    padding: 5rem 0 1.5rem;
+  }
+  h1 {
+    font-size: clamp(2.3rem, 6vw, 3.6rem);
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    margin: 0;
+  }
+  h1 span {
+    color: var(--accent);
+  }
+  .intro {
+    font-size: 1.15rem;
+    color: var(--muted);
+    margin: 1.4rem 0 0;
+  }
+  .cta {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-top: 2rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.93rem;
+    font-weight: 520;
+  }
+  .btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  :global([data-theme='dark']) .btn.primary {
+    color: #0b1220;
+  }
+  .btn.primary:hover {
+    filter: brightness(1.08);
+  }
+  .btn.ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
+  }
+</style>

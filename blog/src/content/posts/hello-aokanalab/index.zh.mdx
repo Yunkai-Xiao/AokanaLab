@@ -1,0 +1,58 @@
+---
+title: 你好，AokanaLab
+description: 为什么做这个网站、这里会放些什么，以及一篇文章能包含哪些内容——包括一个可以直接上手玩的 demo。
+---
+
+import TemperaturePlayground from '@/components/poc/TemperaturePlayground';
+
+AokanaLab 是我公开的实验笔记本。我几乎每天都会学到点新东西，以前它们散落在各种草稿和写了一半的仓库里，从现在起都放到这里。
+
+这个网站上有三类内容：
+
+- **文章（Posts）**：一个项目或一个想法的完整记录，包括数据，也包括走过的弯路。
+- **笔记（Notes）**：短小的"今天学到了什么"，不求完美，重在坚持。
+- **实验室（Lab）**：可以在浏览器里直接试的概念验证（PoC），不只是看。
+
+## 一篇文章能放什么
+
+### 代码和公式
+
+代码高亮和数学公式都在构建时生成，浏览器不需要额外加载脚本：
+
+```python
+def softmax(logits, temperature=1.0):
+    z = np.asarray(logits) / temperature
+    z -= z.max()
+    p = np.exp(z)
+    return p / p.sum()
+```
+
+$$
+p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}
+$$
+
+当 $T \to 0$ 时，分布会塌缩到概率最高的那个 token；$T$ 越大，分布越平。
+
+### 图片
+
+图片和文章放在同一个文件夹里，会自动压缩和缩放：
+
+![流程图：写文章、git push、Cloudflare 构建、发布到 CDN](./publish-pipeline.png)
+
+### 可以动手试的东西
+
+下面是一个玩具语言模型的下一个 token 的概率分布。拖动滑块，看看 **temperature** 和 **top-p** 分别怎么改变它，再采样几次试试。
+
+<Demo title="temperature-playground" caption="logits 是编的，但数学是真的。" wide>
+  <TemperaturePlayground client:visible />
+</Demo>
+
+几个值得注意的点：
+
+1. temperature ≈ 0.1 时，"mat" 几乎每次都赢，接近贪心解码。
+2. temperature ≈ 2 时，"spreadsheet" 也开始出现了。高温度下输出会变得奇怪，就是这个原因。
+3. top-p 不改变分布的形状，它只是把尾部砍掉，再把剩下的重新归一化。
+
+## 评论
+
+每篇文章和每个 demo 底部都有评论区，基于 GitHub Discussions，用 GitHub 账号登录即可。提问、纠错、"手机上显示坏了"都欢迎。中英文版本共用同一个评论区。

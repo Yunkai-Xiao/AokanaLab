@@ -1,0 +1,26 @@
+---
+// Embed an external or standalone PoC (a Hugging Face Space, a CodePen,
+// or an HTML file you put under public/embeds/).
+// Usage in MDX:  <Embed src="/embeds/my-demo/index.html" title="My demo" height={520} />
+export interface Props {
+  src: string;
+  title: string;
+  height?: number;
+}
+const { src, title, height = 480 } = Astro.props;
+---
+
+<figure class="embed wide">
+  <iframe src={src} title={title} loading="lazy" style={`height:${height}px`} allow="clipboard-write; fullscreen"
+  ></iframe>
+  <figcaption><a href={src} target="_blank" rel="noopener">Open “{title}” in a new tab ↗</a></figcaption>
+</figure>
+
+<style>
+  iframe {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+</style>

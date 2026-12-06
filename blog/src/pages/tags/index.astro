@@ -1,0 +1,44 @@
+---
+import Base from '@/layouts/Base.astro';
+import { getAllTags, tagSlug } from '@/lib/content';
+
+const tags = await getAllTags();
+---
+
+<Base title="Tags" description="Everything on AokanaLab, by topic.">
+  <div class="container measure">
+    <header class="page-head">
+      <h1>Tags</h1>
+    </header>
+    <ul class="cloud">
+      {tags.map(([t, n]) => (
+        <li><a class="tag" href={`/tags/${tagSlug(t)}/`}>{t} <span>{n}</span></a></li>
+      ))}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .page-head {
+    padding: 3.5rem 0 1.5rem;
+  }
+  h1 {
+    font-size: 2.3rem;
+    margin: 0;
+  }
+  .cloud {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tag {
+    font-size: 0.85rem;
+    padding: 0.45rem 0.7rem;
+  }
+  .tag span {
+    color: var(--faint);
+    margin-left: 0.2rem;
+  }
+</style>

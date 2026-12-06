@@ -1,0 +1,79 @@
+---
+// giscus: comments stored as GitHub Discussions. The English and Chinese
+// versions of a page share one thread (mapping by `term`).
+import { GISCUS } from '@/site.config';
+
+export interface Props {
+  term: string;
+  lang?: 'en' | 'zh';
+}
+const { term, lang = 'en' } = Astro.props;
+const configured = Boolean(GISCUS.repoId && GISCUS.categoryId);
+---
+
+{configured ? (
+  <section class="comments" aria-label="Comments">
+    <h2 class="eyebrow">{lang === 'zh' ? '评论' : 'Comments'}</h2>
+    <div
+      class="giscus-mount"
+      data-repo={GISCUS.repo}
+      data-repo-id={GISCUS.repoId}
+      data-category={GISCUS.category}
+      data-category-id={GISCUS.categoryId}
+      data-term={term}
+      data-lang={lang === 'zh' ? 'zh-CN' : 'en'}
+    />
+  </section>
+) : import.meta.env.DEV ? (
+  <section class="comments placeholder">
+    Comments are off until <code>GISCUS.repoId</code> and <code>GISCUS.categoryId</code> are set in{' '}
+    <code>src/site.config.ts</code>. (Only shown in dev.)
+  </section>
+) : null}
+
+<script>
+  const mount = document.querySelector<HTMLElement>('.giscus-mount');
+  const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark_dimmed' : 'light');
+
+  if (mount) {
+    const d = mount.dataset;
+    const s = document.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    const attrs: Record<string, string> = {
+      'data-repo': d.repo!,
+      'data-repo-id': d.repoId!,
+      'data-category': d.category!,
+      'data-category-id': d.categoryId!,
+      'data-mapping': 'specific',
+      'data-term': d.term!,
+      'data-strict': '1',
+      'data-reactions-enabled': '1',
+      'data-emit-metadata': '0',
+      'data-input-position': 'top',
+      'data-theme': theme(),
+      'data-lang': d.lang!,
+      'data-loading': 'lazy',
+    };
+    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+    mount.appendChild(s);
+
+    document.addEventListener('themechange', () => {
+      const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+    });
+  }
+</script>
+
+<style>
+  .comments {
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .placeholder {
+    font-size: 0.875rem;
+    color: var(--faint);
+  }
+</style>

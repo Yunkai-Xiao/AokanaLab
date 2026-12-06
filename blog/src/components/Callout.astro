@@ -1,0 +1,40 @@
+---
+// Usage in MDX:  <Callout type="tip" title="Optional title">Text</Callout>
+export interface Props {
+  type?: 'note' | 'tip' | 'warn';
+  title?: string;
+}
+const { type = 'note', title } = Astro.props;
+---
+
+<aside class={`callout ${type}`}>
+  {title && <p class="title">{title}</p>}
+  <div class="content"><slot /></div>
+</aside>
+
+<style>
+  .callout {
+    --c: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--c) 30%, var(--border));
+    background: color-mix(in srgb, var(--c) 6%, var(--surface));
+    border-radius: var(--radius);
+    padding: 0.9rem 1.1rem;
+    font-size: 0.96rem;
+  }
+  .tip {
+    --c: #1a9e5a;
+  }
+  .warn {
+    --c: #d08a16;
+  }
+  .title {
+    margin: 0 0 0.25rem;
+    font-weight: 600;
+  }
+  .content :global(> :first-child) {
+    margin-top: 0;
+  }
+  .content :global(> :last-child) {
+    margin-bottom: 0;
+  }
+</style>
