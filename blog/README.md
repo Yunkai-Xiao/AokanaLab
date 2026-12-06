@@ -144,6 +144,8 @@ One-time setup in the Cloudflare dashboard:
 5. The custom domains `aokanalab.com` and `www.aokanalab.com` are declared under `routes` in `wrangler.jsonc`.
    Each deploy attaches them and Cloudflare creates the DNS records and certificates, so nothing needs to be set
    by hand.
+6. A Redirect Rule on the `aokanalab.com` zone (**Rules → Redirect Rules**, from the "Redirect from WWW to root"
+   template) sends `www.aokanalab.com/*` to `aokanalab.com/*` with a 301 and keeps the query string.
 
 After that, every push to `main` that touches `blog/` redeploys the site in about a minute.
 
