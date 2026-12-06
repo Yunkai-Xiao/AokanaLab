@@ -105,20 +105,63 @@ When a demo needs a backend (running a model, storing data), host it separately,
 
 ## Comments
 
-Comments use [giscus](https://giscus.app). Each thread is a GitHub Discussion in the repo, and readers sign in with
-GitHub to comment.
+Readers comment with a nickname; no account is needed. The site serves a small API from a Cloudflare Worker
+(`worker/index.ts`), which stores comments in a D1 database (`aokanalab-comments`). Static pages are still served
+straight from `dist/`: only `/api/*` runs the Worker (`run_worker_first` in `wrangler.jsonc`).
 
-Current setup: the repo is public, Discussions is on, and threads go to the built-in **Announcements** category.
-It is an announcement-type category, so only maintainers and giscus can open new threads; anyone can reply.
-The IDs are in `GISCUS` in `src/site.config.ts`.
+- `GET /api/comments?term=posts/<slug>` lists the published comments of one thread.
+- `POST /api/comments` adds one. The English and Chinese versions of a page share one thread (`term`).
 
-The [giscus GitHub app](https://github.com/apps/giscus) must be installed on the repo, or the comment box shows an
-error.
+Spam protection:
 
-To move comments to a dedicated category later, create one in the repo's Discussions settings with the
-"Announcement" format. Then copy its `data-category-id` from <https://giscus.app> into `src/site.config.ts`.
+- [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) checks each post. It runs only when the reader
+  clicks "Post", and usually shows nothing. The public site key is `COMMENTS.turnstileSiteKey` in
+  `src/site.config.ts`; the secret is the Worker secret `TURNSTILE_SECRET`.
+- At most 5 comments per IP address per 10 minutes. Only an HMAC of the IP is stored, never the IP itself.
+- A hidden honeypot field catches naive bots.
+- A comment with two or more links is saved as `pending` and only shows after you publish it.
+- Comment text is rendered as plain text, never as HTML. Names are limited to 40 characters and comments to 2000.
+- Comments are only accepted for pages that exist on the site.
 
-While `repoId` is empty, comment boxes are hidden, and in dev a short placeholder explains why.
+### One-time setup
+
+Already done for aokanalab.com; repeat for a new account or domain.
+
+1. Create the database: `npx wrangler d1 create aokanalab-comments`, and put its id in `wrangler.jsonc`.
+2. Create the table: `npx wrangler d1 migrations apply DB --remote`.
+3. Create a Turnstile widget (dashboard → **Turnstile**, mode "Managed") for the site's domains. Put its site key in
+   `src/site.config.ts`.
+4. Store the widget's secret key on the Worker: `npx wrangler secret put TURNSTILE_SECRET`, or in the dashboard under
+   **Workers & Pages → aokanalab → Settings → Variables and Secrets** (type "Secret").
+
+Schema changes go in a new file under `migrations/`; apply it with step 2 before pushing code that needs it.
+
+### Moderating
+
+Comments show at once unless they hold for review. Use the D1 console in the Cloudflare dashboard
+(**Storage & Databases → D1 → aokanalab-comments → Console**), or `npx wrangler d1 execute DB --remote --command "..."`:
+
+```sql
+-- Comments waiting for review
+SELECT id, term, name, body FROM comments WHERE status = 'pending' ORDER BY created_at DESC;
+-- The latest comments everywhere
+SELECT id, term, name, body, status FROM comments ORDER BY created_at DESC LIMIT 50;
+-- Publish one, or hide one
+UPDATE comments SET status = 'published' WHERE id = 42;
+UPDATE comments SET status = 'hidden' WHERE id = 42;
+```
+
+### Trying it locally
+
+`npm run dev` (Astro) has no Worker, so the comment box shows "Comments could not be loaded". To test comments:
+
+```sh
+cp .dev.vars.example .dev.vars   # Turnstile's test secret, which always passes
+npm run preview:worker           # build, create the local D1 table, serve on http://localhost:8787
+```
+
+On localhost the page uses Turnstile's test site key, so no real check runs. Local comments live in `.wrangler/` and
+never reach the live database.
 
 ## SEO and sharing
 
@@ -197,12 +240,14 @@ All tokens (colours, fonts, radii, shadows) live at the top of `src/styles/globa
 ```
 blog/
 ├── astro.config.mjs        site URL, integrations, Markdown (Shiki and KaTeX)
-├── wrangler.jsonc          Cloudflare deploy config
+├── wrangler.jsonc          Cloudflare deploy config (Worker, assets, D1)
+├── worker/index.ts         the comments API (/api/*)
+├── migrations/             D1 schema
 ├── scripts/new-post.mjs    `npm run new`
 ├── scripts/make-icons.mjs  `npm run icons`
 ├── public/                 copied as-is (icons, web manifest, _headers, embeds/)
 └── src/
-    ├── site.config.ts      name, tagline, links, nav, giscus IDs
+    ├── site.config.ts      name, tagline, links, nav, Turnstile site key
     ├── content.config.ts   schemas for posts, postsZh and lab
     ├── content/
     │   ├── posts/<slug>/   index.mdx, optional index.zh.mdx, images

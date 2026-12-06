@@ -12,14 +12,11 @@ export const SITE = {
   },
 } as const;
 
-// Comments use giscus (GitHub Discussions). Fill in the four values from
-// https://giscus.app once Discussions is enabled on the repo below.
-// While repoId is empty, comment boxes are not rendered.
-export const GISCUS = {
-  repo: 'Yunkai-Xiao/AokanaLab',
-  repoId: 'R_kgDOVFq3IQ',
-  category: 'Announcements',
-  categoryId: 'DIC_kwDOVFq3Ic4DM05Z',
+// Comments are stored in Cloudflare D1 and served by worker/index.ts (see README → "Comments").
+// Readers need no account; Cloudflare Turnstile keeps bots out. The site key is public.
+// While turnstileSiteKey is empty, comment boxes are not rendered.
+export const COMMENTS = {
+  turnstileSiteKey: '0x4AAAAAAGjU4RK6Noqts_rY',
 } as const;
 
 export const NAV = [

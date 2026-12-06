@@ -1,68 +1,291 @@
 ---
-// giscus: comments stored as GitHub Discussions. The English and Chinese
-// versions of a page share one thread (mapping by `term`).
-import { GISCUS } from '@/site.config';
+// Comment thread for a page. Readers comment with a nickname, no account needed. Comments live in
+// Cloudflare D1 behind worker/index.ts (/api/comments); Cloudflare Turnstile keeps bots out.
+// The English and Chinese versions of a page share one thread (keyed by `term`).
+import { COMMENTS } from '@/site.config';
 
 export interface Props {
   term: string;
   lang?: 'en' | 'zh';
 }
 const { term, lang = 'en' } = Astro.props;
-const configured = Boolean(GISCUS.repoId && GISCUS.categoryId);
+const zh = lang === 'zh';
+const configured = Boolean(COMMENTS.turnstileSiteKey);
+
+const t = zh
+  ? {
+      heading: '评论',
+      name: '昵称',
+      namePh: '怎么称呼你',
+      body: '评论',
+      bodyPh: '说点什么…',
+      submit: '发表评论',
+      note: '无需注册。昵称和评论会公开显示。',
+    }
+  : {
+      heading: 'Comments',
+      name: 'Name',
+      namePh: 'What should we call you?',
+      body: 'Comment',
+      bodyPh: 'Say something…',
+      submit: 'Post comment',
+      note: 'No account needed. Your name and comment are shown publicly.',
+    };
 ---
 
 {configured ? (
-  <section class="comments" aria-label="Comments">
-    <h2 class="eyebrow">{lang === 'zh' ? '评论' : 'Comments'}</h2>
-    <div
-      class="giscus-mount"
-      data-repo={GISCUS.repo}
-      data-repo-id={GISCUS.repoId}
-      data-category={GISCUS.category}
-      data-category-id={GISCUS.categoryId}
-      data-term={term}
-      data-lang={lang === 'zh' ? 'zh-CN' : 'en'}
-    />
+  <section class="comments" aria-labelledby="comments-heading" data-term={term} data-lang={lang} data-sitekey={COMMENTS.turnstileSiteKey}>
+    <h2 class="eyebrow" id="comments-heading">{t.heading} <span class="count" data-count></span></h2>
+
+    <ol class="list" data-list aria-live="polite"></ol>
+    <p class="empty" data-empty hidden></p>
+
+    <form class="form" data-form novalidate>
+      <label class="field">
+        <span>{t.name}</span>
+        <input name="name" type="text" maxlength="40" autocomplete="nickname" placeholder={t.namePh} required />
+      </label>
+      <label class="field">
+        <span>{t.body}</span>
+        <textarea name="body" rows="4" maxlength="2000" placeholder={t.bodyPh} required></textarea>
+      </label>
+      {/* Honeypot: hidden from people, filled in by naive bots. */}
+      <label class="hp" aria-hidden="true">
+        Website <input name="website" type="text" tabindex="-1" autocomplete="off" />
+      </label>
+      <div class="captcha" data-captcha></div>
+      <div class="actions">
+        <button class="btn" type="submit">{t.submit}</button>
+        <span class="chars mono" data-chars>0 / 2000</span>
+      </div>
+      <p class="status" data-status role="status"></p>
+      <p class="note">{t.note}</p>
+    </form>
   </section>
 ) : import.meta.env.DEV ? (
   <section class="comments placeholder">
-    Comments are off until <code>GISCUS.repoId</code> and <code>GISCUS.categoryId</code> are set in{' '}
-    <code>src/site.config.ts</code>. (Only shown in dev.)
+    Comments are off until <code>COMMENTS.turnstileSiteKey</code> is set in <code>src/site.config.ts</code>. (Only
+    shown in dev.)
   </section>
 ) : null}
 
 <script>
-  const mount = document.querySelector<HTMLElement>('.giscus-mount');
-  const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark_dimmed' : 'light');
+  type Comment = { id: number; name: string; body: string; created_at: number };
+  type Turnstile = {
+    render(el: HTMLElement, opts: Record<string, unknown>): string;
+    execute(id: string): void;
+    reset(id: string): void;
+  };
+  const w = window as unknown as { turnstile?: Turnstile };
 
-  if (mount) {
-    const d = mount.dataset;
-    const s = document.createElement('script');
-    s.src = 'https://giscus.app/client.js';
-    s.async = true;
-    s.crossOrigin = 'anonymous';
-    const attrs: Record<string, string> = {
-      'data-repo': d.repo!,
-      'data-repo-id': d.repoId!,
-      'data-category': d.category!,
-      'data-category-id': d.categoryId!,
-      'data-mapping': 'specific',
-      'data-term': d.term!,
-      'data-strict': '1',
-      'data-reactions-enabled': '1',
-      'data-emit-metadata': '0',
-      'data-input-position': 'top',
-      'data-theme': theme(),
-      'data-lang': d.lang!,
-      'data-loading': 'lazy',
+  const root = document.querySelector<HTMLElement>('section.comments[data-term]');
+
+  const STRINGS = {
+    en: {
+      empty: 'No comments yet. Be the first.',
+      loadError: 'Comments could not be loaded.',
+      posting: 'Posting…',
+      posted: 'Thanks, your comment is up.',
+      pending: 'Thanks. Your comment has links, so it will appear after a quick review.',
+      needName: 'Please add a name.',
+      needBody: 'Please write a comment.',
+      errors: {
+        name_length: 'The name must be 1–40 characters.',
+        body_length: 'The comment must be 1–2000 characters.',
+        captcha: 'The spam check failed. Please try again.',
+        rate_limited: 'You are commenting very fast. Please wait a few minutes.',
+        default: 'Something went wrong. Please try again.',
+      } as Record<string, string>,
+    },
+    zh: {
+      empty: '还没有评论，来写第一条吧。',
+      loadError: '评论加载失败。',
+      posting: '正在发表…',
+      posted: '谢谢，评论已发表。',
+      pending: '谢谢。评论里有链接，审核后才会显示。',
+      needName: '请填写昵称。',
+      needBody: '请写点内容。',
+      errors: {
+        name_length: '昵称需要 1–40 个字。',
+        body_length: '评论需要 1–2000 个字。',
+        captcha: '人机验证没通过，请再试一次。',
+        rate_limited: '评论太频繁了，请过几分钟再试。',
+        default: '出了点问题，请再试一次。',
+      } as Record<string, string>,
+    },
+  };
+
+  if (root) {
+    const term = root.dataset.term!;
+    const lang = root.dataset.lang === 'zh' ? 'zh' : 'en';
+    const s = STRINGS[lang];
+    const list = root.querySelector<HTMLOListElement>('[data-list]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const chars = root.querySelector<HTMLElement>('[data-chars]')!;
+    const captcha = root.querySelector<HTMLElement>('[data-captcha]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const nameInput = form.elements.namedItem('name') as HTMLInputElement;
+    const bodyInput = form.elements.namedItem('body') as HTMLTextAreaElement;
+    const honeypot = form.elements.namedItem('website') as HTMLInputElement;
+
+    // Turnstile only accepts its test key on localhost, so local previews use that.
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+    const sitekey = local ? '1x00000000000000000000AA' : root.dataset.sitekey!;
+
+    const fmt = new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' });
+    let total = 0;
+
+    const setStatus = (text: string, kind: 'ok' | 'error' | '' = '') => {
+      status.textContent = text;
+      status.dataset.kind = kind;
     };
-    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
-    mount.appendChild(s);
 
-    document.addEventListener('themechange', () => {
-      const frame = document.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
-      frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+    // Built with textContent only: comment text is never parsed as HTML.
+    const render = (c: Comment) => {
+      const li = document.createElement('li');
+      li.className = 'comment';
+      li.id = `comment-${c.id}`;
+      const head = document.createElement('p');
+      head.className = 'meta';
+      const who = document.createElement('strong');
+      who.textContent = c.name;
+      const when = document.createElement('time');
+      const d = new Date(c.created_at);
+      when.dateTime = d.toISOString();
+      when.textContent = fmt.format(d);
+      head.append(who, when);
+      const body = document.createElement('p');
+      body.className = 'body';
+      body.textContent = c.body;
+      li.append(head, body);
+      return li;
+    };
+
+    const updateCount = () => {
+      count.textContent = total ? `· ${total}` : '';
+      empty.hidden = total > 0;
+    };
+
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/comments?term=${encodeURIComponent(term)}`);
+        if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json()) as { comments: Comment[] };
+        list.replaceChildren(...data.comments.map(render));
+        total = data.comments.length;
+        empty.textContent = s.empty;
+      } catch {
+        empty.textContent = s.loadError;
+      }
+      updateCount();
+    };
+
+    // Turnstile: loaded with the thread, run only when the reader submits.
+    let widget: string | null = null;
+    let pendingToken: { resolve: (t: string) => void; reject: (e: unknown) => void } | null = null;
+
+    const loadTurnstile = () =>
+      new Promise<void>((resolve, reject) => {
+        if (w.turnstile) return resolve();
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+
+    const ensureWidget = async () => {
+      if (widget) return widget;
+      await loadTurnstile();
+      widget = w.turnstile!.render(captcha, {
+        sitekey,
+        execution: 'execute',
+        appearance: 'interaction-only',
+        theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+        language: lang === 'zh' ? 'zh-cn' : 'en',
+        callback: (token: string) => pendingToken?.resolve(token),
+        'error-callback': () => {
+          pendingToken?.reject(new Error('turnstile'));
+          return true;
+        },
+      });
+      return widget;
+    };
+
+    const getToken = async () => {
+      const id = await ensureWidget();
+      return new Promise<string>((resolve, reject) => {
+        pendingToken = { resolve, reject };
+        w.turnstile!.execute(id);
+      }).finally(() => (pendingToken = null));
+    };
+
+    // Remember the reader's name between visits.
+    nameInput.value = localStorage.getItem('comment-name') ?? '';
+    bodyInput.addEventListener('input', () => {
+      chars.textContent = `${[...bodyInput.value].length} / 2000`;
     });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const body = bodyInput.value.trim();
+      if (!name) return (setStatus(s.needName, 'error'), nameInput.focus());
+      if (!body) return (setStatus(s.needBody, 'error'), bodyInput.focus());
+
+      button.disabled = true;
+      setStatus(s.posting);
+      try {
+        const token = await getToken();
+        const res = await fetch('/api/comments', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ term, lang, name, body, token, website: honeypot.value }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          status?: string;
+          comment?: Comment;
+          error?: string;
+        };
+        if (!res.ok) {
+          setStatus(s.errors[data.error ?? ''] ?? s.errors.default, 'error');
+          return;
+        }
+        localStorage.setItem('comment-name', name);
+        bodyInput.value = '';
+        chars.textContent = '0 / 2000';
+        if (data.status === 'published' && data.comment) {
+          const li = render(data.comment);
+          list.append(li);
+          total += 1;
+          updateCount();
+          setStatus(s.posted, 'ok');
+        } else {
+          setStatus(s.pending, 'ok');
+        }
+      } catch {
+        setStatus(s.errors.captcha, 'error');
+      } finally {
+        button.disabled = false;
+        if (widget) w.turnstile?.reset(widget);
+      }
+    });
+
+    // Fetch the thread and Turnstile only when the reader gets near the comments.
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        load();
+        ensureWidget().catch(() => {});
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(root);
   }
 </script>
 
@@ -71,6 +294,136 @@ const configured = Boolean(GISCUS.repoId && GISCUS.categoryId);
     margin-top: 4rem;
     padding-top: 2rem;
     border-top: 1px solid var(--border);
+  }
+  .count {
+    color: var(--faint);
+    letter-spacing: 0.08em;
+  }
+  .list {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+  .list :global(.comment) {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .list :global(.meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0 0 0.35rem;
+    font-size: 0.9rem;
+  }
+  .list :global(.meta strong) {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .list :global(.meta time) {
+    color: var(--faint);
+    font-size: 0.8rem;
+  }
+  .list :global(.body) {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.65;
+  }
+  .empty {
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .form {
+    display: grid;
+    gap: 0.9rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    background: var(--surface);
+  }
+  .field {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-weight: 400;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .field input {
+    max-width: 20rem;
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 6.5rem;
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .captcha:empty {
+    display: none;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .actions .btn {
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+  }
+  .actions .btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+    translate: none;
+  }
+  .chars {
+    color: var(--faint);
+  }
+  .status {
+    margin: 0;
+    font-size: 0.9rem;
+    min-height: 1.4em;
+  }
+  .status[data-kind='ok'] {
+    color: var(--accent-text);
+  }
+  .status[data-kind='error'] {
+    color: var(--signal-text);
+  }
+  .note {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--faint);
   }
   .placeholder {
     font-size: 0.875rem;

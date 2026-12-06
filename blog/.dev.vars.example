@@ -1,0 +1,2 @@
+# Local secrets for `wrangler dev`. Copy to .dev.vars. This is Turnstile's public test secret, which always passes.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
