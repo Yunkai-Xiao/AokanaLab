@@ -17,9 +17,9 @@ export const SITE = {
 // While repoId is empty, comment boxes are not rendered.
 export const GISCUS = {
   repo: 'Yunkai-Xiao/AokanaLab',
-  repoId: '',
-  category: 'Comments',
-  categoryId: '',
+  repoId: 'R_kgDOVFq3IQ',
+  category: 'Announcements',
+  categoryId: 'DIC_kwDOVFq3Ic4DM05Z',
 } as const;
 
 export const NAV = [

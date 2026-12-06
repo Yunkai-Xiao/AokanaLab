@@ -108,14 +108,17 @@ When a demo needs a backend (running a model, storing data), host it separately,
 Comments use [giscus](https://giscus.app). Each thread is a GitHub Discussion in the repo, and readers sign in with
 GitHub to comment.
 
-1. The repository must be **public**.
-2. In the repo settings, enable **Discussions** and create a discussion category called `Comments`. Use the
-   "Announcement" type so that only giscus can open new threads.
-3. Install the giscus GitHub app on the repo: <https://github.com/apps/giscus>.
-4. On <https://giscus.app>, enter the repo and copy `data-repo-id` and `data-category-id` into `GISCUS` in
-   `src/site.config.ts`.
+Current setup: the repo is public, Discussions is on, and threads go to the built-in **Announcements** category.
+It is an announcement-type category, so only maintainers and giscus can open new threads; anyone can reply.
+The IDs are in `GISCUS` in `src/site.config.ts`.
 
-Until `repoId` is set, comment boxes are hidden. In dev, a short placeholder explains why.
+The [giscus GitHub app](https://github.com/apps/giscus) must be installed on the repo, or the comment box shows an
+error.
+
+To move comments to a dedicated category later, create one in the repo's Discussions settings with the
+"Announcement" format. Then copy its `data-category-id` from <https://giscus.app> into `src/site.config.ts`.
+
+While `repoId` is empty, comment boxes are hidden, and in dev a short placeholder explains why.
 
 ## SEO and sharing
 
