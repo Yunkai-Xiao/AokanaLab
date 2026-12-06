@@ -6,7 +6,11 @@ import { getLab } from '@/lib/content';
 const items = await getLab();
 ---
 
-<Base title="Lab" description="Proof-of-concepts and small demos you can try in the browser.">
+<Base
+  title="Lab"
+  description="Proof-of-concepts and small demos you can try in the browser."
+  crumbs={[{ name: 'Lab', href: '/lab/' }]}
+>
   <div class="container">
     <header class="page-head">
       <p class="eyebrow">Experiments</p>

@@ -24,6 +24,7 @@ const { Content, headings } = await render(zh);
   updated={zh.data.updated ?? en.data.updated}
   tags={en.data.tags}
   kind={en.data.type === 'note' ? '笔记' : '文章'}
+  section={en.data.type === 'note' ? { name: '笔记', href: '/notes/' } : { name: '文章', href: '/posts/' }}
   minutes={readingMinutes(zh.body)}
   {headings}
   ogImage={`/og/posts/${en.id}.png`}

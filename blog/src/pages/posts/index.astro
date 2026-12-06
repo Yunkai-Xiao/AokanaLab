@@ -7,7 +7,11 @@ const posts = await getPosts('post');
 const byYear = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
 ---
 
-<Base title="Posts" description="Longer write-ups on what I build and learn.">
+<Base
+  title="Posts"
+  description="Longer write-ups on what I build and learn."
+  crumbs={[{ name: 'Posts', href: '/posts/' }]}
+>
   <div class="container">
     <header class="page-head">
       <p class="eyebrow">Writing</p>

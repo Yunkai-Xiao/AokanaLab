@@ -3,6 +3,7 @@ import 'katex/dist/katex.min.css';
 import Base from './Base.astro';
 import Comments from '@/components/Comments.astro';
 import { formatDate, isoDate, tagSlug } from '@/lib/content';
+import { articleLd, type Crumb } from '@/lib/seo';
 
 export interface Props {
   title: string;
@@ -13,7 +14,10 @@ export interface Props {
   lang?: 'en' | 'zh';
   minutes?: number;
   kind?: string;
-  ogImage?: string;
+  /** The listing this page belongs to, for the breadcrumb trail. */
+  section: Crumb;
+  schema?: 'BlogPosting' | 'TechArticle';
+  ogImage: string;
   commentsTerm?: string;
   /** Headings from `render()`, used for the "On this page" list. */
   headings?: { depth: number; slug: string; text: string }[];
@@ -30,6 +34,8 @@ const {
   lang = 'en',
   minutes,
   kind,
+  section,
+  schema = 'BlogPosting',
   ogImage,
   commentsTerm,
   translation,
@@ -37,17 +43,24 @@ const {
 } = Astro.props;
 
 const zh = lang === 'zh';
+const path = Astro.url.pathname;
+// English is the fallback for readers whose language has no version.
 const alternates = translation
   ? [
-      { lang: lang === 'zh' ? 'zh-CN' : 'en', href: Astro.url.pathname },
+      { lang: zh ? 'zh-CN' : 'en', href: path },
       { lang: translation.lang === 'zh' ? 'zh-CN' : 'en', href: translation.href },
+      { lang: 'x-default', href: zh ? translation.href : path },
     ]
   : [];
+const crumbs = [section, { name: title, href: path }];
+const jsonLd = [
+  articleLd({ type: schema, title, description, path, image: ogImage, date, updated, lang, tags }, Astro.site!),
+];
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const showToc = toc.length >= 3;
 ---
 
-<Base {title} {description} {lang} {ogImage} type="article" published={date} {alternates}>
+<Base {title} {description} {lang} {ogImage} type="article" published={date} {updated} {tags} {alternates} {crumbs} {jsonLd}>
   <div class="progress" aria-hidden="true"></div>
   <div class="wash" aria-hidden="true"></div>
   <article>

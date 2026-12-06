@@ -2,7 +2,7 @@
 import Base from '@/layouts/Base.astro';
 import PostList from '@/components/PostList.astro';
 import LabGrid from '@/components/LabGrid.astro';
-import { getAllTags, getLab, getPosts, tagSlug, type LabItem, type Post } from '@/lib/content';
+import { getAllTags, getLab, getPosts, MIN_INDEXED_TAG, tagSlug, type LabItem, type Post } from '@/lib/content';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -20,7 +20,15 @@ export async function getStaticPaths() {
 const { tag, posts, lab } = Astro.props as { tag: string; posts: Post[]; lab: LabItem[] };
 ---
 
-<Base title={`#${tag}`} description={`Posts, notes and demos tagged “${tag}”.`}>
+<Base
+  title={`#${tag}`}
+  description={`Posts, notes and demos tagged “${tag}”.`}
+  noindex={posts.length + lab.length < MIN_INDEXED_TAG}
+  crumbs={[
+    { name: 'Tags', href: '/tags/' },
+    { name: `#${tag}`, href: Astro.url.pathname },
+  ]}
+>
   <div class="container">
     <header class="page-head">
       <p class="eyebrow"><a href="/tags/">Tags</a></p>

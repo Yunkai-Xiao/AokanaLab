@@ -6,7 +6,11 @@ import { getPosts } from '@/lib/content';
 const notes = await getPosts('note');
 ---
 
-<Base title="Notes" description="Short notes on things I learned, one day at a time.">
+<Base
+  title="Notes"
+  description="Short notes on things I learned, one day at a time."
+  crumbs={[{ name: 'Notes', href: '/notes/' }]}
+>
   <div class="container">
     <header class="page-head">
       <p class="eyebrow">Today I learned</p>

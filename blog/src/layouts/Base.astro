@@ -3,6 +3,7 @@ import '@/styles/global.css';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import { SITE } from '@/site.config';
+import { breadcrumbLd, ldJson, type Crumb } from '@/lib/seo';
 
 export interface Props {
   title?: string;
@@ -11,8 +12,14 @@ export interface Props {
   ogImage?: string;
   type?: 'website' | 'article';
   published?: Date;
+  updated?: Date;
+  tags?: string[];
   alternates?: { lang: string; href: string }[];
   noindex?: boolean;
+  /** Trail from the section down to this page; "Home" is added in front. */
+  crumbs?: Crumb[];
+  /** Extra schema.org objects for this page. */
+  jsonLd?: object[];
   /** Page opens with a sky masthead that runs under the header. */
   sky?: boolean;
 }
@@ -24,14 +31,26 @@ const {
   ogImage = '/og/site.png',
   type = 'website',
   published,
+  updated,
+  tags = [],
   alternates = [],
   noindex = false,
+  crumbs = [],
+  jsonLd = [],
   sky = false,
 } = Astro.props;
 
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogUrl = new URL(ogImage, Astro.site);
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site);
+const ogUrl = new URL(ogImage, site);
+const ogLocale = (l: string) => (l.startsWith('zh') ? 'zh_CN' : 'en_US');
+const otherLocales = alternates.filter((a) => a.lang !== 'x-default' && ogLocale(a.lang) !== ogLocale(lang));
+
+const structured = [
+  ...(crumbs.length > 0 ? [breadcrumbLd([{ name: lang === 'zh' ? '首页' : 'Home', href: '/' }, ...crumbs], site)] : []),
+  ...jsonLd,
+];
 ---
 
 <!doctype html>
@@ -41,15 +60,21 @@ const ogUrl = new URL(ogImage, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
     <link rel="canonical" href={canonical} />
-    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, Astro.site)} />)}
-    {noindex && <meta name="robots" content="noindex" />}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, site)} />)}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32 48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="sitemap" href="/sitemap.xml" />
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={ogLocale(lang)} />
+    {otherLocales.map((a) => <meta property="og:locale:alternate" content={ogLocale(a.lang)} />)}
     <meta property="og:title" content={title ?? SITE.name} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={type} />
@@ -57,8 +82,15 @@ const ogUrl = new URL(ogImage, Astro.site);
     <meta property="og:image" content={ogUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ?? `${SITE.name}: ${SITE.tagline}`} />
     {published && <meta property="article:published_time" content={published.toISOString()} />}
+    {published && <meta property="article:modified_time" content={(updated ?? published).toISOString()} />}
+    {type === 'article' && tags.map((t) => <meta property="article:tag" content={t} />)}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title ?? SITE.name} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+    {structured.map((data) => <script is:inline type="application/ld+json" set:html={ldJson(data)} />)}
 
     <meta name="theme-color" content="#f6f9fd" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#060d19" media="(prefers-color-scheme: dark)" />

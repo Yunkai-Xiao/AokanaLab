@@ -19,6 +19,8 @@ const d = item.data;
   date={d.date}
   tags={d.tags}
   kind="Lab"
+  section={{ name: 'Lab', href: '/lab/' }}
+  schema="TechArticle"
   {headings}
   ogImage={`/og/lab/${item.id}.png`}
   commentsTerm={d.comments ? `lab/${item.id}` : undefined}

@@ -31,6 +31,13 @@ export async function getAllTags() {
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
+/**
+ * A tag page that lists only one or two entries adds nothing a search engine can't get from the
+ * entries themselves. Below this count the page stays up but carries noindex and is left out of
+ * the sitemap; it becomes indexable on its own once the tag fills in.
+ */
+export const MIN_INDEXED_TAG = 3;
+
 export const tagSlug = (tag: string) => tag.toLowerCase().trim().replace(/\s+/g, '-');
 
 export function readingMinutes(body = '') {

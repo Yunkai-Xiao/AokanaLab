@@ -2,7 +2,6 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
-import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import { katexPlugin } from './src/lib/markdown/katex.mjs';
 
@@ -12,7 +11,7 @@ const site = process.env.SITE_URL ?? 'https://aokanalab.com';
 export default defineConfig({
   site,
   trailingSlash: 'always',
-  integrations: [mdx(), react(), sitemap()],
+  integrations: [mdx(), react()],
   markdown: {
     processor: satteri({
       features: { math: true },

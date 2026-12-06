@@ -122,11 +122,25 @@ While `repoId` is empty, comment boxes are hidden, and in dev a short placeholde
 
 ## SEO and sharing
 
-- Every page has a title, description, canonical URL and Open Graph and Twitter tags.
+- Every page has a title, description, canonical URL and Open Graph and Twitter tags (`src/layouts/Base.astro`).
+- Pages carry schema.org JSON-LD, built in `src/lib/seo.ts`: `WebSite` on the home page, `BlogPosting` on posts and
+  notes, `TechArticle` on lab pages, and a `BreadcrumbList` on everything below the home page.
 - Share images (1200×630) are generated for every post and lab page at `/og/...png` by
   `src/pages/og/[...slug].png.ts`.
-- `/rss.xml`, `/sitemap-index.xml` and `/robots.txt` are generated at build time.
-- English and Chinese versions link each other with `hreflang`.
+- `/rss.xml`, `/sitemap.xml` and `/robots.txt` are generated at build time. The sitemap
+  (`src/pages/sitemap.xml.ts`) gives each URL a last-modified date taken from `updated`, or `date` when there is
+  no `updated`. Set `updated` in the front matter when you revise a post.
+- English and Chinese versions link each other with `hreflang`, in the page head and in the sitemap. English is the
+  `x-default`.
+- A tag page with fewer than three entries is marked `noindex` and left out of the sitemap, because it only repeats
+  its entries. It becomes indexable once the tag has three. The threshold is `MIN_INDEXED_TAG` in
+  `src/lib/content.ts`.
+- `public/_headers` sets a one-year cache on the hashed files under `/_astro/` and a one-day cache on share images
+  and icons.
+- The raster icons in `public/` are rendered from `favicon.svg`. Run `npm run icons` after changing the mark.
+
+After the first deploy, add the domain to [Google Search Console](https://search.google.com/search-console) and
+[Bing Webmaster Tools](https://www.bing.com/webmasters), and submit `https://aokanalab.com/sitemap.xml` in each.
 
 ## Deploy (Cloudflare)
 
@@ -185,7 +199,8 @@ blog/
 ├── astro.config.mjs        site URL, integrations, Markdown (Shiki and KaTeX)
 ├── wrangler.jsonc          Cloudflare deploy config
 ├── scripts/new-post.mjs    `npm run new`
-├── public/                 copied as-is (favicon, embeds/)
+├── scripts/make-icons.mjs  `npm run icons`
+├── public/                 copied as-is (icons, web manifest, _headers, embeds/)
 └── src/
     ├── site.config.ts      name, tagline, links, nav, giscus IDs
     ├── content.config.ts   schemas for posts, postsZh and lab
@@ -196,7 +211,7 @@ blog/
     │   ├── poc/            interactive demos (React)
     │   └── sketches/       static previews for lab items, keyed by slug (home feature and lab cards)
     ├── layouts/            Base (head and SEO), Article (posts and lab pages)
-    ├── lib/                content helpers, KaTeX plugin
-    ├── pages/              routes: /, /posts, /notes, /lab, /tags, /zh/posts, /about, rss, og images
+    ├── lib/                content helpers, JSON-LD builders, KaTeX plugin
+    ├── pages/              routes: /, /posts, /notes, /lab, /tags, /zh/posts, /about, rss, sitemap, og images
     └── styles/global.css   design tokens, light and dark themes, prose styles
 ```

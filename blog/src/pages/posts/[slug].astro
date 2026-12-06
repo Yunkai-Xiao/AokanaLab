@@ -22,6 +22,7 @@ const d = post.data;
   updated={d.updated}
   tags={d.tags}
   kind={d.type === 'note' ? 'Note' : 'Post'}
+  section={d.type === 'note' ? { name: 'Notes', href: '/notes/' } : { name: 'Posts', href: '/posts/' }}
   minutes={readingMinutes(post.body)}
   {headings}
   ogImage={`/og/posts/${post.id}.png`}

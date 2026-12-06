@@ -5,7 +5,7 @@ import { getAllTags, tagSlug } from '@/lib/content';
 const tags = await getAllTags();
 ---
 
-<Base title="Tags" description="Everything on AokanaLab, by topic.">
+<Base title="Tags" description="Everything on AokanaLab, by topic." crumbs={[{ name: 'Tags', href: '/tags/' }]}>
   <div class="container">
     <header class="page-head">
       <p class="eyebrow">Index</p>
