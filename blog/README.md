@@ -181,8 +181,8 @@ The look is a clear summer sky: wide type, rounded cards, and a light nod to
   from a seeded random, and flat-bottomed distant clouds. The contrail that draws itself across four buoys is
   a second, small SVG that hangs off the corner of the wordmark and scales with its font size, so the two
   cannot overlap at any window size. It is hidden below 1024px.
-  `FeaturedLab.astro` is the card that rises out of the cloud bank. It shows the newest live lab item, with
-  its sketch from `components/sketches/` if it has one.
+  `FeaturedPost.astro` is the card that rises out of the cloud bank. It shows the newest post; the
+  "More writing" list below it starts from the second newest.
 - **Lists:** posts and notes are whole-row links with a hover highlight (`PostList.astro`). Lab items are
   cards (`LabGrid.astro`).
 - **Articles:** `layouts/Article.astro` adds a sticky "On this page" list on wide screens when a page has

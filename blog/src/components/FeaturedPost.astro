@@ -1,0 +1,90 @@
+---
+import type { Post } from '@/lib/content';
+import { isoDate, formatDate, getTranslations, readingMinutes } from '@/lib/content';
+
+export interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const d = post.data;
+const hasZh = (await getTranslations()).has(post.id);
+---
+
+<article class="feature">
+  <p class="kicker">
+    <span class="badge">Latest post</span>
+    <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{readingMinutes(post.body)} min read</span>
+  </p>
+  <h2><a href={`/posts/${post.id}/`}>{d.title}</a></h2>
+  <p class="desc">{d.description}</p>
+  <p class="actions">
+    <a class="btn" href={`/posts/${post.id}/`}>Read the post <span class="arrow" aria-hidden="true">→</span></a>
+    {hasZh && <a class="more" href={`/zh/posts/${post.id}/`} lang="zh-CN" hreflang="zh-CN">阅读中文版</a>}
+  </p>
+  {d.tags.length > 0 && (
+    <p class="tags">{d.tags.slice(0, 4).map((t) => <span>#{t}</span>)}</p>
+  )}
+</article>
+
+<style>
+  .feature {
+    padding: 2.75rem;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+  }
+  .kicker {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 0 0 1.1rem;
+    font-size: 0.85rem;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+  h2 {
+    font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+    margin: 0;
+    max-width: 22em;
+    text-wrap: balance;
+  }
+  h2 a {
+    color: var(--text);
+    text-decoration: none;
+  }
+  h2 a:hover {
+    color: var(--accent-text);
+  }
+  .desc {
+    color: var(--muted);
+    margin: 1rem 0 0;
+    max-width: 44rem;
+  }
+  .actions {
+    display: flex;
+    gap: 1.4rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 1.8rem 0 0;
+  }
+  .tags {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin: 1.4rem 0 0;
+    font-size: 0.82rem;
+    color: var(--faint);
+  }
+  @media (max-width: 56rem) {
+    .feature {
+      padding: 1.6rem;
+    }
+  }
+</style>

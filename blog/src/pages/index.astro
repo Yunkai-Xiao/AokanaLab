@@ -1,33 +1,32 @@
 ---
 import Base from '@/layouts/Base.astro';
 import SkyMasthead from '@/components/SkyMasthead.astro';
-import FeaturedLab from '@/components/FeaturedLab.astro';
+import FeaturedPost from '@/components/FeaturedPost.astro';
 import PostList from '@/components/PostList.astro';
 import LabGrid from '@/components/LabGrid.astro';
 import { getPosts, getLab } from '@/lib/content';
 import { websiteLd } from '@/lib/seo';
 
-const posts = (await getPosts('post')).slice(0, 6);
+// The newest post leads the page; the list below it carries on from the second.
+const [lead, ...posts] = (await getPosts('post')).slice(0, 7);
 const notes = (await getPosts('note')).slice(0, 5);
-const lab = await getLab();
-const featured = lab.find((l) => l.data.status === 'live') ?? lab[0];
-const moreLab = lab.filter((l) => l !== featured).slice(0, 3);
+const lab = (await getLab()).slice(0, 3);
 ---
 
 <Base sky jsonLd={[websiteLd(Astro.site!)]}>
   <SkyMasthead />
 
   <div class="container">
-    {featured && (
-      <section class="lift" aria-label="Featured experiment">
-        <FeaturedLab item={featured} />
+    {lead && (
+      <section class="lift" aria-label="Latest post">
+        <FeaturedPost post={lead} />
       </section>
     )}
 
     {posts.length > 0 && (
       <section class="section" aria-labelledby="s-writing">
         <div class="sec-head">
-          <h2 id="s-writing">Latest writing</h2>
+          <h2 id="s-writing">More writing</h2>
           <a class="more" href="/posts/">All posts</a>
         </div>
         <PostList posts={posts} />
@@ -44,13 +43,13 @@ const moreLab = lab.filter((l) => l !== featured).slice(0, 3);
       </section>
     )}
 
-    {moreLab.length > 0 && (
+    {lab.length > 0 && (
       <section class="section" aria-labelledby="s-lab">
         <div class="sec-head">
-          <h2 id="s-lab">More from the lab</h2>
+          <h2 id="s-lab">From the lab</h2>
           <a class="more" href="/lab/">All demos</a>
         </div>
-        <LabGrid items={moreLab} />
+        <LabGrid items={lab} />
       </section>
     )}
   </div>
