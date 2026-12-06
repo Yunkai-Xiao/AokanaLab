@@ -141,7 +141,9 @@ One-time setup in the Cloudflare dashboard:
 3. Under **Build watch paths**, include only `blog/*` so pushes to other projects don't trigger a rebuild.
 4. Add the environment variable `SITE_URL` with the final URL, for example `https://aokanalab.com`. It defaults to
    that value.
-5. Once the domain is on Cloudflare, attach it under **Settings → Domains & Routes → Custom domain**.
+5. The custom domains `aokanalab.com` and `www.aokanalab.com` are declared under `routes` in `wrangler.jsonc`.
+   Each deploy attaches them and Cloudflare creates the DNS records and certificates, so nothing needs to be set
+   by hand.
 
 After that, every push to `main` that touches `blog/` redeploys the site in about a minute.
 
