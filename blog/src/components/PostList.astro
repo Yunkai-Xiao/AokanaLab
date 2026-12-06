@@ -1,6 +1,6 @@
 ---
 import type { Post } from '@/lib/content';
-import { formatDate, isoDate, getTranslations } from '@/lib/content';
+import { isoDate, logDate, getTranslations, getLogNumbers, tagSlug } from '@/lib/content';
 
 export interface Props {
   posts: Post[];
@@ -8,69 +8,107 @@ export interface Props {
 }
 const { posts, showDescription = true } = Astro.props;
 const zh = await getTranslations();
+const num = await getLogNumbers();
 ---
 
-<ol class="post-list">
+<ol class:list={['log', { compact: !showDescription }]}>
   {posts.map((p) => (
     <li>
-      <time class="mono" datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time>
+      <span class="no mono" aria-hidden="true">{num.get(p.id)}</span>
+      <time class="mono" datetime={isoDate(p.data.date)}>{logDate(p.data.date)}</time>
       <div class="body">
-        <a class="title" href={`/posts/${p.id}/`}>
-          {p.data.title}
-        </a>
-        {p.data.type === 'note' && <span class="badge">note</span>}
+        <a class="title" href={`/posts/${p.id}/`}>{p.data.title}</a>
         {zh.has(p.id) && <span class="badge" lang="zh-CN" title="Also available in Chinese">中文</span>}
         {p.data.draft && <span class="badge">draft</span>}
         {showDescription && <p class="desc">{p.data.description}</p>}
+      </div>
+      <div class="tags">
+        {p.data.tags.slice(0, 3).map((t) => <a class="tag" href={`/tags/${tagSlug(t)}/`}>{t}</a>)}
       </div>
     </li>
   ))}
 </ol>
 
 <style>
-  .post-list {
+  .log {
     list-style: none;
     margin: 0;
     padding: 0;
   }
   li {
+    position: relative;
     display: grid;
-    grid-template-columns: 7.5rem 1fr;
-    gap: 1rem;
-    padding: 0.85rem 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+    grid-template-columns: 2.5rem 6.25rem minmax(0, 1fr) auto;
+    column-gap: 1.25rem;
+    align-items: baseline;
+    padding: 1.05rem 0 1.15rem;
+    border-bottom: 1px solid var(--border);
+  }
+  li:first-child {
+    padding-top: 0.35rem;
   }
   li:last-child {
     border-bottom: 0;
   }
-  time {
+  .compact li {
+    padding: 0.7rem 0;
+  }
+  .no {
     color: var(--faint);
-    padding-top: 0.2rem;
+    font-size: 0.72rem;
+  }
+  time {
+    color: var(--muted);
+    font-size: 0.78rem;
     white-space: nowrap;
   }
   .title {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1.15;
     color: var(--text);
-    font-weight: 560;
     text-decoration: none;
-    margin-right: 0.4rem;
+    margin-right: 0.5rem;
+    background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 100% / 0 1px;
+    transition: background-size 0.25s ease;
+  }
+  .compact .title {
+    font-size: 1.3rem;
+    line-height: 1.2;
   }
   .title:hover {
-    color: var(--accent-text);
-    text-decoration: underline;
+    color: var(--text);
+    background-size: 100% 1px;
+  }
+  li:has(.title:hover) .no {
+    color: var(--signal-text);
   }
   .badge {
     margin-right: 0.3rem;
   }
   .desc {
-    margin: 0.2rem 0 0;
+    margin: 0.35rem 0 0;
     color: var(--muted);
-    font-size: 0.94rem;
+    font-size: 0.95rem;
     line-height: 1.55;
+    max-width: 38rem;
   }
-  @media (max-width: 34rem) {
+  .tags {
+    display: flex;
+    gap: 0.7rem;
+    justify-content: flex-end;
+  }
+  @media (max-width: 48rem) {
     li {
-      grid-template-columns: 1fr;
-      gap: 0.15rem;
+      grid-template-columns: 2.5rem 1fr;
+      row-gap: 0.25rem;
+    }
+    .body {
+      grid-column: 1 / -1;
+    }
+    .tags {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
     }
   }
 </style>

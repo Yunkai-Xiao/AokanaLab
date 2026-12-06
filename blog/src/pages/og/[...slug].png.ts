@@ -5,7 +5,7 @@ import path from 'node:path';
 import satori from 'satori';
 import sharp from 'sharp';
 import type { APIRoute } from 'astro';
-import { getLab, getPosts, formatDate } from '@/lib/content';
+import { getLab, getPosts } from '@/lib/content';
 import { SITE } from '@/site.config';
 
 type Card = { title: string; kicker: string; date?: Date };
@@ -17,7 +17,7 @@ export async function getStaticPaths() {
   }));
   const lab = (await getLab()).map((l) => ({
     params: { slug: `lab/${l.id}` },
-    props: { title: l.data.title, kicker: 'Lab · try it in your browser', date: l.data.date },
+    props: { title: l.data.title, kicker: 'Lab · try it', date: l.data.date },
   }));
   return [...posts, ...lab, { params: { slug: 'site' }, props: { title: SITE.tagline, kicker: 'Lab notebook' } }];
 }
@@ -25,54 +25,79 @@ export async function getStaticPaths() {
 const font = (file: string) =>
   fs.readFileSync(path.resolve(process.cwd(), 'node_modules/@fontsource', file));
 const fonts = [
-  { name: 'Inter', data: font('inter/files/inter-latin-500-normal.woff'), weight: 500 as const },
-  { name: 'Inter', data: font('inter/files/inter-latin-700-normal.woff'), weight: 700 as const },
-  { name: 'Mono', data: font('jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff'), weight: 400 as const },
+  { name: 'Serif', data: font('instrument-serif/files/instrument-serif-latin-400-normal.woff'), weight: 400 as const, style: 'normal' as const },
+  { name: 'Serif', data: font('instrument-serif/files/instrument-serif-latin-400-italic.woff'), weight: 400 as const, style: 'italic' as const },
+  { name: 'Mono', data: font('geist-mono/files/geist-mono-latin-400-normal.woff'), weight: 400 as const },
 ];
+
+const INK = '#0d1b2e';
+const CERULEAN = '#1566ad';
+const SIGNAL = '#ff6a3d';
 
 const h = (type: string, style: Record<string, unknown>, children?: unknown) => ({
   type,
   props: { style, children },
 });
 
+// Four buoys on a rising course, the last one lit (same as the site mark).
+const buoys = (scale: number) =>
+  h(
+    'div',
+    { display: 'flex', position: 'relative', width: 24 * scale, height: 16 * scale },
+    [
+      [3, 12.5],
+      [9, 9],
+      [15, 6.5],
+      [21, 3.5],
+    ].map(([x, y], i) =>
+      h('div', {
+        position: 'absolute',
+        left: (x - 2.4) * scale,
+        top: (y - 2.4) * scale,
+        width: 4.8 * scale,
+        height: 4.8 * scale,
+        borderRadius: 999,
+        background: i === 3 ? SIGNAL : CERULEAN,
+      }),
+    ),
+  );
+
 export const GET: APIRoute = async ({ props }) => {
   const { title, kicker, date } = props as Card;
-  const size = title.length > 60 ? 58 : title.length > 36 ? 68 : 80;
+  const size = title.length > 60 ? 72 : title.length > 36 ? 88 : 108;
 
   const tree = h(
     'div',
     {
-      width: 1200,
-      height: 630,
+      // Satori sizes this box without its padding: 1040 + 2×80 = 1200, 510 + 64 + 56 = 630.
+      width: 1040,
+      height: 510,
       display: 'flex',
       flexDirection: 'column',
       justifyContent: 'space-between',
-      padding: '72px 80px',
-      background: '#f7f6f2',
-      fontFamily: 'Inter',
-      color: '#1b1c20',
-      borderBottom: '14px solid #1f5fbf',
+      padding: '64px 80px 56px',
+      background: 'linear-gradient(180deg, #6fb8f2 0%, #a9d6f8 42%, #dceffd 74%, #f6f9fc 100%)',
+      color: INK,
+      fontFamily: 'Serif',
     },
     [
-      h('div', { display: 'flex', alignItems: 'center', gap: 18 }, [
-        h('div', {
-          width: 40,
-          height: 40,
-          borderRadius: 9,
-          background: 'linear-gradient(160deg, #8cc4ff 0%, #1f5fbf 55%, #123a7a 100%)',
-        }),
-        h('div', { display: 'flex', fontSize: 34, fontWeight: 700, letterSpacing: -1 }, [
-          h('span', {}, 'Aokana'),
-          h('span', { color: '#1f5fbf' }, 'Lab'),
+      h('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
+        h('div', { display: 'flex', alignItems: 'center', gap: 18 }, [
+          buoys(2.4),
+          h('div', { display: 'flex', fontSize: 44, letterSpacing: -0.5 }, [
+            h('span', {}, 'Aokana'),
+            h('span', { fontStyle: 'italic', color: '#1566ad' }, 'Lab'),
+          ]),
         ]),
+        h('div', { display: 'flex', fontFamily: 'Mono', fontSize: 22, color: 'rgba(13,27,46,0.6)', letterSpacing: 2, textTransform: 'uppercase' }, kicker),
       ]),
-      h('div', { display: 'flex', flexDirection: 'column', gap: 26 }, [
-        h('div', { fontFamily: 'Mono', fontSize: 24, color: '#8a8d98', textTransform: 'uppercase', letterSpacing: 2 }, kicker),
-        h('div', { fontSize: size, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2.5, maxWidth: 1040 }, title),
-      ]),
-      h('div', { display: 'flex', justifyContent: 'space-between', fontFamily: 'Mono', fontSize: 24, color: '#5c5f6b' }, [
-        h('span', {}, new URL(import.meta.env.SITE).host),
-        h('span', {}, date ? formatDate(date) : ''),
+      h('div', { display: 'flex', flexDirection: 'column' }, [
+        h('div', { fontSize: size, lineHeight: 1.06, maxWidth: 1040 }, title),
+        h('div', { display: 'flex', marginTop: 40, height: 1, background: INK }),
+        h('div', { display: 'flex', justifyContent: 'space-between', marginTop: 18, fontFamily: 'Mono', fontSize: 22, color: '#475870' }, [
+          h('span', {}, new URL(import.meta.env.SITE).host),
+          h('span', {}, date ? date.toISOString().slice(0, 10).replaceAll('-', '.') : 'A lab notebook kept in public'),
+        ]),
       ]),
     ],
   );

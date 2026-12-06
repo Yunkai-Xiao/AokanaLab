@@ -1,38 +1,60 @@
 ---
 import { SITE } from '@/site.config';
+import Buoys from './Buoys.astro';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="container row">
-    <span class="mono">© {year} {SITE.name}</span>
-    <span class="links">
-      <a href="/rss.xml">RSS</a>
-      <a href={SITE.links.github} rel="me">GitHub</a>
-      <a href="/tags/">Tags</a>
-    </span>
+  <div class="container">
+    <div class="row">
+      <div class="sign">
+        <Buoys size={20} />
+        <span class="mono">© {year} {SITE.name}</span>
+        <span class="motto" lang="ja">蒼の彼方へ</span>
+      </div>
+      <nav class="links mono" aria-label="Footer">
+        <a href="/rss.xml">RSS</a>
+        <a href={SITE.links.github} rel="me">GitHub</a>
+        <a href="/tags/">Tags</a>
+        <a href="/about/">About</a>
+      </nav>
+    </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    margin-top: 6rem;
-    border-top: 1px solid var(--border);
+    margin-top: 7rem;
     color: var(--faint);
-    font-size: 0.875rem;
   }
   .row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-top: 1.6rem;
-    padding-bottom: 2.2rem;
     gap: 1rem;
     flex-wrap: wrap;
+    border-top: 1px solid var(--rule);
+    padding: 1.4rem 0 2.6rem;
+  }
+  .sign {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .motto {
+    font-family: var(--font-mincho);
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    padding-left: 0.8rem;
+    border-left: 1px solid var(--border);
   }
   .links {
     display: flex;
-    gap: 1.2rem;
+    gap: 1.3rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
   a {
     color: var(--muted);

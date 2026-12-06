@@ -2,7 +2,7 @@
 import 'katex/dist/katex.min.css';
 import Base from './Base.astro';
 import Comments from '@/components/Comments.astro';
-import { formatDate, isoDate, tagSlug } from '@/lib/content';
+import { formatDate, isoDate, logDate, tagSlug } from '@/lib/content';
 
 export interface Props {
   title: string;
@@ -15,6 +15,8 @@ export interface Props {
   kind?: string;
   ogImage?: string;
   commentsTerm?: string;
+  /** Logbook number (001, 002, …) shown next to the kind. */
+  logNo?: string;
   /** Link to the same article in the other language, if it exists. */
   translation?: { lang: 'en' | 'zh'; href: string };
 }
@@ -31,6 +33,7 @@ const {
   ogImage,
   commentsTerm,
   translation,
+  logNo,
 } = Astro.props;
 
 const zh = lang === 'zh';
@@ -43,96 +46,236 @@ const alternates = translation
 ---
 
 <Base {title} {description} {lang} {ogImage} type="article" published={date} {alternates}>
-  <article class="container">
-    <header class="article-head measure">
-      <p class="eyebrow">
-        {kind && <span>{kind}</span>}
-        <time datetime={isoDate(date)}>{formatDate(date, lang)}</time>
-        {minutes && <span>{zh ? `${minutes} 分钟阅读` : `${minutes} min read`}</span>}
-      </p>
-      <h1>{title}</h1>
-      <p class="lede">{description}</p>
-      <div class="meta-row">
-        {tags.length > 0 && (
-          <div class="tags">
-            {tags.map((t) => <a class="tag" href={`/tags/${tagSlug(t)}/`}>{t}</a>)}
+  <div class="wash" aria-hidden="true"></div>
+  <article class="container article">
+    <header class="head">
+      <p class="kind mono">{logNo && <span class="no">№ {logNo}</span>}{kind ?? (zh ? '文章' : 'Post')}</p>
+      <div class="titles">
+        <h1>{title}</h1>
+        <p class="lede">{description}</p>
+        <slot name="head-extra" />
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="meta mono" aria-label={zh ? '文章信息' : 'Article details'}>
+        <dl>
+          <div>
+            <dt>{zh ? '日期' : 'Logged'}</dt>
+            <dd><time datetime={isoDate(date)} title={formatDate(date, lang)}>{logDate(date)}</time></dd>
           </div>
-        )}
+          {updated && (
+            <div>
+              <dt>{zh ? '更新' : 'Updated'}</dt>
+              <dd><time datetime={isoDate(updated)}>{logDate(updated)}</time></dd>
+            </div>
+          )}
+          {minutes && (
+            <div>
+              <dt>{zh ? '阅读' : 'Reading'}</dt>
+              <dd>{zh ? `${minutes} 分钟` : `${minutes} min`}</dd>
+            </div>
+          )}
+          {tags.length > 0 && (
+            <div>
+              <dt>{zh ? '标签' : 'Tags'}</dt>
+              <dd class="tags">{tags.map((t) => <a class="tag" href={`/tags/${tagSlug(t)}/`}>{t}</a>)}</dd>
+            </div>
+          )}
+        </dl>
         {translation && (
           <a class="lang-switch" href={translation.href} hreflang={translation.lang === 'zh' ? 'zh-CN' : 'en'}>
             {translation.lang === 'zh' ? '阅读中文版 →' : 'Read in English →'}
           </a>
         )}
+      </aside>
+
+      <div class="main">
+        <div class="prose">
+          <slot />
+        </div>
+        <footer class="article-foot">
+          <p class="end mono" aria-hidden="true"><span></span><span></span><span></span><span></span></p>
+          <slot name="foot" />
+          {commentsTerm && <Comments term={commentsTerm} {lang} />}
+        </footer>
       </div>
-      <slot name="head-extra" />
-    </header>
-
-    <div class="prose">
-      <slot />
     </div>
-
-    <footer class="article-foot measure">
-      {updated && (
-        <p class="mono muted">{zh ? '更新于 ' : 'Updated '}{formatDate(updated, lang)}</p>
-      )}
-      <slot name="foot" />
-      {commentsTerm && <Comments term={commentsTerm} {lang} />}
-    </footer>
   </article>
 </Base>
 
 <style>
-  .article-head {
-    padding: 3.5rem 0 2.2rem;
-    margin-bottom: 2rem;
-    border-bottom: 1px solid var(--border);
+  /* A thin band of sky behind the header, fading into the page. */
+  .wash {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 26rem;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--sky-2) 70%, var(--bg)) 0%,
+      color-mix(in srgb, var(--sky-3) 45%, var(--bg)) 45%,
+      var(--bg) 100%
+    );
+    pointer-events: none;
   }
-  .eyebrow {
-    display: flex;
-    gap: 0.9rem;
-    flex-wrap: wrap;
+  :global(body) {
+    position: relative;
+    isolation: isolate;
   }
-  .eyebrow > :global(*:not(:first-child))::before {
-    content: '·';
-    margin-right: 0.9rem;
-    color: var(--border);
+
+  .head,
+  .layout {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    column-gap: 2.5rem;
+  }
+  .head {
+    padding: 4.5rem 0 2.5rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 2.5rem;
+  }
+  .kind {
+    margin: 0.9rem 0 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .kind .no {
+    color: var(--text);
+    margin-right: 0.7rem;
+  }
+  .kind::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--signal);
+    margin-right: 0.6rem;
+    vertical-align: 0.1em;
   }
   h1 {
-    font-size: clamp(2rem, 4.5vw, 2.7rem);
+    font-size: clamp(2.6rem, 6vw, 4.4rem);
+    line-height: 1;
     margin: 0;
-    letter-spacing: -0.03em;
+    max-width: 22ch;
   }
   .lede {
     font-size: 1.15rem;
     color: var(--muted);
-    margin: 0.9rem 0 0;
+    margin: 1.2rem 0 0;
     line-height: 1.55;
+    max-width: 36rem;
   }
-  .meta-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-top: 1.4rem;
+
+  .meta {
+    align-self: start;
+    position: sticky;
+    top: 5.5rem;
+    font-size: 0.75rem;
+  }
+  dl {
+    margin: 0;
+  }
+  dl > div {
+    padding: 0 0 0.75rem;
+  }
+  dt {
+    color: var(--faint);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 0.66rem;
+  }
+  dd {
+    margin: 0.15rem 0 0;
+    color: var(--text);
   }
   .tags {
     display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 0.15rem;
   }
   .lang-switch {
-    font-size: 0.9rem;
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
     text-decoration: none;
-    padding: 0.3rem 0.7rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
+    font-size: 0.8rem;
   }
-  .lang-switch:hover {
-    border-color: var(--accent);
+  .main {
+    container-type: inline-size;
+    min-width: 0;
   }
   .article-foot {
+    max-width: var(--measure);
     margin-top: 3.5rem;
+  }
+  .end {
+    display: flex;
+    gap: 0.45rem;
+    margin: 0 0 2.5rem;
+  }
+  .end span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .end span:last-child {
+    background: var(--signal);
+  }
+
+  @media (max-width: 40rem) {
+    .head {
+      padding: 2rem 0 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    .meta {
+      margin-bottom: 1.25rem !important;
+    }
+    .prose > :global(:first-child) {
+      margin-top: 0;
+    }
+  }
+  @media (max-width: 64rem) {
+    .head,
+    .layout {
+      grid-template-columns: 1fr;
+    }
+    .head {
+      border-bottom: 0;
+      margin-bottom: 0;
+      padding-bottom: 1.5rem;
+    }
+    .kind {
+      margin: 0 0 1rem;
+    }
+    .meta {
+      position: static;
+      margin-bottom: 2rem;
+      padding: 0.85rem 0 1rem;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--border);
+    }
+    dl {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1.8rem;
+    }
+    dl > div {
+      padding: 0;
+    }
+    .tags {
+      flex-direction: row;
+      gap: 0.7rem;
+    }
+    .lang-switch {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0.8rem;
+    }
   }
 </style>

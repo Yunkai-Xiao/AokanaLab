@@ -8,9 +8,10 @@ const items = await getLab();
 
 <Base title="Lab" description="Proof-of-concepts and small demos you can try in the browser.">
   <div class="container">
-    <header class="page-head measure">
+    <header class="page-head">
+      <p class="eyebrow">Experiments · {items.length} {items.length === 1 ? 'demo' : 'demos'}</p>
       <h1>Lab</h1>
-      <p class="muted">
+      <p class="lede">
         Proof-of-concepts you can poke at. Some are polished, most are not. If something breaks or gives you an idea,
         leave a comment on its page.
       </p>
@@ -19,13 +20,3 @@ const items = await getLab();
     {items.length === 0 && <p class="muted">Nothing here yet.</p>}
   </div>
 </Base>
-
-<style>
-  .page-head {
-    padding: 3.5rem 0 2rem;
-  }
-  h1 {
-    font-size: 2.3rem;
-    margin: 0 0 0.4rem;
-  }
-</style>

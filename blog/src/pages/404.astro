@@ -3,19 +3,23 @@ import Base from '@/layouts/Base.astro';
 ---
 
 <Base title="Not found" noindex>
-  <div class="container measure nf">
-    <p class="eyebrow">404</p>
-    <h1>This experiment didn’t replicate.</h1>
-    <p class="muted">The page you were looking for isn’t here. Try the <a href="/">home page</a> or the <a href="/posts/">posts</a>.</p>
+  <div class="container nf">
+    <p class="eyebrow">404 · off course</p>
+    <h1>This experiment<br /><em>didn’t replicate.</em></h1>
+    <p class="lede">The page you were looking for isn’t here. Try the <a href="/">home page</a> or the <a href="/posts/">posts</a>.</p>
   </div>
 </Base>
 
 <style>
   .nf {
-    padding: 6rem 0;
+    padding: 7rem 1.75rem;
   }
   h1 {
-    font-size: 2.2rem;
-    margin: 0 0 0.6rem;
+    font-size: clamp(3rem, 8vw, 5rem);
+    margin: 0;
+  }
+  .lede {
+    color: var(--muted);
+    margin-top: 1.4rem;
   }
 </style>

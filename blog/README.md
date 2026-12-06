@@ -152,6 +152,23 @@ After that, every push to `main` that touches `blog/` redeploys the site in abou
 Optional: turn on **Web Analytics** in the Cloudflare dashboard to get privacy-friendly page-view counts without
 cookies or a consent banner.
 
+## Design
+
+The look is a "flight log" under a summer sky, with a light nod to *Aokana: Four Rhythms Across the Blue*.
+No art or logos from the game are used.
+
+- **Type:** Instrument Serif for headings, Geist for body text, Geist Mono for dates and metadata.
+  Chinese and Japanese text falls back to the system fonts.
+- **Colour:** ink navy text, cerulean links, and one coral signal accent (`--signal`) for small highlights:
+  the current page, the lit buoy, and hover underlines. Dark mode is a night sky.
+- **Mark:** four buoys on a rising course, the last one lit (`components/Buoys.astro`, `public/favicon.svg`).
+- **Layout:** sections use a `.ledger` grid with a narrow label rail on the left. Posts and notes are numbered
+  logbook rows (`001`, `002`, …) counted from the oldest.
+- **Home:** `SkyMasthead.astro` draws the static sky. `FeaturedLab.astro` shows the newest live lab item, with
+  its sketch from `components/sketches/` if it has one.
+
+All tokens live at the top of `src/styles/global.css`.
+
 ## Layout
 
 ```
@@ -167,7 +184,8 @@ blog/
     │   ├── posts/<slug>/   index.mdx, optional index.zh.mdx, images
     │   └── lab/<slug>/     index.mdx
     ├── components/         Header, PostList, Comments, Callout, Demo, Embed, ...
-    │   └── poc/            interactive demos (React)
+    │   ├── poc/            interactive demos (React)
+    │   └── sketches/       static previews for lab items, keyed by slug (home feature and lab cards)
     ├── layouts/            Base (head and SEO), Article (posts and lab pages)
     ├── lib/                content helpers, KaTeX plugin
     ├── pages/              routes: /, /posts, /notes, /lab, /tags, /zh/posts, /about, rss, og images

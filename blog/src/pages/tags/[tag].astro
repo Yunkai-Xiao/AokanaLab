@@ -23,13 +23,18 @@ const { tag, posts, lab } = Astro.props as { tag: string; posts: Post[]; lab: La
 <Base title={`#${tag}`} description={`Posts, notes and demos tagged “${tag}”.`}>
   <div class="container">
     <header class="page-head">
-      <p class="eyebrow"><a href="/tags/">Tags</a></p>
-      <h1>#{tag}</h1>
+      <p class="eyebrow"><a href="/tags/">Tags</a> · {posts.length + lab.length} entries</p>
+      <h1><span class="hash">#</span>{tag}</h1>
     </header>
-    {posts.length > 0 && <div class="measure-wide"><PostList posts={posts} /></div>}
+    {posts.length > 0 && (
+      <section class="ledger">
+        <div class="rail"><b>Writing</b><span>{posts.length}</span></div>
+        <PostList posts={posts} />
+      </section>
+    )}
     {lab.length > 0 && (
-      <section>
-        <div class="section-head"><h2>Lab</h2></div>
+      <section class="ledger">
+        <div class="rail"><b>Lab</b><span>{lab.length}</span></div>
         <LabGrid items={lab} />
       </section>
     )}
@@ -37,17 +42,13 @@ const { tag, posts, lab } = Astro.props as { tag: string; posts: Post[]; lab: La
 </Base>
 
 <style>
-  .page-head {
-    padding: 3.5rem 0 1rem;
-  }
   .eyebrow a {
     color: inherit;
   }
-  h1 {
-    font-size: 2.3rem;
-    margin: 0;
+  .hash {
+    color: var(--faint);
   }
-  .measure-wide {
-    max-width: 52rem;
+  .page-head + .ledger {
+    margin-top: 0;
   }
 </style>

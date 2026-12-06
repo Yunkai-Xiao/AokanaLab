@@ -2,7 +2,7 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Article from '@/layouts/Article.astro';
 import { mdxComponents } from '@/components/mdx';
-import { getPosts, readingMinutes, type Post } from '@/lib/content';
+import { getPosts, getLogNumbers, readingMinutes, type Post } from '@/lib/content';
 
 export async function getStaticPaths() {
   const en = new Map((await getPosts()).map((p) => [p.id, p]));
@@ -14,6 +14,7 @@ export async function getStaticPaths() {
 
 const { zh, en } = Astro.props as { zh: CollectionEntry<'postsZh'>; en: Post };
 const { Content } = await render(zh);
+const logNo = (await getLogNumbers()).get(en.id);
 ---
 
 <Article
@@ -25,6 +26,7 @@ const { Content } = await render(zh);
   tags={en.data.tags}
   kind={en.data.type === 'note' ? '笔记' : '文章'}
   minutes={readingMinutes(zh.body)}
+  {logNo}
   ogImage={`/og/posts/${en.id}.png`}
   commentsTerm={en.data.comments ? `posts/${en.id}` : undefined}
   translation={{ lang: 'en', href: `/posts/${en.id}/` }}

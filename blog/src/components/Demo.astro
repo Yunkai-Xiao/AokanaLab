@@ -32,17 +32,19 @@ const { title, caption, wide = false } = Astro.props;
     gap: 0.5rem;
     padding: 0.55rem 0.9rem;
     border: 1px solid var(--border);
+    border-top: 1px solid var(--rule);
     border-bottom: 0;
     border-radius: var(--radius) var(--radius) 0 0;
     background: var(--surface-2);
+    font-size: 0.75rem;
     color: var(--muted);
   }
   .dot {
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background: #1a9e5a;
-    box-shadow: 0 0 0 3px color-mix(in srgb, #1a9e5a 20%, transparent);
+    background: var(--signal);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 22%, transparent);
   }
   .hint {
     margin-left: auto;

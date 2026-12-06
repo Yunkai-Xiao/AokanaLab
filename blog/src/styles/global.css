@@ -1,48 +1,69 @@
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
-@import '@fontsource/jetbrains-mono/400.css';
-@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource/geist/400.css';
+@import '@fontsource/geist/500.css';
+@import '@fontsource/geist/600.css';
+@import '@fontsource/geist-mono/400.css';
+@import '@fontsource/geist-mono/500.css';
 
-/* ---------- Tokens ---------- */
+/* ---------- Tokens ----------
+   蒼 — a summer sky over the sea. Ink navy for text, cerulean for links,
+   and one warm signal colour (an FC buoy) used sparingly. */
 :root {
-  --bg: #f7f6f2;
+  --bg: #f6f9fc;
   --surface: #ffffff;
-  --surface-2: #efede6;
-  --text: #1b1c20;
-  --muted: #5c5f6b;
-  --faint: #8a8d98;
-  --border: #e2dfd6;
-  --accent: #1f5fbf;
-  --accent-soft: #e3ecfa;
-  --accent-text: #174a96;
-  --code-bg: #f1efe8;
-  --shadow: 0 1px 2px rgb(20 20 30 / 0.04), 0 4px 16px rgb(20 20 30 / 0.04);
+  --surface-2: #ecf2f8;
+  --text: #0d1b2e;
+  --muted: #475870;
+  --faint: #617186;
+  --border: #d9e3ed;
+  --rule: #0d1b2e;
+  --accent: #2a8fe0;
+  --accent-soft: #dcecfb;
+  --accent-text: #1566ad;
+  --signal: #ff6a3d;
+  --signal-text: #cf4518;
+  --code-bg: #eef3f8;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
-    'Microsoft YaHei', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  /* Sky used by the home masthead and the wash at the top of articles. */
+  --sky-1: #6fb8f2;
+  --sky-2: #a9d6f8;
+  --sky-3: #dceffd;
+  --cloud: #ffffff;
+
+  --font-display: 'Instrument Serif', 'Yu Mincho', 'Hiragino Mincho ProN', 'Songti SC', 'Noto Serif CJK SC', serif;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --font-mincho: 'Yu Mincho', 'YuMincho', 'Hiragino Mincho ProN', 'Songti SC', 'Noto Serif CJK JP', serif;
 
   --measure: 42rem;
-  --wide: 68rem;
-  --radius: 10px;
+  --wide: 72rem;
+  --rail: 10.5rem;
+  --radius: 2px;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --bg: #0e1014;
-  --surface: #15181e;
-  --surface-2: #1b1f27;
-  --text: #e5e7eb;
-  --muted: #a0a5b1;
-  --faint: #737885;
-  --border: #262b35;
-  --accent: #6ea8ff;
-  --accent-soft: #16243b;
-  --accent-text: #8fbcff;
-  --code-bg: #12151b;
-  --shadow: none;
+  --bg: #07101d;
+  --surface: #0b1727;
+  --surface-2: #102035;
+  --text: #e4ecf5;
+  --muted: #9aaec5;
+  --faint: #869ab1;
+  --border: #1b2c42;
+  --rule: #2d4663;
+  --accent: #5cb3ff;
+  --accent-soft: #10284a;
+  --accent-text: #7ec4ff;
+  --signal: #ff7a52;
+  --signal-text: #ff9470;
+  --code-bg: #0a1524;
+
+  --sky-1: #050c18;
+  --sky-2: #0c2140;
+  --sky-3: #1c4373;
+  --cloud: #9db8d8;
   color-scheme: dark;
 }
 
@@ -68,17 +89,22 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  font-feature-settings: 'ss01', 'cv11';
 }
 main {
   flex: 1;
 }
 a {
   color: var(--accent-text);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+  transition: text-decoration-color 0.12s, color 0.12s;
 }
 a:hover {
-  color: var(--accent);
+  color: var(--text);
+  text-decoration-color: var(--signal);
 }
 img,
 svg,
@@ -87,19 +113,19 @@ video {
   height: auto;
 }
 ::selection {
-  background: var(--accent-soft);
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius);
 }
 
 .container {
   width: 100%;
   max-width: var(--wide);
   margin: 0 auto;
-  padding: 0 1.5rem;
+  padding: 0 1.75rem;
 }
 .measure {
   max-width: var(--measure);
@@ -107,18 +133,47 @@ video {
 .mono {
   font-family: var(--font-mono);
   font-size: 0.8125rem;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 .muted {
   color: var(--muted);
 }
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--faint);
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+/* Skip link: hidden until focused from the keyboard. */
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 11;
+  padding: 0.5rem 0.8rem;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.skip:not(:focus) {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+/* Set for a moment while the theme flips, so every colour changes at once. */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
 }
 .visually-hidden {
   position: absolute;
@@ -133,65 +188,145 @@ h1,
 h2,
 h3,
 h4 {
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  font-weight: 650;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
+h1,
+h2,
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.05;
+}
+.display em,
+h1 em,
+h2 em {
+  font-style: italic;
+}
 
-.section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 3.5rem 0 1rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--border);
+/* ---------- Page scaffolding ---------- */
+/* Asymmetric editorial grid: a narrow label rail on the left, content on the right. */
+.ledger {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  column-gap: 2.5rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.1rem;
+  margin-top: 4rem;
 }
-.section-head h2 {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.ledger:first-child {
+  margin-top: 0;
 }
-.section-head a {
-  font-size: 0.875rem;
+.ledger > .rail {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  line-height: 1.5;
+  padding-top: 0.35rem;
+}
+.ledger > .rail b {
+  display: block;
+  font-weight: 500;
+  color: var(--text);
+}
+.ledger > .rail a {
+  display: inline-block;
+  margin-top: 0.8rem;
+  color: var(--muted);
   text-decoration: none;
 }
+.ledger > .rail a:hover {
+  color: var(--text);
+}
+@media (max-width: 48rem) {
+  .ledger {
+    grid-template-columns: 1fr;
+    row-gap: 0.6rem;
+  }
+  .ledger > .rail {
+    display: flex;
+    gap: 0.8rem;
+    align-items: baseline;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .ledger > .rail a {
+    margin-left: auto;
+  }
+  .ledger > .rail b {
+    display: inline;
+  }
+  .ledger > .rail a {
+    margin-top: 0;
+  }
+}
 
+.page-head {
+  padding: 4.5rem 0 2.5rem;
+}
+.page-head h1 {
+  font-size: clamp(3rem, 8vw, 4.75rem);
+  margin: 0;
+}
+.page-head .lede {
+  max-width: 36rem;
+  color: var(--muted);
+  font-size: 1.08rem;
+  margin: 1rem 0 0;
+}
+
+/* ---------- Small parts ---------- */
 .tag {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1;
-  padding: 0.3rem 0.5rem;
-  border-radius: 999px;
-  background: var(--surface-2);
+  font-size: 0.74rem;
+  line-height: 1.2;
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
 }
+.tag::before {
+  content: '#';
+  color: var(--faint);
+}
 a.tag:hover {
-  background: var(--accent-soft);
   color: var(--accent-text);
 }
 .badge {
   display: inline-block;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   line-height: 1;
-  padding: 0.25rem 0.45rem;
-  border-radius: 4px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   color: var(--muted);
-  vertical-align: middle;
+  vertical-align: 0.15em;
 }
 .badge.live {
-  border-color: color-mix(in srgb, #1a9e5a 40%, transparent);
-  color: #178a4f;
+  border-color: color-mix(in srgb, var(--signal) 55%, transparent);
+  color: var(--signal-text);
 }
-:root[data-theme='dark'] .badge.live {
-  color: #5bd496;
+
+/* The Four Rhythm mark: four buoys on a course, the last one lit. */
+.buoys {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+}
+.buoys circle {
+  fill: var(--accent);
+}
+.buoys circle:last-child {
+  fill: var(--signal);
 }
 
 /* ---------- Prose (articles) ---------- */
@@ -208,11 +343,11 @@ a.tag:hover {
   margin-bottom: 0;
 }
 .prose h2 {
-  font-size: 1.5rem;
-  margin: 2.4em 0 0.6em;
+  font-size: 2.1rem;
+  margin: 2.2em 0 0.5em;
 }
 .prose h3 {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   margin: 2em 0 0.5em;
 }
 .prose h2 + *,
@@ -229,17 +364,40 @@ a.tag:hover {
 .prose li::marker {
   color: var(--faint);
 }
+.prose ol > li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
 .prose blockquote {
   margin-left: 0;
   margin-right: 0;
-  padding: 0.1em 0 0.1em 1.1em;
-  border-left: 3px solid var(--accent);
-  color: var(--muted);
+  padding: 0.1em 0 0.1em 1.2em;
+  border-left: 2px solid var(--accent);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+.prose blockquote p {
+  margin: 0;
 }
 .prose hr {
   border: 0;
-  border-top: 1px solid var(--border);
-  margin: 2.5em 0;
+  height: 1px;
+  background: var(--border);
+  margin: 3em 0;
+  overflow: visible;
+  text-align: center;
+}
+.prose hr::after {
+  content: '· · · ·';
+  position: relative;
+  top: -0.85em;
+  padding: 0 0.8em;
+  background: var(--bg);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  letter-spacing: 0.3em;
 }
 .prose img {
   display: block;
@@ -247,13 +405,13 @@ a.tag:hover {
   border: 1px solid var(--border);
 }
 .prose figure {
-  margin: 2em 0;
+  margin: 2.2em 0;
 }
 .prose figcaption {
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   color: var(--muted);
-  margin-top: 0.6em;
-  text-align: center;
+  margin-top: 0.7em;
+  font-family: var(--font-mono);
 }
 .prose table {
   width: 100%;
@@ -261,31 +419,38 @@ a.tag:hover {
   font-size: 0.95rem;
   display: block;
   overflow-x: auto;
+  border-top: 1px solid var(--rule);
 }
 .prose th,
 .prose td {
   border-bottom: 1px solid var(--border);
-  padding: 0.55em 0.8em;
+  padding: 0.55em 0.8em 0.55em 0;
   text-align: left;
 }
 .prose th {
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
 }
 .prose :not(pre) > code {
   font-family: var(--font-mono);
   font-size: 0.86em;
   background: var(--code-bg);
   border: 1px solid var(--border);
-  padding: 0.1em 0.35em;
-  border-radius: 5px;
+  padding: 0.08em 0.3em;
+  border-radius: var(--radius);
 }
 .prose pre {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  line-height: 1.6;
+  font-size: 0.84rem;
+  line-height: 1.65;
   padding: 1rem 1.2rem;
   border-radius: var(--radius);
   border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
   background: var(--code-bg) !important;
   overflow-x: auto;
 }
@@ -305,16 +470,16 @@ a.tag:hover {
   color: var(--shiki-dark);
 }
 
-/* Wide blocks (demos, figures) can break out of the text column. */
+/* Wide blocks (demos, figures) can break out of the text column and fill
+   the whole content column. Article.astro makes that column a size container. */
 .prose .wide {
   max-width: none;
   margin-left: 0;
   margin-right: 0;
 }
-@media (min-width: 70rem) {
+@media (min-width: 64rem) {
   .prose .wide {
-    width: min(var(--wide) - 3rem, 100vw - 3rem);
-    margin-left: calc((var(--measure) - min(var(--wide) - 3rem, 100vw - 3rem)) / 2);
+    width: 100cqi;
   }
 }
 
@@ -323,6 +488,15 @@ a.tag:hover {
     font-size: 1rem;
   }
   .container {
-    padding: 0 1.1rem;
+    padding: 0 1.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }
