@@ -1,0 +1,47 @@
+---
+// The Chinese listing: every post that has an index.zh.md(x) next to the English original.
+import Base from '@/layouts/Base.astro';
+import PostList from '@/components/PostList.astro';
+import { getPosts, getTranslations } from '@/lib/content';
+
+const zh = await getTranslations();
+const posts = (await getPosts()).filter((p) => zh.has(p.id));
+const byYear = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
+---
+
+<Base
+  lang="zh"
+  title="中文文章"
+  description="AokanaLab 的中文文章：独立站电商、广告测试与机器学习方面的笔记，每一篇都有对应的英文原文。"
+  crumbs={[{ name: '中文文章', href: '/zh/posts/' }]}
+  alternates={[
+    { lang: 'zh-CN', href: '/zh/posts/' },
+    { lang: 'en', href: '/posts/' },
+    { lang: 'x-default', href: '/posts/' },
+  ]}
+>
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">文章</p>
+      <h1>中文文章</h1>
+      <p class="lede">
+        这里列出有中文版的文章。全部文章（含只有英文的）见 <a href="/posts/" lang="en" hreflang="en">Posts</a>。
+      </p>
+    </header>
+    {[...byYear].map(([year, list]) => (
+      <section class="year">
+        <div class="sec-head">
+          <h2>{year}<span class="count">{list.length} 篇</span></h2>
+        </div>
+        <PostList posts={list} lang="zh" />
+      </section>
+    ))}
+    {posts.length === 0 && <p class="muted">暂时还没有中文文章。</p>}
+  </div>
+</Base>
+
+<style>
+  .year + .year {
+    margin-top: 3.5rem;
+  }
+</style>

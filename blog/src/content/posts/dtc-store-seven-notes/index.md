@@ -2,6 +2,7 @@
 title: Seven notes on starting an online store, checked
 description: I checked seven tools and claims about starting an independent online store. The research tools exist and are cheap, but none report verified sales and they leave out creative, US parcel duty, and fulfilment.
 date: 2026-12-06T22:28:00Z
+updated: 2026-12-07
 tags: [ecommerce, dtc, notes]
 ---
 
@@ -18,6 +19,18 @@ I spent a day talking with friends about starting an independent online store, a
 My first reaction was that every tool needed to open an independent store already exists. After checking, the tools do exist and are cheap, but they are not the hard part.
 
 I have not launched a store, run ads, or bought any of these products. All prices and page details were read on 6 December 2026, during holiday sales, and will change.
+
+## The seven notes at a glance
+
+| # | What I heard | What I found |
+| --- | --- | --- |
+| 1 | FastMoss shows TikTok sales, GMV, price, and commission | It exists, from \$69 a month. Units and GMV are a third party's estimates with no published method. |
+| 2 | Cuddle Clones and Tedooo do customised pet products | Cuddle Clones does: handmade plush replicas at \$247.99. Tedooo is now an app that turns a photo into personalised products, with pets as one example. |
+| 3 | Stepprs sells cheap insoles very successfully | The pricing and sales tactics are on its site. "Very successfully" is hearsay: revenue is unknown, and 24% of its 3,501 Trustpilot reviews are one-star. |
+| 4 | TrendTrack shows store traffic and other people's ads | It does, from \$34 a month billed yearly. Traffic and revenue are labelled estimates. |
+| 5 | Meta Ad Library shows how other stores advertise | It does, for free. It shows the creative and start date, and hides spend, targeting, and results. |
+| 6 | Suppliers can be found on 1688 and Alibaba.com | They can. 1688 is cheaper but in Chinese only and usually needs an agent. Every parcel to the US now needs a customs entry and pays duty. |
+| 7 | About \$100 of Meta ads gives enough data | Half right: enough to compare ad angles and catch a broken funnel step, not enough to know whether the product is profitable. |
 
 ## One pipeline
 

@@ -1,5 +1,5 @@
 // schema.org JSON-LD builders. Base.astro prints whatever these return in the page head.
-import { SITE } from '@/site.config';
+import { AUTHOR, SITE } from '@/site.config';
 
 export type Crumb = { name: string; href: string };
 
@@ -9,9 +9,25 @@ const abs = (href: string, site: URL) => new URL(href, site).href;
 const author = (site: URL) => ({
   '@type': 'Person',
   '@id': abs('/about/#author', site),
-  name: SITE.author,
+  name: AUTHOR.name,
   url: abs('/about/', site),
-  sameAs: [SITE.links.github],
+  sameAs: [...AUTHOR.profiles],
+});
+
+/** The About page: a ProfilePage whose main entity is the same Person every article names as its author. */
+export const profileLd = (site: URL) => ({
+  '@context': CONTEXT,
+  '@type': 'ProfilePage',
+  '@id': abs('/about/', site),
+  url: abs('/about/', site),
+  name: `About ${AUTHOR.name}`,
+  isPartOf: { '@id': abs('/#website', site) },
+  mainEntity: {
+    ...author(site),
+    description: AUTHOR.bio,
+    knowsLanguage: [...AUTHOR.languages],
+    mainEntityOfPage: abs('/about/', site),
+  },
 });
 
 export const websiteLd = (site: URL) => ({
@@ -21,7 +37,8 @@ export const websiteLd = (site: URL) => ({
   url: abs('/', site),
   name: SITE.name,
   description: SITE.description,
-  inLanguage: 'en',
+  inLanguage: ['en', 'zh-CN'],
+  author: author(site),
   publisher: author(site),
 });
 

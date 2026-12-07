@@ -11,6 +11,8 @@ const site = process.env.SITE_URL ?? 'https://aokanalab.com';
 export default defineConfig({
   site,
   trailingSlash: 'always',
+  // The Chinese side has one listing and no home page of its own.
+  redirects: { '/zh/': '/zh/posts/' },
   integrations: [mdx(), react()],
   markdown: {
     processor: satteri({

@@ -5,23 +5,38 @@ import { isoDate, formatDate, getTranslations } from '@/lib/content';
 export interface Props {
   posts: Post[];
   showDescription?: boolean;
+  /** 'zh' lists the Chinese versions: translated titles, links under /zh/. Posts without one are skipped. */
+  lang?: 'en' | 'zh';
 }
-const { posts, showDescription = true } = Astro.props;
+const { posts, showDescription = true, lang = 'en' } = Astro.props;
 const zh = await getTranslations();
+const rows = posts
+  .filter((p) => lang === 'en' || zh.has(p.id))
+  .map((p) => {
+    const t = lang === 'zh' ? zh.get(p.id)! : undefined;
+    return {
+      post: p,
+      href: t ? `/zh/posts/${p.id}/` : `/posts/${p.id}/`,
+      title: t?.data.title ?? p.data.title,
+      description: t?.data.description ?? p.data.description,
+      // On the English list, flag the posts that can also be read in Chinese.
+      alsoZh: lang === 'en' && zh.has(p.id),
+    };
+  });
 ---
 
 <ol class:list={['rows', { compact: !showDescription }]}>
-  {posts.map((p) => (
+  {rows.map(({ post: p, href, title, description, alsoZh }) => (
     <li>
-      <a class="row" href={`/posts/${p.id}/`}>
+      <a class="row" href={href}>
         <div class="body">
-          <span class="title">{p.data.title}</span>
-          {zh.has(p.id) && <span class="badge" lang="zh-CN" title="Also available in Chinese">中文</span>}
+          <span class="title">{title}</span>
+          {alsoZh && <span class="badge" lang="zh-CN" title="Also available in Chinese">中文</span>}
           {p.data.draft && <span class="badge">draft</span>}
-          {showDescription && <p class="desc">{p.data.description}</p>}
+          {showDescription && <p class="desc">{description}</p>}
           <p class="tags">{p.data.tags.slice(0, 3).map((t) => <span>#{t}</span>)}</p>
         </div>
-        <time datetime={isoDate(p.data.date)}>{formatDate(p.data.date)}</time>
+        <time datetime={isoDate(p.data.date)}>{formatDate(p.data.date, lang)}</time>
         <span class="arrow" aria-hidden="true">→</span>
       </a>
     </li>

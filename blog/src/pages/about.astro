@@ -1,6 +1,7 @@
 ---
 import Base from '@/layouts/Base.astro';
-import { SITE } from '@/site.config';
+import { AUTHOR, SITE } from '@/site.config';
+import { profileLd } from '@/lib/seo';
 
 // Edit this page freely: it's plain HTML inside an Astro component.
 const projects = [
@@ -11,7 +12,12 @@ const projects = [
 ];
 ---
 
-<Base title="About" description={`What ${SITE.name} is, and who's behind it.`}>
+<Base
+  title="About"
+  description={`${SITE.name} is written by ${AUTHOR.name}: what the site is, who he is and what he works on.`}
+  crumbs={[{ name: 'About', href: '/about/' }]}
+  jsonLd={[profileLd(Astro.site!)]}
+>
   <div class="container">
     <div class="prose about">
       <p class="eyebrow">About</p>
@@ -26,6 +32,19 @@ const projects = [
         dated record of what I learned is worth having in a year. If it helps you as well, even better.
       </p>
 
+      <h2 id="author">Who writes this</h2>
+      <p>
+        I'm <strong>{AUTHOR.name}</strong>. I build machine-learning projects, mostly around small language models:
+        fine-tuning them, distilling larger models into them, and checking the results with paired evaluations rather
+        than taking a number on trust. I also make the occasional game.
+      </p>
+      <p>
+        Lately I have been learning e-commerce from scratch, and the posts on it are written the same way as the
+        machine-learning ones: I write down a claim, look for the source, do the arithmetic, and say plainly what I did
+        not check. I read and write both English and Chinese, so some posts have a{' '}
+        <a href="/zh/posts/" lang="zh-CN" hreflang="zh-CN">中文版</a>.
+      </p>
+
       <h2>Things I've been working on</h2>
       <ul>
         {projects.map(([name, blurb]) => <li><strong>{name}</strong>: {blurb}</li>)}
@@ -34,8 +53,9 @@ const projects = [
 
       <h2>Get in touch</h2>
       <p>
-        The easiest way is a comment under any post or demo. You can also find me on
-        <a href={SITE.links.github}>GitHub</a>, and the source for this site is
+        The easiest way is a comment under any post or demo. You can also find me on{' '}
+        <a href={SITE.links.github} rel="me">GitHub</a> and{' '}
+        <a href={SITE.links.linkedin} rel="me">LinkedIn</a>, and the source for this site is{' '}
         <a href={SITE.links.repo}>in the AokanaLab repo</a>.
       </p>
       <p>

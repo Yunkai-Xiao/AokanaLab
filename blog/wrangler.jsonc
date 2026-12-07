@@ -21,6 +21,18 @@
     }
   ],
   "observability": { "enabled": true },
+  // Branch and pull-request previews (`npx wrangler preview`, run by Workers Builds on every branch other
+  // than main) do not inherit the bindings above. They get their own comments database, so a preview never
+  // reads or writes the live comments.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "aokanalab-comments-preview",
+        "database_id": "01bd38ff-9cf2-48eb-bee2-da3449999529"
+      }
+    ]
+  },
   // Cloudflare creates the DNS records and certificates for these on deploy.
   "routes": [
     { "pattern": "aokanalab.com", "custom_domain": true },

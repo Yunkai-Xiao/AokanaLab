@@ -26,9 +26,20 @@ export const GET: APIRoute = async ({ site }) => {
     '/notes/': posts.filter((p) => p.data.type === 'note').map(changed),
     '/lab/': lab.map(changed),
     '/tags/': [...posts, ...lab].map(changed),
+    '/zh/posts/': posts.filter((p) => zh.has(p.id)).map((p) => zh.get(p.id)!.data.updated ?? changed(p)),
   };
 
-  const entries: Entry[] = staticPaths.map((path) => ({ path, lastmod: latest(listingDates[path] ?? []) }));
+  // The two post listings are each other's language versions.
+  const listingAlternates = [
+    { lang: 'en', path: '/posts/' },
+    { lang: 'zh-CN', path: '/zh/posts/' },
+    { lang: 'x-default', path: '/posts/' },
+  ];
+  const entries: Entry[] = staticPaths.map((path) => ({
+    path,
+    lastmod: latest(listingDates[path] ?? []),
+    ...((path === '/posts/' || path === '/zh/posts/') && { alternates: listingAlternates }),
+  }));
 
   for (const post of posts) {
     const en = `/posts/${post.id}/`;
