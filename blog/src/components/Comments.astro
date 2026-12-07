@@ -85,6 +85,7 @@ const t = zh
       empty: 'No comments yet. Be the first.',
       loadError: 'Comments could not be loaded.',
       posting: 'Posting…',
+      interact: 'Please complete the quick check below to post.',
       posted: 'Thanks, your comment is up.',
       pending: 'Thanks. Your comment has links, so it will appear after a quick review.',
       needName: 'Please add a name.',
@@ -101,6 +102,7 @@ const t = zh
       empty: '还没有评论，来写第一条吧。',
       loadError: '评论加载失败。',
       posting: '正在发表…',
+      interact: '请先完成下方的人机验证，完成后会自动发表。',
       posted: '谢谢，评论已发表。',
       pending: '谢谢。评论里有链接，审核后才会显示。',
       needName: '请填写昵称。',
@@ -208,20 +210,33 @@ const t = zh
         theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
         language: lang === 'zh' ? 'zh-cn' : 'en',
         callback: (token: string) => pendingToken?.resolve(token),
+        // Turnstile wants a click: say so, or the reader only sees "Posting…".
+        'before-interactive-callback': () => setStatus(s.interact),
         'error-callback': () => {
           pendingToken?.reject(new Error('turnstile'));
           return true;
+        },
+        'timeout-callback': () => pendingToken?.reject(new Error('turnstile-timeout')),
+        'expired-callback': () => {
+          if (widget) w.turnstile?.reset(widget);
         },
       });
       return widget;
     };
 
+    // Give up after a while instead of leaving the button disabled for good.
+    const TOKEN_TIMEOUT_MS = 60_000;
     const getToken = async () => {
       const id = await ensureWidget();
+      let timer: ReturnType<typeof setTimeout> | undefined;
       return new Promise<string>((resolve, reject) => {
         pendingToken = { resolve, reject };
+        timer = setTimeout(() => reject(new Error('turnstile-timeout')), TOKEN_TIMEOUT_MS);
         w.turnstile!.execute(id);
-      }).finally(() => (pendingToken = null));
+      }).finally(() => {
+        clearTimeout(timer);
+        pendingToken = null;
+      });
     };
 
     // Remember the reader's name between visits.
