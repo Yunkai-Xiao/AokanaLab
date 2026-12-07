@@ -221,6 +221,13 @@ One-time setup in the Cloudflare dashboard:
 
 After that, every push to `main` that touches `blog/` redeploys the site in about a minute.
 
+Pushes to any other branch build a preview instead (`npx wrangler preview`), and the pull request shows the result
+as a check. Previews use the `previews` block in `wrangler.jsonc`: their comments go to a separate D1 database,
+`aokanalab-comments-preview`, which has the same table as the live one. When a new file is added under
+`migrations/`, run its SQL on that database too (dashboard → **Storage & Databases → D1 →
+aokanalab-comments-preview → Console**). `TURNSTILE_SECRET` is not set for previews, so comments can be read there
+but not posted.
+
 Optional: turn on **Web Analytics** in the Cloudflare dashboard to get privacy-friendly page-view counts without
 cookies or a consent banner.
 
