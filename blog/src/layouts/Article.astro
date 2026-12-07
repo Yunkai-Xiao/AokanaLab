@@ -4,6 +4,7 @@ import Base from './Base.astro';
 import Comments from '@/components/Comments.astro';
 import { formatDate, isoDate, tagSlug } from '@/lib/content';
 import { articleLd, type Crumb } from '@/lib/seo';
+import { AUTHOR } from '@/site.config';
 
 export interface Props {
   title: string;
@@ -70,9 +71,12 @@ const showToc = toc.length >= 3;
       <p class="lede">{description}</p>
       <div class="meta">
         <span class="facts">
+          <span>{zh ? '作者 ' : 'By '}<a class="byline" rel="author" href="/about/">{AUTHOR.name}</a></span>
           <time datetime={isoDate(date)}>{formatDate(date, lang)}</time>
           {minutes && <span>{zh ? `${minutes} 分钟阅读` : `${minutes} min read`}</span>}
-          {updated && <span>{zh ? '更新于 ' : 'Updated '}{formatDate(updated, lang)}</span>}
+          {updated && (
+            <span>{zh ? '更新于 ' : 'Updated '}<time datetime={isoDate(updated)}>{formatDate(updated, lang)}</time></span>
+          )}
         </span>
         {tags.length > 0 && (
           <span class="tags">{tags.map((t) => <a class="tag" href={`/tags/${tagSlug(t)}/`}>#{t}</a>)}</span>
@@ -204,6 +208,15 @@ const showToc = toc.length >= 3;
     content: '·';
     margin-right: 0.6rem;
     color: var(--faint);
+  }
+  .byline {
+    color: inherit;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .byline:hover {
+    color: var(--accent-text);
+    text-decoration: underline;
   }
   .tags {
     display: inline-flex;

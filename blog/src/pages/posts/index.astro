@@ -11,12 +11,20 @@ const byYear = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
   title="Posts"
   description="Longer write-ups on what I build and learn."
   crumbs={[{ name: 'Posts', href: '/posts/' }]}
+  alternates={[
+    { lang: 'en', href: '/posts/' },
+    { lang: 'zh-CN', href: '/zh/posts/' },
+    { lang: 'x-default', href: '/posts/' },
+  ]}
 >
   <div class="container">
     <header class="page-head">
       <p class="eyebrow">Writing</p>
       <h1>Posts</h1>
-      <p class="lede">Longer write-ups. For the short daily ones, see <a href="/notes/">Notes</a>.</p>
+      <p class="lede">
+        Longer write-ups. For the short daily ones, see <a href="/notes/">Notes</a>. Some posts are also in Chinese:{' '}
+        <a href="/zh/posts/" lang="zh-CN" hreflang="zh-CN">中文文章</a>.
+      </p>
     </header>
     {[...byYear].map(([year, list]) => (
       <section class="year">

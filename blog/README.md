@@ -64,6 +64,9 @@ Add `index.zh.mdx` next to `index.mdx`. Only `title` and `description` are neede
 tags and type come from the English post. The translation is served at `/zh/posts/<slug>/`, and both versions show
 a language switch. Both versions share one comment thread.
 
+Every translated post is listed at `/zh/posts/` (`src/pages/zh/posts/index.astro`), and `/zh/` redirects there
+(`redirects` in `astro.config.mjs`). The footer links to the listing on every page.
+
 ### Built-in MDX components
 
 These work in any `.mdx` file without an import:
@@ -168,11 +171,17 @@ never reach the live database.
 - Every page has a title, description, canonical URL and Open Graph and Twitter tags (`src/layouts/Base.astro`).
 - Pages carry schema.org JSON-LD, built in `src/lib/seo.ts`: `WebSite` on the home page, `BlogPosting` on posts and
   notes, `TechArticle` on lab pages, and a `BreadcrumbList` on everything below the home page.
+- The author is set once, in `AUTHOR` in `src/site.config.ts`: the name is the byline on every article and the
+  `Person` in the JSON-LD, and `profiles` (GitHub, and LinkedIn or X once added) become that Person's `sameAs`
+  links. The About page is a `ProfilePage` for the same Person.
+- `/llms.txt` (`src/pages/llms.txt.ts`) is a plain-text map of the site for AI assistants: one line per post, note,
+  lab entry and Chinese version, with its description and dates. It is generated at build time.
 - Share images (1200×630) are generated for every post and lab page at `/og/...png` by
   `src/pages/og/[...slug].png.ts`.
 - `/rss.xml`, `/sitemap.xml` and `/robots.txt` are generated at build time. The sitemap
   (`src/pages/sitemap.xml.ts`) gives each URL a last-modified date taken from `updated`, or `date` when there is
-  no `updated`. Set `updated` in the front matter when you revise a post.
+  no `updated`. Set `updated` in the front matter when you revise a post. The article then shows "Updated" next to
+  the publish date and the JSON-LD `dateModified` follows.
 - English and Chinese versions link each other with `hreflang`, in the page head and in the sitemap. English is the
   `x-default`.
 - A tag page with fewer than three entries is marked `noindex` and left out of the sitemap, because it only repeats
@@ -253,7 +262,7 @@ blog/
 ├── scripts/make-icons.mjs  `npm run icons`
 ├── public/                 copied as-is (icons, web manifest, _headers, embeds/)
 └── src/
-    ├── site.config.ts      name, tagline, links, nav, Turnstile site key
+    ├── site.config.ts      name, tagline, author, links, nav, Turnstile site key
     ├── content.config.ts   schemas for posts, postsZh and lab
     ├── content/
     │   ├── posts/<slug>/   index.mdx, optional index.zh.mdx, images
@@ -263,6 +272,6 @@ blog/
     │   └── sketches/       static previews for lab items, keyed by slug (home feature and lab cards)
     ├── layouts/            Base (head and SEO), Article (posts and lab pages)
     ├── lib/                content helpers, JSON-LD builders, KaTeX plugin
-    ├── pages/              routes: /, /posts, /notes, /lab, /tags, /zh/posts, /about, rss, sitemap, og images
+    ├── pages/              routes: /, /posts, /notes, /lab, /tags, /zh/posts, /about, rss, sitemap, llms.txt, og images
     └── styles/global.css   design tokens, light and dark themes, prose styles
 ```
