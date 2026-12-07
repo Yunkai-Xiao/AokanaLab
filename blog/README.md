@@ -204,6 +204,12 @@ One-time setup in the Cloudflare dashboard:
 6. A Redirect Rule on the `aokanalab.com` zone (**Rules → Redirect Rules**, from the "Redirect from WWW to root"
    template) sends `www.aokanalab.com/*` to `aokanalab.com/*` with a 301 and keeps the query string.
 
+7. A WAF custom rule (**Security → WAF → Custom rules**, "Block scanners probing for secrets, backups and
+   WordPress") blocks requests that only scanners make: dot-files and dot-folders anywhere in the path (except
+   `/.well-known/`), WordPress paths (`/wp-admin`, `/wp-login`, ...), and files ending in `.php`, `.sql`, `.bak`,
+   `.pem`, `.key`, `.env`, `.yml`, `.log` and similar. The site serves none of these. If a post ever needs such a
+   file (say, a `.yml` download), edit that rule first.
+
 After that, every push to `main` that touches `blog/` redeploys the site in about a minute.
 
 Optional: turn on **Web Analytics** in the Cloudflare dashboard to get privacy-friendly page-view counts without
