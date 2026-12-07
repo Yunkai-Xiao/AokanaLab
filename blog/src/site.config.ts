@@ -7,6 +7,7 @@ export const SITE = {
   locale: 'en',
   links: {
     github: 'https://github.com/Yunkai-Xiao',
+    linkedin: 'https://www.linkedin.com/in/yunkai-xiao',
     repo: 'https://github.com/Yunkai-Xiao/AokanaLab',
   },
 } as const;
@@ -18,7 +19,7 @@ export const AUTHOR = {
   name: 'Yunkai Xiao',
   // One sentence, used in the About page's structured data and in /llms.txt.
   bio: 'Yunkai Xiao builds machine-learning projects, mostly around small language models, and writes up what he learns and checks at AokanaLab.',
-  profiles: ['https://github.com/Yunkai-Xiao'],
+  profiles: ['https://github.com/Yunkai-Xiao', 'https://www.linkedin.com/in/yunkai-xiao'],
   languages: ['en', 'zh'],
 } as const;
 
