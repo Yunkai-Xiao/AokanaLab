@@ -1,0 +1,8 @@
+{
+  "name": "aokanalab-rfq",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "../../blog/public/rfq" },
+  "routes": [{ "pattern": "rfq.aokanalab.com", "custom_domain": true }]
+}
