@@ -1,0 +1,178 @@
+{
+  "baselineSHA256": "07b5e4e6c00f1244d0ff885e62c51c9a7bf424c9563805a0995098f02a0ff1fd",
+  "holdoutSHA256": "e7467061d6c52a1777ad1996a79e1f3fb3218e6cc58e5b4de5aba52c5404f381",
+  "browser": "160.0.4443.8",
+  "ui": {
+    "holdout": {
+      "notice": "This workbench accepts the simulated AQ-2619 thread. Open one of the two supplied .eml files.",
+      "rows": [],
+      "workspace": "Waiting for an inquiry\n\nOpen the supplied original .eml to read its BOM, drawing set and zipped profiles.\n\nImport original .eml\nUse sample RFQ",
+      "exportDisabled": true
+    },
+    "sender": {
+      "notice": "This workbench accepts the simulated AQ-2619 thread. Open one of the two supplied .eml files.",
+      "rows": []
+    },
+    "subject": {
+      "notice": "This workbench accepts the simulated AQ-2619 thread. Open one of the two supplied .eml files.",
+      "rows": []
+    },
+    "quantity": {
+      "notice": "Original RFQ processed · workbook, three drawing sheets and zipped profiles linked.",
+      "rows": [
+        "10\tNP-104\nCounter label blank\n\t57 / 75\t5052-H32 aluminum\n2 mm\tB / A\tRevision conflict",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\tC / C\tReady for review",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\tA / A\tFinish required"
+      ]
+    },
+    "greeting": {
+      "notice": "Original RFQ processed · workbook, three drawing sheets and zipped profiles linked.",
+      "rows": [
+        "10\tNP-104\nCounter label blank\n\t25 / 75\t5052-H32 aluminum\n2 mm\tB / A\tRevision conflict",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\tC / C\tReady for review",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\tA / A\tFinish required"
+      ],
+      "draft": "Hi Maya,\n\nThanks for the North Concourse package. We have the two quantity breaks for each line. We can start estimating NP-218 now. Could you clarify the following?\n\nNP-104 (Counter label blank) — the PDF is Rev B and the DXF is Rev A. Which revision should we quote? Please send the matching file.\n\nNP-312 (Aisle marker panel) — could you confirm the finish and which faces it applies to?\n\nThanks,\nEstimating"
+    },
+    "dates": {
+      "notice": "Original RFQ processed · workbook, three drawing sheets and zipped profiles linked.",
+      "rows": [
+        "10\tNP-104\nCounter label blank\n\t25 / 75\t5052-H32 aluminum\n2 mm\tB / A\tRevision conflict",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\tC / C\tReady for review",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\tA / A\tFinish required"
+      ],
+      "due": "See buyer email",
+      "pickup": "See buyer email"
+    },
+    "bom": {
+      "notice": "Unrecognized buyer BOM. Expected the supplied quote-request layout.",
+      "rows": []
+    },
+    "finish": {
+      "notice": "Original RFQ processed · workbook, three drawing sheets and zipped profiles linked.",
+      "rows": [
+        "10\tNP-104\nCounter label blank\n\t25 / 75\t5052-H32 aluminum\n2 mm\tB / A\tRevision conflict",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\tC / C\tReady for review",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\tA / A\tReady for review"
+      ],
+      "canQueue": true,
+      "review": "Estimator review\n\nRequired intake fields are present and the drawing revisions agree. Check the evidence, then release this line to costing.\n\nFinish: Confirm with purchaser\n\nInternal line note\nSave note\nRelease line to costing"
+    },
+    "pdf": {
+      "notice": "Original RFQ processed · workbook, three drawing sheets and zipped profiles linked.",
+      "rows": [
+        "10\tNP-104\nCounter label blank\n\t25 / 75\t5052-H32 aluminum\n2 mm\t— / A\tMissing drawing evidence",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\t— / C\tMissing drawing evidence",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\t— / A\tMissing drawing evidence · Finish required"
+      ]
+    },
+    "directcad": {
+      "notice": "Missing profile ZIP.",
+      "rows": []
+    },
+    "reply_wording": {
+      "notice": "The reply does not confirm the same part and revision as the attachment.",
+      "rows": [
+        "10\tNP-104\nCounter label blank\n\t25 / 75\t5052-H32 aluminum\n2 mm\tB / A\tRevision conflict",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\tC / C\tReady for review",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\tA / A\tFinish required"
+      ]
+    },
+    "finish_wording": {
+      "notice": "Original RFQ processed · workbook, three drawing sheets and zipped profiles linked.",
+      "rows": [
+        "10\tNP-104\nCounter label blank\n\t25 / 75\t5052-H32 aluminum\n2 mm\tB / A\tRevision conflict",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\tC / C\tReady for review",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\tA / A\tFinish required"
+      ],
+      "proposal": "NP-104 · DXF A → B; PDF B retained.",
+      "after": [
+        "10\tNP-104\nCounter label blank\n\t25 / 75\t5052-H32 aluminum\n2 mm\tB / B\tReady for review",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\tC / C\tReady for review",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\tA / A\tFinish required"
+      ],
+      "spacing": "Hole spacing agrees\nPDF callout 90 mm · DXF centres 90 mm",
+      "canQueue": true
+    },
+    "same_tag_wrong_geometry": {
+      "notice": "Original RFQ processed · workbook, three drawing sheets and zipped profiles linked.",
+      "rows": [
+        "10\tNP-104\nCounter label blank\n\t25 / 75\t5052-H32 aluminum\n2 mm\tB / A\tRevision conflict",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\tC / C\tReady for review",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\tA / A\tFinish required"
+      ],
+      "proposal": "NP-104 · DXF A → B; PDF B retained.\n\nNP-312 · TBC → matte black powder coat (RAL 9005), both faces",
+      "after": [
+        "10\tNP-104\nCounter label blank\n\t25 / 75\t5052-H32 aluminum\n2 mm\tB / B\tReady for review",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\tC / C\tReady for review",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\tA / A\tReady for review"
+      ],
+      "spacing": "Hole spacing differs\nPDF callout 90 mm · DXF centres 80 mm",
+      "canQueue": true,
+      "afterRelease": [
+        "10\tNP-104\nCounter label blank\n\t25 / 75\t5052-H32 aluminum\n2 mm\tB / B\tQueued for costing",
+        "20\tNP-218\nShelf ID strip\n\t40 / 120\t304 stainless steel\n1.5 mm\tC / C\tReady for review",
+        "30\tNP-312\nAisle marker panel\n\t12 / 36\t5052-H32 aluminum\n2 mm\tA / A\tReady for review"
+      ]
+    }
+  },
+  "layers": {
+    "from": "jordan@cedarinlet.example",
+    "subject": "Pricing request CB-771 / two keyboard enclosure blanks",
+    "date": "2026-12-09T18:06:00.000Z",
+    "htmlBodyContainsDeadline": true,
+    "plainBodyLength": 0,
+    "plainBodyContainsDeadline": false,
+    "attachments": [
+      "Cost request CB-771.xlsx",
+      "Profile transmittal.pdf",
+      "sofle_pico_key_plate_v3.5.5.dxf",
+      "sofle_pico_backplate_v3.4.dxf"
+    ],
+    "cad": [
+      {
+        "file": "sofle_pico_key_plate_v3.5.5.dxf",
+        "part": null,
+        "revision": null,
+        "borderVertices": 0,
+        "holes": 0,
+        "notes": 0
+      },
+      {
+        "file": "sofle_pico_backplate_v3.4.dxf",
+        "part": null,
+        "revision": null,
+        "borderVertices": 0,
+        "holes": 0,
+        "notes": 0
+      }
+    ],
+    "bomError": "Unrecognized buyer BOM. Expected the supplied quote-request layout.",
+    "pdf": [
+      {
+        "page": 1,
+        "part": "",
+        "rev": "",
+        "material": "",
+        "skusVisible": [
+          "CI-KP7"
+        ],
+        "fileNamesVisible": [
+          "sofle_pico_key_plate_v3.5.5.dxf"
+        ]
+      },
+      {
+        "page": 2,
+        "part": "",
+        "rev": "",
+        "material": "",
+        "skusVisible": [
+          "CI-BP2"
+        ],
+        "fileNamesVisible": [
+          "sofle_pico_backplate_v3.4.dxf"
+        ]
+      }
+    ]
+  }
+}
