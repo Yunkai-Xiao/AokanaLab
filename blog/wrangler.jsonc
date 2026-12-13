@@ -36,6 +36,7 @@
   // Cloudflare creates the DNS records and certificates for these on deploy.
   "routes": [
     { "pattern": "aokanalab.com", "custom_domain": true },
-    { "pattern": "www.aokanalab.com", "custom_domain": true }
+    { "pattern": "www.aokanalab.com", "custom_domain": true },
+    { "pattern": "blog.aokanalab.com", "custom_domain": true }
   ]
 }

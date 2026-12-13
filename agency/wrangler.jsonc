@@ -1,0 +1,13 @@
+{
+  "name": "aokanalab-agency",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "aokanalab.com/*", "zone_name": "aokanalab.com" }
+  ],
+  "assets": {
+    "directory": "./website",
+    "not_found_handling": "404-page"
+  }
+}
