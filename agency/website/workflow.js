@@ -4,6 +4,15 @@
   const business = salon ? 'Cove Grooming' : 'Alder Bread Co.';
   document.title = business + ' · Interactive portfolio | AokanaLab';
   document.body.classList.toggle('salon', salon);
+  const clip = salon ? 'salon' : 'bakery';
+  $('topic').textContent = salon ? 'One tub, two groomers' : 'Fitting in a late order';
+  $('duration').textContent = salon ? 'Watch the schedule · 0:15' : 'Watch the bake plan · 0:19';
+  $('film').poster = 'videos/'+clip+'.webp';
+  $('film').innerHTML =
+    '<source src="videos/'+clip+'-mobile.mp4" type="video/mp4" media="(max-width: 600px)">'+
+    '<source src="videos/'+clip+'.mp4" type="video/mp4">'+
+    '<track kind="captions" srclang="en" label="English" src="videos/'+clip+'.vtt" default>';
+  $('discuss').href='mailto:hello@aokanalab.com?subject='+encodeURIComponent(salon?'Grooming salon scheduling':'Wholesale bakery production planning');
   $('sector').textContent = salon ? 'Pet grooming · Interactive example' : 'Wholesale bakery · Interactive example';
   $('headline').textContent = salon ? 'Two dogs. One pickup.' : 'The 8 AM bread run.';
   $('brief').textContent = salon

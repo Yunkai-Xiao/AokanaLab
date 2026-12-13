@@ -35,6 +35,7 @@ const requested = new URLSearchParams(location.search).get('demo');
 const key = Object.hasOwn(examples, requested) ? requested : 'quote';
 const data = examples[key];
 document.querySelector('nav a[href="?demo=' + key + '"]').setAttribute('aria-current','page');
+document.querySelectorAll('nav a:not([aria-current])').forEach(link=>link.remove());
 for (const id of ['company','title','help','send','queue']) el(id).textContent = data[id];
 el('business').textContent = data.company + '  /  Office';
 for (const id of ['work','area']) {

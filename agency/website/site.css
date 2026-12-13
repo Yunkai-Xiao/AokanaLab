@@ -65,18 +65,9 @@ p {color:var(--body);line-height:1.65}
 .film-title,.film-foot {display:flex;justify-content:space-between;align-items:baseline;gap:22px}
 .film-title a {flex:none}
 #demo .film-title h2 {font-size:clamp(37px,4vw,58px)}
-.cinema {position:relative;isolation:isolate;overflow:hidden;border-radius:9px;background:#103934;aspect-ratio:16/9;box-shadow:0 9px 30px #123f3715}
-video {width:100%;display:block;height:100%}
-video::cue {font:1em "Segoe UI",sans-serif;background:#0d252af2;color:white}
-#play:not([hidden]) {position:absolute;inset:0;width:100%;display:grid;place-items:center;background:#122e2840;color:#fff9eb}
-.watch {display:flex;align-items:center;gap:14px;padding:12px 23px 12px 12px;border-radius:80px;background:#103934;box-shadow:0 4px 25px #102f2ea0;font-size:clamp(14px,1.45vw,20px);font-weight:600}
-.chapters,.more{display:flex;gap:12px 26px;flex-wrap:wrap;font-size:15px;margin-top:23px}
-.more{margin-top:42px;border-top:1px solid var(--line);padding-top:22px}
-.chapters button,.more a{font-weight:600;text-decoration:underline;text-underline-offset:5px}
-.chapters button:hover,.more a:hover{color:#ad4015}
-.watch svg {border-radius:50%;background:#ff7e43;color:#113a33;fill:currentColor;stroke:none;width:clamp(40px,5vw,70px);height:auto;padding:4.5%;transition:transform .2s}
-#play:hover svg {transform:scale(1.08)}
-#play:focus-visible {outline-offset:-5px}
+.more{display:flex;gap:12px 26px;flex-wrap:wrap;font-size:15px;margin-top:42px;border-top:1px solid var(--line);padding-top:22px}
+.more a{font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.more a:hover{color:#ad4015}
 .film-foot {margin-top:16px;align-items:start;font-size:14px}
 .film-foot details {padding:0;border:0;max-width:420px}
 .film-foot summary {font-size:15px;letter-spacing:0;justify-content:end;align-items:center;gap:8px}
@@ -129,18 +120,13 @@ video::cue {font:1em "Segoe UI",sans-serif;background:#0d252af2;color:white}
   .film-foot summary {justify-content:start}
 }
 @media(max-width:740px) {
-  .watch {font-size:12px;gap:6px}
-  .watch svg {width:31px}
-  .chapters,.more {font-size:13px;gap:10px 14px}
-  .chapters button{padding-block:7px}
+  .more {font-size:13px;gap:10px 14px}
   .projects {grid-template-columns:1fr;gap:48px}
   .projects h3 {margin-top:18px}
   .projects p {margin-bottom:10px}
   .preview {aspect-ratio:1.4}
 }
-@media(max-width:600px) {
-  .cinema:has(#play[hidden]) {aspect-ratio:4/5}
-}
+
 .columns {display:grid;grid-template-columns:42% 1fr;gap:9%}
 ol {padding:0;list-style:none;counter-reset:steps}
 li {counter-increment:steps;padding:0 0 24px 54px;position:relative}

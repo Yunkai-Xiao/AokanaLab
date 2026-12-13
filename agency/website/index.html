@@ -3,17 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AokanaLab builds custom software for Vancouver service businesses. Explore interactive bakery, grooming and painting workflows.">
+  <meta name="description" content="AokanaLab builds custom software for Vancouver service businesses. Follow a painting job from the first quote to the final payment.">
   <title>AokanaLab — Custom software for Vancouver service businesses</title>
   <link rel="canonical" href="https://aokanalab.com/">
   <meta property="og:title" content="AokanaLab · Custom software for Vancouver service businesses">
-  <meta property="og:description" content="Try three interactive examples of custom software for Vancouver businesses.">
+  <meta property="og:description" content="Explore a residential painting workflow from a change in scope to final sign-off and payment.">
   <meta property="og:url" content="https://aokanalab.com/">
   <meta property="og:image" content="https://aokanalab.com/vancouver.png">
   <link rel="icon" href="mark.svg">
-  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="film.css">
   <link rel="stylesheet" href="owner.css">
   <link rel="stylesheet" href="print.css" media="print">
+  <script src="film.js" defer></script>
   <script src="site.js" defer></script>
   <script src="owner.js" defer></script>
 </head>
@@ -30,7 +31,7 @@
     <div class="wrap head">
       <a href="#home" class="logo"><img src="mark.svg" width="44" height="36" alt="">AokanaLab</a>
       <nav id="nav" aria-label="Main">
-        <a href="#portfolio">Portfolio</a><a href="#walkthrough">Video</a><a href="#demo">Demo</a><a href="#compare">Compare</a><a href="#about">About</a>
+        <a href="#walkthrough">Video</a><a href="#demo">Demo</a><a href="#compare">Compare</a><a href="portfolio.html">Portfolio</a><a href="#about">About</a>
       </nav>
       <a class="btn dark" href="#contact">Get in touch <svg><use href="#out"/></svg></a>
       <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button>
@@ -42,65 +43,38 @@
       <div class="wrap intro">
         <div class="eyebrow"><svg><use href="#pin"/></svg> Serving Vancouver, BC</div>
         <h1>Custom software<br><em>built around you.</em></h1>
-        <p>We turn the decisions your staff make every day into software that fits your business, from a bakery’s first oven load to a contractor’s final invoice.</p>
-        <div class="actions"><a class="btn orange" href="#portfolio">Try the demos <svg><use href="#arrow"/></svg></a>
+        <p>We build software around how your team quotes, schedules and bills each job. See how a Vancouver painting crew handles a last-minute change.</p>
+        <div class="actions"><a class="btn orange" href="#demo">Try the painting demo <svg><use href="#arrow"/></svg></a>
         <a href="#walkthrough" class="textlink">Watch the video <svg><use href="#arrow"/></svg></a></div>
       </div>
     </section>
-    <section id="portfolio" class="wrap block">
-      <div class="eyebrow">Interactive portfolio</div>
-      <h2>Three businesses, three ways to work.</h2>
-      <p>Try a real decision in each prototype. The businesses and records are fictional.</p>
-      <div class="projects">
-        <a href="workflow.html?case=bakery">
-          <div class="preview bread"><img src="bakery.webp" alt="Three sourdough loads scheduled against the bakery’s delivery cutoff"></div>
-          <h3>Wholesale bakery</h3>
-          <p>Take a late order for 12 loaves. Fit a third bake in before the van leaves, then print a packing list by café.</p>
-          <span class="textlink">Plan the bake <svg><use href="#arrow"/></svg></span>
-        </a>
-        <a href="workflow.html?case=salon">
-          <div class="preview grooming"><img src="salon.webp" alt="Grooming station schedule showing two dogs booked into the same tub"></div>
-          <h3>Pet grooming salon</h3>
-          <p>Two groomers share one tub. Resolve a double booking and keep both dogs on schedule for one family pickup.</p>
-          <span class="textlink">Resolve the clash <svg><use href="#arrow"/></svg></span>
-        </a>
-        <a href="?case=painting#owner" data-change>
-          <div class="preview painting"><img src="painting.webp" alt="A painting estimate with a pending change to include trim"></div>
-          <h3>Painting contractor</h3>
-          <p>Price an extra request, update the crew’s work order and hold the invoice until a touch-up is signed off.</p>
-          <span class="textlink">Review the change <svg><use href="#arrow"/></svg></span>
-        </a>
-      </div>
-      <div class="more">More examples <a href="https://rfq.aokanalab.com/demo/" target="_blank" rel="noopener">Manufacturing RFQ review ↗</a><a href="AokanaLab-Quote-Log.xlsx" download>Quote tracker (Excel) ↓</a></div>
-    </section>
     <section class="block" id="walkthrough">
       <div class="wrap">
-        <div class="eyebrow">Video tour · 51 seconds</div>
+        <div class="eyebrow">Residential painting · Video walkthrough</div>
         <div class="film-title">
-          <h2>See the decisions in action.</h2>
-          <a href="#portfolio" class="textlink">Try a workflow <svg><use href="#arrow"/></svg></a>
+          <h2>How a $300 change reaches the crew.</h2>
+          <a href="#owner" data-change class="textlink">Try this job <svg><use href="#arrow"/></svg></a>
         </div>
         <div class="cinema">
-          <video id="film" playsinline controls preload="none" poster="videos/workflows.webp" aria-label="Production planning, shared grooming appointments and painting change requests">
-            <source src="videos/workflows-mobile.mp4" type="video/mp4" media="(max-width: 600px)">
-            <source src="videos/workflows.mp4" type="video/mp4">
-            <track kind="captions" srclang="en" label="English" src="videos/workflows.vtt" default>
+          <video id="film" playsinline controls preload="none" poster="videos/painting.webp" aria-label="From a painting change request to the final invoice">
+            <source src="videos/painting-mobile.mp4" type="video/mp4" media="(max-width: 600px)">
+            <source src="videos/painting.mp4" type="video/mp4">
+            <track kind="captions" srclang="en" label="English" src="videos/painting.vtt" default>
           </video>
-          <button id="play" aria-label="Play the three industry demos">
-            <span class="watch"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></svg>Watch all three · 0:51</span>
+          <button id="play" aria-label="Play the painting walkthrough">
+            <span class="watch"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></svg>Watch the change order · 0:15</span>
           </button>
         </div>
-        <div class="chapters" aria-label="Video chapters"><button data-at="0">0:00 · Bakery</button><button data-at="18.6">0:19 · Grooming</button><button data-at="34.6">0:35 · Painting</button></div>
         <div class="film-foot">
-          <p>Recorded in our prototypes with sample orders. English narration and captions.</p>
-          <details><summary>Read the steps</summary><p>The bakery moves the first bake to 6 AM to meet the 8 AM van. The salon staggers two baths to keep a 10:30 pickup. The painter adds $300 for trim, resolves a touch-up and credits the deposit on the invoice.</p></details>
+          <p>West Pine Painting · Fictional job · English captions</p>
+          <details><summary>Read the steps</summary><p>Sam adds trim to a $2,500 estimate. The crew gets the approved $2,800 scope. A touch-up puts billing on hold. After sign-off, the $560 deposit leaves $2,240 to collect.</p></details>
         </div>
       </div>
     </section>
-    <section class="wrap services" id="services" aria-label="Services">
-      <a href="desk.html?demo=quote" data-service="quote"><svg><use href="#quote"/></svg><div><h2>Quote follow-up</h2><p>Route each new request to the right person for a call.</p></div><svg><use href="#out"/></svg></a>
-      <a href="desk.html?demo=call" data-service="call"><svg><use href="#phone"/></svg><div><h2>Missed calls</h2><p>Give each callback an owner and a clear deadline.</p></div><svg><use href="#out"/></svg></a>
-      <a href="desk.html?demo=booking" data-service="booking"><svg><use href="#date"/></svg><div><h2>Appointment reminders</h2><p>Pause reminders when a customer needs to reschedule.</p></div><svg><use href="#out"/></svg></a>
+    <section class="wrap services" id="services" aria-label="Painting workflow">
+      <a href="desk.html?demo=quote" data-service="quote"><svg><use href="#quote"/></svg><div><h2>Quote requests</h2><p>Pass room details from the enquiry to the estimator.</p></div><svg><use href="#out"/></svg></a>
+      <a href="?case=painting#owner" data-change><svg><use href="#date"/></svg><div><h2>Changes on site</h2><p>Keep crew instructions in sync with the approved price.</p></div><svg><use href="#arrow"/></svg></a>
+      <a href="?case=invoice#owner" data-invoice><svg><use href="#phone"/></svg><div><h2>Outstanding invoices</h2><p>Review an overdue balance and record a partial payment.</p></div><svg><use href="#arrow"/></svg></a>
     </section>
     <section id="demo" class="block">
       <div class="print-only wrap">
@@ -125,15 +99,15 @@
         <thead><tr><th scope="col">What to compare</th><th scope="col">Self-service<br><small>Off-the-shelf software</small></th><th scope="col">Template setup<br><small>Prebuilt by a provider</small></th><th scope="col">AokanaLab<br><small>Built around your workflow</small></th></tr></thead>
         <tbody>
           <tr><th scope="row">Starting point</th><td>Your team chooses a product and sets up the job stages.</td><td>The provider adapts a standard workflow for your industry.</td><td>We walk through a recent job with your staff and map each decision and handoff.</td></tr>
-          <tr><th scope="row">Shared resources</th><td>Your team checks whether a booking fits staff and equipment availability.</td><td>The provider configures the rules included in the package. Ask how exceptions are handled.</td><td>We model when each resource is needed. Two groomers can work at once, but the tub can only serve one dog at a time.</td></tr>
+          <tr><th scope="row">Scope changes</th><td>Your team checks how revised estimates affect work orders and invoices.</td><td>The provider configures the rules included in the package. Ask how exceptions are handled.</td><td>We link your approval process to crew instructions and hold billing when work needs a touch-up.</td></tr>
           <tr><th scope="row">Existing tools</th><td>Your team connects the calendar, invoicing and payment tools.</td><td>The provider sets up the connections listed in the package.</td><td>We check compatibility, test the agreed connections and flag any manual steps before launch.</td></tr>
           <tr><th scope="row">Testing and handover</th><td>Your team tests the setup and trains staff using vendor resources.</td><td>Check which tests, training and support come with the package.</td><td>We test a full job and exceptions with staff, then provide training and a handover guide.</td></tr>
           <tr><th scope="row">Time and cost</th><td>Allow for the subscription and staff time to configure and maintain it.</td><td>Compare the setup fee, recurring fees and rates for changes outside the package.</td><td>We scope the work first and quote the build, third-party fees and optional support separately in CAD.</td></tr>
         </tbody>
       </table>
       <div class="compare-example">
-        <div><h3>Where does a standard setup stop fitting?</h3><p>Changing a deposit rate or reminder is often a setting. The harder part for this bakery is turning mixed café orders into oven loads, checking cooling time against the van departure and splitting the loaves back into deliveries.</p></div>
-        <a class="btn dark" href="workflow.html?case=bakery">Plan the bake <svg><use href="#arrow"/></svg></a>
+        <div><h3>Where does a standard setup stop fitting?</h3><p>If an estimator adds trim to a quote, who updates the crew’s instructions? Who checks the touch-up before the invoice goes out? We build those decisions into the job record.</p></div>
+        <a class="btn dark" href="#owner" data-change>Review the change <svg><use href="#arrow"/></svg></a>
       </div>
     </section>
     <section class="wrap block columns" id="process">
@@ -164,12 +138,12 @@
     </section>
     <section class="block" id="contact">
       <div class="wrap columns">
-        <div><div class="eyebrow">Get in touch</div><h2>Talk to Yunkai<br>for 15 minutes.</h2><p>Send me one question about your follow-up process. I’ll reply by email to arrange a free call, on Vancouver time.</p>
+        <div><div class="eyebrow">Get in touch</div><h2>Talk to Yunkai<br>for 15 minutes.</h2><p>Tell me where a job gets held up. I’ll reply by email to arrange a free call, on Vancouver time.</p>
           <a class="textlink handout" href="AokanaLab-services.pdf" download>Download service overview (PDF) <svg><use href="#arrow"/></svg></a>
         </div>
         <form id="request">
           <label for="topic">What would you like to discuss?</label>
-          <select id="topic"><option>Custom software for my workflow</option><option>Quote follow-up</option><option>Missed calls</option><option>Appointment reminders</option><option>Something else</option></select>
+          <select id="topic"><option>Custom software for my workflow</option><option>Quote follow-up</option><option>Change orders and crew scheduling</option><option>Sign-off and billing</option><option>Something else</option></select>
           <label for="time">When works for you? <span>(optional)</span></label>
           <input id="time" placeholder="e.g. Tuesday after 2 pm, Pacific time" maxlength="90">
           <button type="submit" class="btn orange">Open email draft <svg><use href="#out"/></svg></button>

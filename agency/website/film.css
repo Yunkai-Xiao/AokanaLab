@@ -1,0 +1,17 @@
+.cinema {position:relative;isolation:isolate;overflow:hidden;border-radius:9px;background:#103934;aspect-ratio:16/9;box-shadow:0 9px 30px #123f3715}
+video {width:100%;display:block;height:100%}
+video::cue {font:1em "Segoe UI",sans-serif;background:#0d252af2;color:white}
+#play:not([hidden]) {position:absolute;inset:0;width:100%;display:grid;place-items:center;background:#122e2840;color:#fff9eb}
+.watch {display:flex;align-items:center;gap:14px;padding:12px 23px 12px 12px;border-radius:80px;background:#103934;box-shadow:0 4px 25px #102f2ea0;font-size:clamp(14px,1.45vw,20px);font-weight:600}
+.watch svg {border-radius:50%;background:#ff7e43;color:#113a33;fill:currentColor;stroke:none;width:clamp(40px,5vw,70px);height:auto;padding:4.5%;transition:transform .2s}
+#play:hover svg {transform:scale(1.08)}
+#play:focus-visible {outline-offset:-5px}
+#play {border:0;padding:0;cursor:pointer;font-family:inherit}
+.watch svg {flex:none}
+@media(max-width:740px){
+  .watch {font-size:12px;gap:6px}
+  .watch svg {width:31px}
+}
+@media(max-width:600px){
+  .cinema:has(#play[hidden]) {aspect-ratio:4/5}
+}

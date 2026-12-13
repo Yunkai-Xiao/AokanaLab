@@ -120,10 +120,14 @@
     selected=0;
     draw();
   }
-  document.querySelectorAll('[data-change]').forEach(link=>link.addEventListener('click',event=>{
+  document.querySelectorAll('[data-change],[data-invoice]').forEach(link=>link.addEventListener('click',event=>{
     if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();
-    openChange();
+    if(link.hasAttribute('data-invoice')){
+      stopTour();
+      selected=3;
+      draw();
+    }else openChange();
     if(location.hash!=='#owner')location.hash='owner';
     root.scrollIntoView({block:'start'});
     root.querySelector('h3').focus({preventScroll:true});
@@ -407,6 +411,7 @@
     }
     draw(true);
   });
+  if(params.get('case')==='invoice')selected=3;
   if(params.get('case')==='painting')openChange();
   else draw();
 })();
