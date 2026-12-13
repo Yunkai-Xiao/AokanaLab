@@ -53,7 +53,7 @@ function render() {
   const handoff = el('handoff');
   handoff.hidden = key !== 'quote' || !jobs[0][5];
   if (!handoff.hidden) {
-    handoff.href = 'index.html?source=callback&work=' + el('work').selectedIndex + '&area=' + el('area').selectedIndex + '#demo';
+    handoff.href = 'painting.html?source=callback&work=' + el('work').selectedIndex + '&area=' + el('area').selectedIndex + '#demo';
   }
   el('queue').textContent = data.queue + ' · ' + jobs.filter(job => !job[5]).length + ' open';
   el('jobs').replaceChildren();

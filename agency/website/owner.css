@@ -17,7 +17,7 @@
 .owner-foot a {flex:none}
 #walkthrough {background:#edf1e9;padding-block:clamp(40px,5vw,72px)}
 #walkthrough .wrap {max-width:980px}
-#walkthrough h2 {font-size:clamp(34px,3.7vw,52px)}
+#walkthrough h1 {font-size:clamp(34px,3.7vw,52px)}
 #owner {--stroke:#dbe2e2;--muted:#506677;--navy:#123344;--green:#086759;--rust:#a33e0a;color:#193547;background:#fff;border-radius:12px;box-shadow:0 14px 44px #18312d10,0 1px 3px #18312d22;overflow:hidden;font-size:15px;font-variant-numeric:tabular-nums;scroll-margin-top:16px}
 #owner small {font-size:13px;color:var(--muted)}
 #owner button {font-weight:600;transition:background .15s}

@@ -1,11 +1,11 @@
 # AokanaLab
 
-> Custom software for Vancouver service businesses, designed around each team’s estimating, scheduling and billing process. Interactive examples use fictional data.
+> AokanaLab is a Vancouver software agency building custom business applications, workflow automation and integrations for small businesses. Interactive examples use fictional data.
 
 - [Wholesale bakery production planning](https://aokanalab.com/workflow?case=bakery)
 - [Pet grooming station scheduling](https://aokanalab.com/workflow?case=salon)
-- [Painting job management](https://aokanalab.com/?case=painting#owner)
-- [Painting change order video](https://aokanalab.com/#walkthrough)
+- [Painting job management](https://aokanalab.com/painting?case=painting#owner)
+- [Painting change order video](https://aokanalab.com/painting#walkthrough)
 - [Self-service, template setup and custom software](https://aokanalab.com/#compare)
 - [Industry demo directory](https://aokanalab.com/portfolio)
 - [Service desk with sample data](https://aokanalab.com/desk.html)

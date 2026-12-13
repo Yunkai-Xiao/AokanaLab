@@ -111,7 +111,13 @@ p {color:var(--body);line-height:1.65}
 .grooming {background:#d6def4}
 .painting {background:#c8e4db}
 .projects a:hover img {transform:translateY(calc(-50% - 4px))}
-#process {border-top:1px solid var(--line)}
+#process {background:#edf1e9}
+#process .direct {max-width:410px;font-size:18px}
+#process .textlink {margin-top:22px}
+#home .scene {mask-image:linear-gradient(to right,transparent 1%,#0001 12%,#000c 35%,#000 50%)}
+#home .services h2 {font-size:clamp(18px,1.5vw,22px)}
+#home .services a {gap:13px;align-content:start}
+#home .services a:hover h2 {color:#ad4015}
 @media(max-width:940px) {
   .film-title,.film-foot {display:block}
   .film-title a {margin-bottom:24px}
@@ -182,6 +188,7 @@ dialog p {margin-top:15px}
   .columns {gap:5%;grid-template-columns:41% 1fr}
 }
 @media (max-width:740px){
+  #home .scene {mask-image:linear-gradient(transparent,#000 26%)}
   .hero {display:flex;flex-direction:column}
   .scene {position:static;order:2;width:100%;height:auto;margin-top:-42px;mask-image:linear-gradient(transparent,#000 21%)}
   .intro {padding:48px 0 30px}

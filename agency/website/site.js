@@ -15,17 +15,32 @@ document.addEventListener('keydown', e => {
   }
 });
 
-const legacyDemo = new URLSearchParams(location.search).get('demo');
-if (['call', 'booking'].includes(legacyDemo)) location.replace('desk.html?demo=' + legacyDemo);
+function routeLegacyDemo() {
+  const params = new URLSearchParams(location.search);
+  const demo = params.get('demo');
+  if (['call','booking'].includes(demo)) return location.replace('desk.html?demo=' + demo);
+  if (location.hash === '#portfolio') return location.replace('portfolio.html');
+  if (['painting','invoice'].includes(params.get('case')) || params.get('source')==='callback' ||
+      demo==='quote' || ['#walkthrough','#owner','#demo','#callback-film'].includes(location.hash)) {
+    const target = new URL('painting.html', location.href);
+    target.search = location.search;
+    target.hash = location.hash==='#callback-film' ? '#walkthrough' : location.hash;
+    location.replace(target.href);
+  }
+}
+routeLegacyDemo();
+window.addEventListener('hashchange',routeLegacyDemo);
 
-if (location.hash === '#portfolio') location.replace('portfolio.html');
+document.querySelectorAll('[data-topic]').forEach(link=>link.addEventListener('click',()=>{
+  byId('topic').value=link.dataset.topic;
+}));
 
 const address = document.querySelector('.address a').textContent;
 function callRequestUrl(topic, time) {
   const subject = '15-minute call about ' + topic.toLowerCase();
   const message = [
     'Hi Yunkai,', '',
-    'I’d like to discuss ' + (topic === 'Something else' ? 'a customer follow-up task' : topic.toLowerCase()) + '.',
+    'I’d like to discuss ' + (topic === 'Something else' ? 'a software project' : topic.toLowerCase()) + '.',
     time ? 'My preferred time is ' + time + '.' : 'Could you suggest a few times for a call?',
     '', 'Thanks!'
   ].join('\r\n');
@@ -34,7 +49,7 @@ function callRequestUrl(topic, time) {
 byId('request').addEventListener('submit', e => {
   e.preventDefault();
   byId('feedback').textContent = 'If your mail app didn’t open, copy the address above and email us directly.';
-  window.location.href = callRequestUrl(byId('topic').value, byId('time').value.trim());
+  window.location.href = callRequestUrl(byId('topic').selectedOptions[0].text, byId('time').value.trim());
 });
 byId('copy').addEventListener('click', async () => {
   try {
