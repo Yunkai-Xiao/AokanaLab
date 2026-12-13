@@ -1,0 +1,9 @@
+# AokanaLab
+
+> Customer follow-up for Vancouver service businesses. Interactive examples use fictional data.
+
+- [Services and demos](https://aokanalab.com/#demo)
+- [Portfolio](https://aokanalab.com/#portfolio)
+- [Service desk with sample data](https://aokanalab.com/desk.html)
+- [Technical blog](https://blog.aokanalab.com/)
+- [Blog index](https://blog.aokanalab.com/llms.txt)

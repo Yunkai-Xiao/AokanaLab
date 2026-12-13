@@ -1,0 +1,25 @@
+@page {size:letter;margin:0}
+:root {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body {font-size:11pt}
+.wrap {width:88%}
+.head {height:74px}
+#portfolio,nav,.head .btn,#menu,.actions,#demo>div:not(.print-only),#about,#contact,footer,.textlink {display:none}
+.print-only {display:block}
+.intro {padding-block:40px}
+h1 {font-size:37pt;margin:19px 0}
+.intro p {font-size:11pt;max-width:41%}
+.services {padding-block:26px}
+.services a {display:block;padding-inline:20px}
+.services svg:last-child {display:none}
+.services a>svg:first-child {width:27px;height:27px;margin-bottom:5px}
+.services h2,li h3 {font-size:12pt}
+.services p,li p {font-size:10pt;line-height:1.5;margin-top:4px}
+.block,#demo {padding-block:26px}
+.block h2 {font-size:25pt;margin:12px 0}
+.columns {grid-template-columns:33% 1fr;gap:5%}
+ol {display:none}
+#process h3 {font-size:12pt;margin-bottom:4px}
+#process p {font-size:10.5pt;line-height:1.5}
+#process p+h3 {margin-top:14px}
+body>.print-only {position:fixed;bottom:0;width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:white;padding:24px 6%;font-size:12pt}
+body>.print-only a {text-decoration:underline}

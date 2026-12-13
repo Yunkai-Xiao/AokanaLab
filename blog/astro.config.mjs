@@ -5,8 +5,7 @@ import react from '@astrojs/react';
 import { satteri } from '@astrojs/markdown-satteri';
 import { katexPlugin } from './src/lib/markdown/katex.mjs';
 
-// Change SITE_URL once the domain is live (or set it in the Cloudflare build settings).
-const site = process.env.SITE_URL ?? 'https://aokanalab.com';
+const site = process.env.SITE_URL ?? 'https://blog.aokanalab.com';
 
 export default defineConfig({
   site,
