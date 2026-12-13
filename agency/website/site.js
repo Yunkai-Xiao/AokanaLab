@@ -19,13 +19,24 @@ const legacyDemo = new URLSearchParams(location.search).get('demo');
 if (['call', 'booking'].includes(legacyDemo)) location.replace('desk.html?demo=' + legacyDemo);
 
 const film = byId('film');
-byId('play').addEventListener('click', () => {
+film.controls = false;
+function playFilm(at) {
+  film.controls = true;
+  if (at !== undefined) film.currentTime = at;
   byId('play').hidden = true;
   film.focus({preventScroll:true});
   film.play().catch(() => { byId('play').hidden = false; });
-});
+}
+byId('play').addEventListener('click', () => playFilm());
+document.querySelectorAll('[data-at]').forEach(button => button.addEventListener('click', () => {
+  playFilm(Number(button.dataset.at));
+  film.scrollIntoView({block:'center'});
+}));
 film.addEventListener('play', () => { byId('play').hidden = true; });
-film.addEventListener('ended', () => { byId('play').hidden = false; });
+film.addEventListener('ended', () => {
+  film.controls = false;
+  byId('play').hidden = false;
+});
 
 const address = document.querySelector('.address a').textContent;
 function callRequestUrl(topic, time) {

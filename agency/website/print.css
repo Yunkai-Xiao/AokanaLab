@@ -3,7 +3,7 @@
 body {font-size:11pt}
 .wrap {width:88%}
 .head {height:74px}
-#portfolio,nav,.head .btn,#menu,.actions,#demo>div:not(.print-only),#about,#contact,footer,.textlink {display:none}
+#portfolio,#compare,#walkthrough,nav,.head .btn,#menu,.actions,#demo>div:not(.print-only),#about,#contact,footer,.textlink {display:none}
 .print-only {display:block}
 .intro {padding-block:40px}
 h1 {font-size:37pt;margin:19px 0}
@@ -23,3 +23,6 @@ ol {display:none}
 #process p+h3 {margin-top:14px}
 body>.print-only {position:fixed;bottom:0;width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:white;padding:24px 6%;font-size:12pt}
 body>.print-only a {text-decoration:underline}
+body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-act {display:none}
+#job-paper[open] {position:static;margin:36px auto;max-height:none;overflow:visible}
+#job-paper[open]::backdrop {background:white}

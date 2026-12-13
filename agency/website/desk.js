@@ -2,32 +2,32 @@ const el = id => document.getElementById(id);
 const examples = {
   quote: {
     company: 'West Pine Painting', title: 'Request a painting quote',
-    help: 'Sam is planning a repaint. Choose the rooms and neighbourhood for the estimate.',
+    help: 'Interior painting · Vancouver, BC',
     work: ['What needs painting?', 'Living room', 'Living room & hallway', 'Two bedrooms'],
     area: ['Neighbourhood', 'Mount Pleasant', 'Kitsilano', 'Riley Park'],
-    send: 'Request quote', source: 'Website', queue: 'Quote callbacks', action: 'Mark called',
-    assigned: 'New quote request from Sam. Maya has until 2 pm to call back.',
-    done: 'Maya called Sam. The callback reminder is off. The estimate is still open.',
+    send: 'Request quote', source: 'Website', queue: 'Quote callbacks', action: 'Log call',
+    assigned: 'Sam Park · Quote requested · Assigned to Maya · Callback due at 2:00 PM',
+    done: 'Sam Park · Callback completed by Maya · Site visit pending',
     status: 'Called', others: ['Kitchen cabinets', 'Exterior trim']
   },
   call: {
-    company: 'West Pine Plumbing', title: 'A missed call from Sam',
-    help: 'The crew is on site. Log the details Sam left in a voicemail to see who calls back.',
+    company: 'West Pine Plumbing', title: 'Missed call',
+    help: 'Sam Park · Voicemail received at 1:30 PM',
     work: ['Voicemail topic', 'Leaking tap', 'Slow drain', 'Fixture replacement'],
     area: ['Neighbourhood', 'Kitsilano', 'Mount Pleasant', 'Riley Park'],
-    send: 'Log missed call', source: 'Phone', queue: 'Call log', action: 'Mark called',
-    assigned: 'Missed call logged. Maya has until 2 pm to call Sam back.',
-    done: 'Maya called Sam. The callback reminder is off. No service visit has been booked.',
+    send: 'Log missed call', source: 'Phone', queue: 'Call log', action: 'Log call',
+    assigned: 'Sam Park · Missed call · Assigned to Maya · Callback due at 2:00 PM',
+    done: 'Sam Park · Callback completed by Maya · No service visit scheduled',
     status: 'Called', others: ['Shower repair', 'Faucet installation']
   },
   booking: {
-    company: 'West Pine Grooming', title: 'Change a grooming visit',
-    help: 'Sam needs to move a Tuesday visit. Choose a preferred time for the salon to check.',
+    company: 'West Pine Grooming', title: 'Reschedule appointment',
+    help: 'Current appointment · Tuesday. Requested times are subject to confirmation.',
     work: ['Service', 'Bath & brush', 'Full groom', 'Nail trim'],
     area: ['Preferred time', 'Wed · 10 am', 'Thu · 1 pm', 'Fri · 9 am'],
-    send: 'Request a new time', source: 'Booking form', queue: 'Schedule changes', action: 'Mark checked',
-    assigned: 'Tuesday’s reminder is paused. Maya needs to check the requested time by 2 pm.',
-    done: 'Maya checked the calendar. The slot still needs Sam’s confirmation. Reminders remain paused.',
+    send: 'Request a new time', source: 'Booking form', queue: 'Schedule changes', action: 'Confirm availability',
+    assigned: 'Sam Park · Reminders paused · Availability check assigned to Maya · Due at 2:00 PM',
+    done: 'Sam Park · Availability checked by Maya · Customer confirmation pending · Reminders paused',
     status: 'Checked', others: ['Nail trim', 'Full groom']
   }
 };
@@ -49,6 +49,11 @@ const jobs = [
 ];
 
 function render() {
+  const handoff = el('handoff');
+  handoff.hidden = key !== 'quote' || !jobs[0][5];
+  if (!handoff.hidden) {
+    handoff.href = 'index.html?source=callback&work=' + el('work').selectedIndex + '&area=' + el('area').selectedIndex + '#demo';
+  }
   el('queue').textContent = data.queue + ' · ' + jobs.filter(job => !job[5]).length + ' open';
   el('jobs').replaceChildren();
   jobs.forEach(job => {

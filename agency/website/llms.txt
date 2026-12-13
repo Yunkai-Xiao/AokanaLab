@@ -1,8 +1,12 @@
 # AokanaLab
 
-> Customer follow-up for Vancouver service businesses. Interactive examples use fictional data.
+> Custom software for Vancouver service businesses, designed around each team’s estimating, scheduling and billing process. Interactive examples use fictional data.
 
-- [Services and demos](https://aokanalab.com/#demo)
+- [Wholesale bakery production planning](https://aokanalab.com/workflow?case=bakery)
+- [Pet grooming station scheduling](https://aokanalab.com/workflow?case=salon)
+- [Painting job management](https://aokanalab.com/?case=painting#owner)
+- [Narrated tour of the three workflows](https://aokanalab.com/#walkthrough)
+- [Self-service, template setup and custom software](https://aokanalab.com/#compare)
 - [Portfolio](https://aokanalab.com/#portfolio)
 - [Service desk with sample data](https://aokanalab.com/desk.html)
 - [Technical blog](https://blog.aokanalab.com/)
