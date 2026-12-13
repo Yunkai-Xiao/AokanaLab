@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service desk · AokanaLab portfolio</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="desk.js"></script>
+</head>
+<body>
+  <header>
+    <a href="index.html#portfolio"><img src="mark.svg" alt="" width="30">AokanaLab</a>
+    <nav aria-label="Service">
+      <a href="?demo=quote">Quotes</a>
+      <a href="?demo=call">Missed calls</a>
+      <a href="?demo=booking">Bookings</a>
+    </nav>
+  </header>
+  <main>
+    <section id="intake">
+      <div class="interior"><img src="room.svg" alt="Illustration of a Vancouver living room overlooking the mountains"></div>
+      <form id="entry">
+        <div class="label" id="company"></div>
+        <h1 id="title"></h1>
+        <p id="help"></p>
+        <label for="work" id="workLabel"></label>
+        <select id="work"></select>
+        <label for="area" id="areaLabel"></label>
+        <select id="area"></select>
+        <button id="send"></button>
+      </form>
+    </section>
+    <section id="office" hidden>
+      <div class="toolbar"><div class="label" id="business"></div><time>Monday · 1:30 pm</time></div>
+      <div class="toolbar"><h1 id="queue"></h1><button class="quiet" id="export">Export CSV ↓</button></div>
+      <div class="notice" role="status" id="receipt"></div>
+      <table>
+        <thead><tr><th>Customer</th><th>Request</th><th>Assigned to</th><th>Due</th><th>Next step</th></tr></thead>
+        <tbody id="jobs"></tbody>
+      </table>
+      <div class="toolbar bottom"><button id="again" class="quiet">Start over</button><a href="index.html#contact">Discuss a setup for my team ↗</a></div>
+    </section>
+    <footer>Working example with fictional customers. Nothing is sent or booked. Changes last until you leave this page.</footer>
+  </main>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AokanaLab sets up quote follow-ups, missed-call tracking and appointment reminders for service businesses in Vancouver, BC. Try three interactive examples.">
+  <meta name="description" content="AokanaLab sets up quote follow-ups, missed-call tracking and appointment reminders for service businesses in Vancouver, BC. Watch a quote request reach the office and try our tools.">
   <title>AokanaLab — Customer follow-up for Vancouver service businesses</title>
   <link rel="canonical" href="https://aokanalab.com/">
   <meta property="og:title" content="AokanaLab · Customer follow-up for Vancouver service businesses">
@@ -28,7 +28,7 @@
     <div class="wrap head">
       <a href="#home" class="logo"><img src="mark.svg" width="44" height="36" alt="">AokanaLab</a>
       <nav id="nav" aria-label="Main">
-        <a href="#services">Services</a><a href="#demo">Demos</a><a href="#process">How it works</a><a href="#about">About</a>
+        <a href="#services">Services</a><a href="#demo">Watch</a><a href="#portfolio">Portfolio</a><a href="#process">How it works</a><a href="#about">About</a>
       </nav>
       <a class="btn dark" href="#contact">Get in touch <svg><use href="#out"/></svg></a>
       <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button>
@@ -39,76 +39,71 @@
       <img class="scene" src="vancouver.png" fetchpriority="high" alt="A tradesperson arriving at a Vancouver home overlooking the city and North Shore mountains.">
       <div class="wrap intro">
         <div class="eyebrow"><svg><use href="#pin"/></svg> Serving Vancouver, BC</div>
-        <h1>You do the work.<br><em>We’ll follow up.</em></h1>
-        <p>We set up simple automations that help local service businesses return missed calls, follow up on quotes and keep appointments on track.</p>
-        <div class="actions"><a class="btn orange" href="#demo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke-width="1"/></svg>Try a demo</a>
+        <h1>Know who to<br><em>call back next.</em></h1>
+        <p>We set up reminders for quotes, missed calls and appointments. Your team sees who needs a reply, who’s handling it and when it’s due.</p>
+        <div class="actions"><a class="btn orange" href="#demo">Watch a job come in <svg><use href="#arrow"/></svg></a>
         <a href="#contact" class="textlink">Request a 15-min call <svg><use href="#out"/></svg></a></div>
       </div>
     </section>
     <section class="wrap services" id="services" aria-label="Services">
-      <a href="#demo" data-service="quote"><svg><use href="#quote"/></svg><div><h2>Quote follow-up</h2><p>See which estimates still need photos, pricing or a reply.</p></div><svg><use href="#out"/></svg></a>
-      <a href="#demo" data-service="call"><svg><use href="#phone"/></svg><div><h2>Missed calls</h2><p>Give each callback an owner and a clear deadline.</p></div><svg><use href="#out"/></svg></a>
-      <a href="#demo" data-service="booking"><svg><use href="#date"/></svg><div><h2>Appointment reminders</h2><p>Confirm visits early and offer a way to reschedule.</p></div><svg><use href="#out"/></svg></a>
+      <a href="desk.html?demo=quote" data-service="quote"><svg><use href="#quote"/></svg><div><h2>Quote follow-up</h2><p>Route each new request to the right person for a call.</p></div><svg><use href="#out"/></svg></a>
+      <a href="desk.html?demo=call" data-service="call"><svg><use href="#phone"/></svg><div><h2>Missed calls</h2><p>Give each callback an owner and a clear deadline.</p></div><svg><use href="#out"/></svg></a>
+      <a href="desk.html?demo=booking" data-service="booking"><svg><use href="#date"/></svg><div><h2>Appointment reminders</h2><p>Pause reminders when a customer needs to reschedule.</p></div><svg><use href="#out"/></svg></a>
     </section>
     <section id="demo" class="block">
       <div class="print-only wrap">
         <div class="eyebrow">Example · A residential painter</div>
-        <h2>What happens after a quote goes out?</h2>
-        <p>Sam emails the room photos separately. The estimator checks them against the request and sends a quote. If Sam hasn’t replied in three days, the estimator gets a reminder. If Sam asks about the finish, the reminder pauses so the estimator can answer personally.</p>
+        <h2>Who calls back about a new quote?</h2>
+        <p>Sam requests an estimate for a living room and hallway. The request lands on Maya’s list with a callback due at 2 pm. Once she logs the call, the reminder clears. The estimate stays open for pricing.</p>
       </div>
       <div class="wrap">
-        <div class="eyebrow">Interactive demos</div>
-        <h2>See what happens next.</h2>
-        <div class="choices" role="group" aria-label="Choose an example">
-          <button data-case="quote" aria-pressed="true">Painting quote</button>
-          <button data-case="call" aria-pressed="false">Plumbing call</button>
-          <button data-case="booking" aria-pressed="false">Grooming visit</button>
+        <div class="eyebrow">Walkthrough · Vancouver painting company</div>
+        <div class="film-title">
+          <h2>From quote request to callback.</h2>
+          <a href="desk.html?demo=quote" class="textlink">Try the workflow <svg><use href="#out"/></svg></a>
         </div>
-        <article>
-          <div class="request"><div class="eyebrow" id="customer"></div><blockquote id="message"></blockquote><p id="location"></p></div>
-          <div class="response">
-            <div class="row"><div class="eyebrow">Your team’s view</div><button id="reset">↺ Reset</button></div>
-            <div aria-live="polite" aria-atomic="true"><h3 id="state"></h3><p id="detail"></p></div>
-            <div id="options"></div>
-          </div>
-        </article>
-        <p class="note">These are fictional examples. No messages, calls or bookings are made. A live setup depends on your inbox, phone system or calendar.</p>
-        <button class="textlink" id="watch" aria-controls="film" aria-expanded="false" hidden></button>
-        <video id="film" controls playsinline hidden></video>
-        <a id="worksheet" href="AokanaLab-Quote-Log.xlsx" class="textlink" download>Download the sample quote log (Excel) <svg><use href="#arrow"/></svg></a>
-        <details id="transcript">
-          <summary>Read the walkthrough</summary>
-          <div data-transcript="quote" hidden>
-            <p>Sam wants a painting estimate before moving in. In this fictional example, the request arrives without any room photos.</p>
-            <p>Who asks for the missing pictures? The estimator gets a task on the original enquiry. That keeps the request in sight.</p>
-            <p>Sam emails two photos. The estimator checks that they belong to this job, reviews the surfaces, and decides what to charge.</p>
-            <p>The quote goes out. Now there are two possible paths. Let’s see what happens if Sam stays quiet for three days.</p>
-            <p>A reminder goes to the estimator. They check for recent messages before following up personally. No automatic sales pitch goes to Sam.</p>
-            <p>Sam declines. The estimate closes, and the team can record why. Let’s go back and try the other path.</p>
-            <p>This time, Sam replies before the deadline with a question about paint finishes. Watch what happens to the reminder.</p>
-            <p>The estimator takes over. For a pilot, we’d check your existing tools and count how many open quotes still need attention.</p>
-          </div>
-          <div data-transcript="call" hidden>
-            <p>Imagine your crew is out on a job when Alex calls about a kitchen tap. This fictional example starts with a missed call.</p>
-            <p>The coordinator sees one task with a clear owner. In this example, the team has agreed to call Alex back within ten minutes.</p>
-            <p>Eight minutes in, the shift lead sees the open task. Even if Alex received a text, a person still needs to call.</p>
-            <p>The coordinator reaches Alex on time. The alert stops. A technician still needs to check next week’s schedule before promising a visit.</p>
-            <p>What happens on a busier morning? Let’s replay the same enquiry, this time with the coordinator tied up on another call.</p>
-            <p>Two minutes remain. Nobody has called yet. Let’s skip past the deadline and see who picks up the task.</p>
-            <p>It’s now eleven minutes past nine. A backup coordinator takes over. The original deadline stays visible so the team can review the delay.</p>
-            <p>Alex gets a call back. Before a pilot, we’d check your phone setup and agree on staffing, working hours, and a realistic target.</p>
-          </div>
-          <div data-transcript="booking" hidden>
-            <p>Jo wants to bring Milo in for grooming on Friday. In this fictional example, the salon needs to check how long the visit will take.</p>
-            <p>Jo knows the request arrived. The groomer looks at Milo’s coat and previous visits before deciding whether Friday afternoon will work.</p>
-            <p>The groomer approves two o’clock. Jo gets a confirmation, then a reminder three days before the appointment, while there’s still time to reschedule.</p>
-            <p>If Friday works, Jo confirms. The team can see the reserved time. Now let’s rewind and try a change of plans.</p>
-            <p>Suppose Jo needs a different day. The receptionist checks availability before releasing the original appointment. That protects Milo’s spot.</p>
-            <p>Tuesday works for Jo. The receptionist can now move the visit and make sure both dates are handled in the calendar.</p>
-            <p>Friday opens up for the waitlist. The old reminders stop, and Jo receives the Tuesday confirmation. Only one appointment should remain active.</p>
-            <p>After the visit, the salon can ask for feedback. We’d check calendar compatibility and how you record permission before setting up future reminders.</p>
-          </div>
-        </details>
+        <div class="cinema">
+          <video id="film" playsinline controls preload="none" poster="videos/poster.webp" aria-label="Watch Sam’s painting request reach Maya’s callback list">
+            <source src="videos/portrait.mp4" type="video/mp4" media="(max-width: 600px)">
+            <source src="videos/quote.mp4" type="video/mp4">
+            <track kind="captions" srclang="en" label="English" src="videos/quote.vtt" default>
+          </video>
+          <button id="play" aria-label="Play the painting walkthrough">
+            <span class="cover-title">Who calls<br>Sam back?</span>
+            <span class="watch"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></svg>Watch the workflow</span>
+          </button>
+        </div>
+        <div class="film-foot">
+          <p>Fictional job, recorded in our service desk. No customer messages are sent.</p>
+          <details><summary>Read the steps</summary>
+            <p>Sam asks for a painting quote in Mount Pleasant. The desk adds both rooms to the quote list and assigns Maya a callback by 2 pm. Once Maya logs the call, the reminder clears. The quote still needs pricing.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section id="portfolio" class="wrap block">
+      <div class="eyebrow">Portfolio</div>
+      <h2>Tools you can put to work.</h2>
+      <p>Three in-house projects. Explore each one with sample data.</p>
+      <div class="projects">
+        <a href="desk.html?demo=quote">
+          <div class="preview dispatch"><img src="desk.webp" loading="lazy" alt="Service desk with a new painting request assigned to Maya"></div>
+          <h3>Service desk</h3>
+          <p>Log a quote request, a missed call or a booking change. Check off tasks and export the updated list.</p>
+          <span class="textlink">Open the desk <svg><use href="#out"/></svg></span>
+        </a>
+        <a href="AokanaLab-Quote-Log.xlsx" download>
+          <div class="preview log"><img src="log.webp" loading="lazy" alt="Excel quote tracker flagging an overdue follow-up"></div>
+          <h3>Painting quote tracker</h3>
+          <p>See overdue estimates in Excel. Try the worked example, then use the blank sheet for your own jobs.</p>
+          <span class="textlink">Download Excel workbook <svg><use href="#arrow"/></svg></span>
+        </a>
+        <a href="https://rfq.aokanalab.com/demo/" target="_blank" rel="noopener">
+          <div class="preview rfq"><img src="intake.webp" loading="lazy" alt="Estimator intake desk highlighting a dimension conflict"></div>
+          <h3>Estimator intake desk</h3>
+          <p>Choose “Try a sample” to compare a buyer’s parts list with the drawings and catch conflicting dimensions before pricing.</p>
+          <span class="textlink">Inspect a sample order <svg><use href="#out"/></svg></span>
+        </a>
       </div>
     </section>
     <section class="wrap block columns" id="process">
@@ -116,14 +111,15 @@
       <div class="print-only"><h3>One workflow, tested with your team</h3><p>Walk us through one anonymized enquiry. We’ll check the tools you use, agree on costs and test with sample data before going live.</p>
       <h3>A simple way to measure progress</h3><p>Compare how many quotes still need follow-up at the end of each week. We’ll review the results together.</p></div>
       <ol>
-        <li><h3>Walk us through a recent job</h3><p>Where did the enquiry come from? Who responded? We look for the step that takes the most chasing, using an example without customer details.</p></li>
-        <li><h3>Try it with sample requests</h3><p>We check what your tools already do, agree on a price and build a small test. Your team checks the wording, timing and handoffs before anything goes live.</p></li>
-        <li><h3>Check the results together</h3><p>Pick one measure, like the number of estimates still waiting for a reply after a week. We review it with you and adjust the setup.</p></li>
+        <li><h3>Free 15-minute call with Yunkai</h3><p>Describe one recent job without naming the customer. We’ll check if the tools you already pay for can handle the follow-up. No logins or customer lists needed.</p></li>
+        <li><h3>See the plan and cost first</h3><p>For a painting team, a 30-day pilot could include a quote tracker, staff training and a review. We agree on a fee in Canadian dollars before starting. Any extra software or messaging costs are listed separately.</p></li>
+        <li><h3>Keep the tracker and check the results</h3><p>Compare the number of overdue quotes with the previous 30 days. You keep the spreadsheet and instructions. Continuing with automation is your decision.</p></li>
       </ol>
     </section>
     <section class="wrap block columns" id="about">
       <div><div class="eyebrow">About AokanaLab</div><h2>Hi, I’m Yunkai.</h2>
-        <p>I’m Yunkai Xiao, the person behind AokanaLab. I build software and work with service businesses on the small details of customer follow-up, from who gets the first alert to when reminders should stop.</p>
+        <p>I’m Yunkai Xiao, the developer behind AokanaLab. I’ll take your first call, set up the workflow and walk your team through it. Your staff decide what to quote, what to say and when to contact a customer.</p>
+        <a class="textlink" href="https://blog.aokanalab.com/about/">About my work <svg><use href="#out"/></svg></a>
         <a class="textlink" href="https://www.linkedin.com/in/yunkai-xiao/" target="_blank" rel="noopener">LinkedIn <svg><use href="#out"/></svg></a>
         <a class="textlink" href="https://github.com/Yunkai-Xiao" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a>
       </div>
@@ -137,7 +133,7 @@
     </section>
     <section class="block" id="contact">
       <div class="wrap columns">
-        <div><div class="eyebrow">Get in touch</div><h2>Let’s talk for<br>15 minutes.</h2><p>Tell me what you do and which part of follow-up takes the most time. I’ll reply to arrange a call.</p>
+        <div><div class="eyebrow">Get in touch</div><h2>Talk to Yunkai<br>for 15 minutes.</h2><p>Send me one question about your follow-up process. I’ll reply by email to arrange a free call, on Vancouver time.</p>
           <a class="textlink handout" href="AokanaLab-services.pdf" download>Download service overview (PDF) <svg><use href="#arrow"/></svg></a>
         </div>
         <form id="request">

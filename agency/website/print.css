@@ -3,7 +3,7 @@
 body {font-size:11pt}
 .wrap {width:88%}
 .head {height:74px}
-nav,.head .btn,#menu,.actions,#demo>div:not(.print-only),#about,#contact,footer,.textlink {display:none}
+#portfolio,nav,.head .btn,#menu,.actions,#demo>div:not(.print-only),#about,#contact,footer,.textlink {display:none}
 .print-only {display:block}
 .intro {padding-block:40px}
 h1 {font-size:37pt;margin:19px 0}
@@ -14,7 +14,7 @@ h1 {font-size:37pt;margin:19px 0}
 .services a>svg:first-child {width:27px;height:27px;margin-bottom:5px}
 .services h2,li h3 {font-size:12pt}
 .services p,li p {font-size:10pt;line-height:1.5;margin-top:4px}
-.block {padding-block:26px}
+.block,#demo {padding-block:26px}
 .block h2 {font-size:25pt;margin:12px 0}
 .columns {grid-template-columns:33% 1fr;gap:5%}
 ol {display:none}
