@@ -116,7 +116,23 @@ p {color:var(--body);line-height:1.65}
 #process .textlink {margin-top:22px}
 #home .scene {mask-image:linear-gradient(to right,transparent 1%,#0001 12%,#000c 35%,#000 50%)}
 #home .services h2 {font-size:clamp(18px,1.5vw,22px)}
-#home .services a {gap:13px;align-content:start}
+#home .services a {gap:13px;align-items:center}
+#home .services svg:last-of-type {margin-top:0}
+#home #compare details {margin-top:12px}
+#home #compare summary {color:#277161}
+#home #compare summary:hover {color:#ad4015}
+@media screen {
+  #home .intro {padding-block:clamp(106px,9vw,165px)}
+  #home .actions {margin-top:40px}
+}
+@media screen and (max-width:940px) {
+  #home .intro {padding-block:75px}
+}
+@media screen and (max-width:740px) {
+  #home .intro {padding:48px 0 44px}
+  #home .actions {margin-top:26px}
+}
+@media print { .screen-copy {display:none} }
 #home .services a:hover h2 {color:#ad4015}
 @media(max-width:940px) {
   .film-title,.film-foot {display:block}
