@@ -1,10 +1,30 @@
 # 品牌官网与演示作品集
 
-[线上首页演示](https://aokanalab.com/#demo)录自[工作台](../website/desk.html)。三个[作品](https://aokanalab.com/#portfolio)均为自有样例。没有真实客户数据、商家背书、已接入 HighLevel 的承诺或业绩数字。
+**2026-12-13 行业案例**　[作品目录](https://aokanalab.com/portfolio) · [油漆工作台离线版](Owner-Desk.html) · [部分付款发票](Owner-Invoice.pdf)
+
+每次演示只讲一个行业。外联时直接分享下表中对应的案例页，短片、工作台和联系入口都围绕同一业务。首页介绍定制应用、流程自动化、系统集成和交付方式。具体行业的短片与工作台统一从[作品目录](https://aokanalab.com/portfolio)进入。不要在销售材料里继续使用旧的 51 秒合辑。
+
+| 行业 | 工作流与验收 |
+|---|---|
+| [批发烘焙](https://aokanalab.com/workflow?case=bakery) | 勾选 Harbour Café 的 12 条追加订单。36 条增加到 48 条，第三炉需提前半小时开始方能在 8 点前完成冷却。核对生产单上的分炉和每家店的分货数量。 |
+| [宠物美容](https://aokanalab.com/workflow?case=salon) | Milo 和 Pip 共用一个浴缸，错开 30 分钟后可一起离店。试选加时服务核查接走时间冲突。两位美容师确认完成后才显示一条家庭通知草稿。 |
+| [油漆承包商](https://aokanalab.com/painting?case=painting#walkthrough) | 确认客户的加项，核对报价、工单和发票。记录返工后，验收前不能开票。 |
+
+配音沿用 Fish Audio S3 Pro 的 Selene，三段独立剪辑均已试听。[油漆 15 秒](../website/videos/painting.mp4)、[烘焙 19 秒](../website/videos/bakery.mp4)、[宠物美容 15 秒](../website/videos/salon.mp4) 各有独立的横屏、竖屏和英文字幕。所有案例均为虚构，未接入真实支付、日历或消息服务。订金比例和跟进天数是基础设置，不作为定制卖点。
+
+页面下方的服务对比按自助订阅、服务商模板配置、AokanaLab 定制交付三种方式归类。用客户自己的订单核对决策、工具连接、验收和费用，具体可交付范围需在试点前确认。工作台用状态、负责人、日期和操作描述任务，讲解放在工作台外。
+
+修改官网工作台或对比区后，在仓库根目录执行 `node agency/demos/build-owner.mjs` 更新离线 HTML。截图和 PDF 需另行导出。
+
+点击 Watch a full job 观看约 46 秒的可接管演示。Sam 的示例从 2,500 加元开始，确认加项后为 2,800 加元。订金 560 加元，尾款 2,240 加元。也可直接选择 Jo 的停滞报价、Kai 的改期或 Nora 的逾期款。发票附件另用了 2,900 加元的自定义报价来测试部分付款。所有数据均为虚构，未连接真实业务系统。
+
+下一轮向商家演示时，请对方拿最近一笔匿名订单对照每一步，指出在哪里重复录入、谁决定报价、谁核对到账，以及已有系统能否完成这些工作。优先验证一个真实交接点，再决定试点范围。
+
+三个[作品](https://aokanalab.com/portfolio)均为自有样例。没有真实客户数据、商家背书、已接入 HighLevel 的承诺或业绩数字。
 
 [返回项目首页](../README.md) · [建设任务](../启动清单.md) · [单页服务介绍](../website/AokanaLab-services.pdf)
 
-## 录屏和演示入口
+## 早期回电录屏与表单入口
 
 | 场景 | 入口 | 可以展示的操作 |
 |---|---|---|

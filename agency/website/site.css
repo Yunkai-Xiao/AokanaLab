@@ -18,7 +18,7 @@ header {background:var(--paper);position:relative;z-index:5;border-bottom:1px so
 .head,nav,.logo,.btn,.actions,.textlink,.row,footer,.address,.eyebrow {display:flex;align-items:center}
 .head {height:84px;justify-content:space-between}
 .logo {gap:10px;letter-spacing:-1.3px;font-size:26px;font-weight:700}
-nav {gap:clamp(24px,3vw,52px)}
+nav {gap:clamp(18px,2.3vw,42px)}
 nav a,.head .btn,footer {font-size:15px;font-weight:600}
 nav a:hover,footer button:hover,footer a:hover,.textlink:hover {color:#ad4015}
 #menu {display:none}
@@ -65,19 +65,39 @@ p {color:var(--body);line-height:1.65}
 .film-title,.film-foot {display:flex;justify-content:space-between;align-items:baseline;gap:22px}
 .film-title a {flex:none}
 #demo .film-title h2 {font-size:clamp(37px,4vw,58px)}
-.cinema {position:relative;isolation:isolate;overflow:hidden;border-radius:9px;background:#103934;aspect-ratio:16/9;box-shadow:0 9px 30px #123f3715}
-video {width:100%;display:block;height:100%}
-video::cue {font:1em "Segoe UI",sans-serif;background:#0d252af2;color:white}
-#play:not([hidden]) {position:absolute;inset:0;width:100%;text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding-left:7%;background:#103934 url(videos/poster.webp) center/cover;color:#fff9eb}
-.cover-title {font:clamp(34px,6.2vw,90px)/.98 Georgia,serif;letter-spacing:-.055em}
-.watch {display:flex;align-items:center;gap:14px;margin-top:5%;font-size:clamp(14px,1.45vw,20px);font-weight:600}
-.watch svg {border-radius:50%;background:#ff7e43;color:#113a33;fill:currentColor;stroke:none;width:clamp(40px,5vw,70px);height:auto;padding:4.5%;transition:transform .2s}
-#play:hover svg {transform:scale(1.08)}
-#play:focus-visible {outline-offset:-5px}
+.more{display:flex;gap:12px 26px;flex-wrap:wrap;font-size:15px;margin-top:42px;border-top:1px solid var(--line);padding-top:22px}
+.more a{font-weight:600;text-decoration:underline;text-underline-offset:5px}
+.more a:hover{color:#ad4015}
 .film-foot {margin-top:16px;align-items:start;font-size:14px}
 .film-foot details {padding:0;border:0;max-width:420px}
 .film-foot summary {font-size:15px;letter-spacing:0;justify-content:end;align-items:center;gap:8px}
-#portfolio h2 {margin-bottom:16px}
+#compare h2,#portfolio h2 {margin-bottom:16px}
+.compare-intro {font-size:18px;max-width:770px}
+#compare table {margin-top:36px;width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;line-height:1.48}
+#compare td,#compare th {padding:18px clamp(12px,1.5vw,22px);vertical-align:top;border-bottom:1px solid var(--line)}
+#compare tr>*:first-child {width:17%;padding-left:0}
+#compare tr>*:last-child {width:31%}
+#compare tr>*:last-child {background:#e7f0e7}
+#compare thead th {vertical-align:bottom;font-size:19px;font-weight:650}
+#compare thead th:last-child {background:var(--ink);color:white;border-radius:8px 8px 0 0}
+#compare small {font-size:14px;font-weight:400}
+#compare td {color:var(--body)}
+.compare-example {display:flex;align-items:center;justify-content:space-between;gap:28px;margin-top:36px}
+.compare-example p {margin-top:8px;max-width:775px}
+.compare-example .btn {flex:none}
+@media(max-width:860px) {
+  .compare-intro {font-size:16px}
+  #compare table,#compare tbody,#compare tr,#compare td,#compare th {display:block}
+  #compare thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  #compare tr>*:last-child {width:100%}
+  #compare tr>*:first-child {width:100%;font-size:20px;padding:18px 0 8px;border:0}
+  #compare td {border:0;padding:12px 14px;font-size:15px}
+  #compare tr td:nth-child(2) {background:#f2f1ea}
+  #compare td:before {display:block;font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px;content:"Self-service"}
+  #compare td:nth-child(3):before {content:"Template setup"}
+  #compare td:last-child:before {content:"AokanaLab · Custom workflow"}
+  .compare-example {display:grid;gap:18px;justify-items:start}
+}
 #portfolio>p {font-size:18px}
 .projects {display:grid;grid-template-columns:repeat(3,1fr);gap:2.4%;margin-top:40px}
 .projects a {display:flex;flex-direction:column;align-items:flex-start}
@@ -86,14 +106,34 @@ video::cue {font:1em "Segoe UI",sans-serif;background:#0d252af2;color:white}
 .projects .textlink {margin-top:auto}
 .projects a:hover .textlink {color:#ad4015}
 .preview {overflow:hidden;width:100%;aspect-ratio:1.36;position:relative;border-radius:6px}
-.preview img {position:absolute;left:9%;top:15%;width:147%;box-shadow:0 10px 30px #153b3850;transition:transform .3s;border-radius:5px}
-.dispatch {background:#d0e0da}
-.log {background:#f1d2ac}
-.log img {width:101%;left:8%;top:15%}
-.rfq {background:#c8d7e2}
-.rfq img {width:92%;left:4%;top:16%}
-.projects a:hover img {transform:translateY(-5px)}
-#process {border-top:1px solid var(--line)}
+.preview img {position:absolute;left:5%;top:50%;width:90%;transform:translateY(-50%);box-shadow:0 7px 17px #153b3820;transition:transform .3s;border-radius:5px}
+.bread {background:#f4d8b8}
+.grooming {background:#d6def4}
+.painting {background:#c8e4db}
+.projects a:hover img {transform:translateY(calc(-50% - 4px))}
+#process {background:#edf1e9}
+#process .direct {max-width:410px;font-size:18px}
+#process .textlink {margin-top:22px}
+#home .scene {mask-image:linear-gradient(to right,transparent 1%,#0001 12%,#000c 35%,#000 50%)}
+#home .services h2 {font-size:clamp(18px,1.5vw,22px)}
+#home .services a {gap:13px;align-items:center}
+#home .services svg:last-of-type {margin-top:0}
+#home #compare details {margin-top:12px}
+#home #compare summary {color:#277161}
+#home #compare summary:hover {color:#ad4015}
+@media screen {
+  #home .intro {padding-block:clamp(106px,9vw,165px)}
+  #home .actions {margin-top:40px}
+}
+@media screen and (max-width:940px) {
+  #home .intro {padding-block:75px}
+}
+@media screen and (max-width:740px) {
+  #home .intro {padding:48px 0 44px}
+  #home .actions {margin-top:26px}
+}
+@media print { .screen-copy {display:none} }
+#home .services a:hover h2 {color:#ad4015}
 @media(max-width:940px) {
   .film-title,.film-foot {display:block}
   .film-title a {margin-bottom:24px}
@@ -102,18 +142,13 @@ video::cue {font:1em "Segoe UI",sans-serif;background:#0d252af2;color:white}
   .film-foot summary {justify-content:start}
 }
 @media(max-width:740px) {
-  .cover-title {font-size:7.3vw}
-  .watch {font-size:12px;gap:6px}
-  .watch svg {width:31px}
-  #play:not([hidden]) {padding-left:5%}
+  .more {font-size:13px;gap:10px 14px}
   .projects {grid-template-columns:1fr;gap:48px}
   .projects h3 {margin-top:18px}
   .projects p {margin-bottom:10px}
-  .preview {aspect-ratio:1.65}
+  .preview {aspect-ratio:1.4}
 }
-@media(max-width:600px) {
-  .cinema:has(#play[hidden]) {aspect-ratio:4/5}
-}
+
 .columns {display:grid;grid-template-columns:42% 1fr;gap:9%}
 ol {padding:0;list-style:none;counter-reset:steps}
 li {counter-increment:steps;padding:0 0 24px 54px;position:relative}
@@ -169,6 +204,7 @@ dialog p {margin-top:15px}
   .columns {gap:5%;grid-template-columns:41% 1fr}
 }
 @media (max-width:740px){
+  #home .scene {mask-image:linear-gradient(transparent,#000 26%)}
   .hero {display:flex;flex-direction:column}
   .scene {position:static;order:2;width:100%;height:auto;margin-top:-42px;mask-image:linear-gradient(transparent,#000 21%)}
   .intro {padding:48px 0 30px}

@@ -3,7 +3,7 @@
 body {font-size:11pt}
 .wrap {width:88%}
 .head {height:74px}
-#portfolio,nav,.head .btn,#menu,.actions,#demo>div:not(.print-only),#about,#contact,footer,.textlink {display:none}
+#portfolio,#compare,#walkthrough,nav,.head .btn,#menu,.actions,#demo>div:not(.print-only),#about,#contact,footer,.textlink {display:none}
 .print-only {display:block}
 .intro {padding-block:40px}
 h1 {font-size:37pt;margin:19px 0}
@@ -17,9 +17,15 @@ h1 {font-size:37pt;margin:19px 0}
 .block,#demo {padding-block:26px}
 .block h2 {font-size:25pt;margin:12px 0}
 .columns {grid-template-columns:33% 1fr;gap:5%}
-ol {display:none}
-#process h3 {font-size:12pt;margin-bottom:4px}
-#process p {font-size:10.5pt;line-height:1.5}
-#process p+h3 {margin-top:14px}
+body#home .services h2 {font-size:12pt}
+#process h3 {font-size:12pt}
+#process li {padding:0 0 14px 36px}
+#process li:before {font-size:14pt}
+#process p,#process .direct {font-size:10.5pt;line-height:1.45;margin-top:4px}
+#process .textlink {display:inline-flex;font-size:10pt;margin-top:14px}
+#home #process {padding-block:43px}
 body>.print-only {position:fixed;bottom:0;width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:white;padding:24px 6%;font-size:12pt}
 body>.print-only a {text-decoration:underline}
+body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-act {display:none}
+#job-paper[open] {position:static;margin:36px auto;max-height:none;overflow:visible}
+#job-paper[open]::backdrop {background:white}

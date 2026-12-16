@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="AokanaLab sets up quote follow-ups, missed-call tracking and appointment reminders for service businesses in Vancouver, BC. Watch a quote request reach the office and try our tools.">
-  <title>AokanaLab — Customer follow-up for Vancouver service businesses</title>
+  <title>AokanaLab — Custom software agency in Vancouver, BC</title>
+  <meta name="description" content="AokanaLab builds custom business software, automates repetitive work and connects existing tools for small businesses in Vancouver. Talk directly with the developer.">
   <link rel="canonical" href="https://aokanalab.com/">
-  <meta property="og:title" content="AokanaLab · Customer follow-up for Vancouver service businesses">
-  <meta property="og:description" content="Try a painting estimate, a missed plumbing call or a grooming appointment. See what your team would do next.">
+  <meta property="og:title" content="AokanaLab · Custom software agency in Vancouver">
+  <meta property="og:description" content="Custom applications, workflow automation and integrations for the way your team works.">
   <meta property="og:url" content="https://aokanalab.com/">
-  <meta property="og:image" content="https://aokanalab.com/vancouver.png">
+  <meta property="og:image" content="https://aokanalab.com/vancouver-street.webp">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="site.css">
   <link rel="stylesheet" href="print.css" media="print">
@@ -20,15 +20,15 @@
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
     <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
-    <symbol id="quote" viewBox="0 0 32 32"><path d="M20 27H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4m9 0h3a2 2 0 0 1 2 2v8M10 13h10m-10 5h5"/><rect x="11" y="2" width="9" height="6" rx="2"/><path class="accent" d="m18 23 4 4 8-9"/></symbol>
-    <symbol id="phone" viewBox="0 0 32 32"><path d="M5 4h5l3 8-4 3a23 23 0 0 0 8 8l3-4 8 3v5c0 2-1 3-4 3C14 29 3 18 2 8c0-3 1-4 3-4Z"/><path class="accent" d="M18 3a11 11 0 0 1 11 11M18 9a5 5 0 0 1 5 5"/></symbol>
-    <symbol id="date" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="23" rx="3"/><path d="M3 13h26M10 3v6m12-6v6"/><path class="accent" d="m11 21 3 3 7-7"/></symbol>
+    <symbol id="app" viewBox="0 0 32 32"><rect x="3" y="4" width="26" height="24" rx="3"/><path d="M3 11h26M12 11v17"/><path class="accent" d="M17 17h7m-7 5h4M8 7.5h1"/></symbol>
+    <symbol id="flow" viewBox="0 0 32 32"><path d="M13 7h9a4 4 0 0 1 4 4v4m-4-4 4 4 4-4M19 25h-9a4 4 0 0 1-4-4v-4m-4 4 4-4 4 4"/><rect x="2" y="3" width="8" height="8" rx="2"/><circle class="accent" cx="26" cy="25" r="4"/></symbol>
+    <symbol id="connect" viewBox="0 0 32 32"><path d="M11 14l8-8a6 6 0 1 1 8 9l-4 4M21 18l-8 8a6 6 0 1 1-8-9l4-4"/><path class="accent" d="M11 21l10-10"/></symbol>
   </svg>
   <header>
     <div class="wrap head">
       <a href="#home" class="logo"><img src="mark.svg" width="44" height="36" alt="">AokanaLab</a>
       <nav id="nav" aria-label="Main">
-        <a href="#services">Services</a><a href="#demo">Watch</a><a href="#portfolio">Portfolio</a><a href="#process">How it works</a><a href="#about">About</a>
+        <a href="#services">Services</a><a href="portfolio.html">Portfolio</a><a href="#process">Process</a><a href="#compare">Compare</a><a href="#about">About</a>
       </nav>
       <a class="btn dark" href="#contact">Get in touch <svg><use href="#out"/></svg></a>
       <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button>
@@ -36,96 +36,62 @@
   </header>
   <main>
     <section class="hero">
-      <img class="scene" src="vancouver.png" fetchpriority="high" alt="A tradesperson arriving at a Vancouver home overlooking the city and North Shore mountains.">
+      <img class="scene" src="vancouver-street.webp" fetchpriority="high" width="1536" height="1024" alt="Illustrated neighbourhood shops overlooking the Vancouver skyline and North Shore mountains.">
       <div class="wrap intro">
-        <div class="eyebrow"><svg><use href="#pin"/></svg> Serving Vancouver, BC</div>
-        <h1>Know who to<br><em>call back next.</em></h1>
-        <p>We set up reminders for quotes, missed calls and appointments. Your team sees who needs a reply, who’s handling it and when it’s due.</p>
-        <div class="actions"><a class="btn orange" href="#demo">Watch a job come in <svg><use href="#arrow"/></svg></a>
-        <a href="#contact" class="textlink">Request a 15-min call <svg><use href="#out"/></svg></a></div>
+        <div class="eyebrow"><svg><use href="#pin"/></svg> <span class="print-only">Software agency · </span>Vancouver, BC</div>
+        <h1>Custom software<br><em>built around you.</em></h1>
+        <p class="print-only">We build tools for small businesses, connect the systems you already use and automate the work your team repeats every day.</p>
+        <div class="actions"><a class="btn orange" href="portfolio.html">View portfolio <svg><use href="#arrow"/></svg></a></div>
       </div>
     </section>
-    <section class="wrap services" id="services" aria-label="Services">
-      <a href="desk.html?demo=quote" data-service="quote"><svg><use href="#quote"/></svg><div><h2>Quote follow-up</h2><p>Route each new request to the right person for a call.</p></div><svg><use href="#out"/></svg></a>
-      <a href="desk.html?demo=call" data-service="call"><svg><use href="#phone"/></svg><div><h2>Missed calls</h2><p>Give each callback an owner and a clear deadline.</p></div><svg><use href="#out"/></svg></a>
-      <a href="desk.html?demo=booking" data-service="booking"><svg><use href="#date"/></svg><div><h2>Appointment reminders</h2><p>Pause reminders when a customer needs to reschedule.</p></div><svg><use href="#out"/></svg></a>
+    <section class="wrap services" id="services" aria-label="What we build">
+      <a href="#contact" data-topic="apps"><svg><use href="#app"/></svg><div><h2>Custom applications</h2><p class="print-only">Give staff one place to see requests, assign work and track what’s due.</p></div><svg><use href="#arrow"/></svg></a>
+      <a href="#contact" data-topic="automation"><svg><use href="#flow"/></svg><div><h2>Workflow automation</h2><p class="print-only">Route approvals, send reminders and flag exceptions for a person to review.</p></div><svg><use href="#arrow"/></svg></a>
+      <a href="#contact" data-topic="integration"><svg><use href="#connect"/></svg><div><h2>System integrations</h2><p class="print-only">Keep customer records, calendars and invoices in sync across compatible tools.</p></div><svg><use href="#arrow"/></svg></a>
     </section>
-    <section id="demo" class="block">
-      <div class="print-only wrap">
-        <div class="eyebrow">Example · A residential painter</div>
-        <h2>Who calls back about a new quote?</h2>
-        <p>Sam requests an estimate for a living room and hallway. The request lands on Maya’s list with a callback due at 2 pm. Once she logs the call, the reminder clears. The estimate stays open for pricing.</p>
-      </div>
-      <div class="wrap">
-        <div class="eyebrow">Walkthrough · Vancouver painting company</div>
-        <div class="film-title">
-          <h2>From quote request to callback.</h2>
-          <a href="desk.html?demo=quote" class="textlink">Try the workflow <svg><use href="#out"/></svg></a>
+    <section id="process" class="block">
+      <div class="wrap columns">
+        <div>
+          <div class="eyebrow">How we work</div>
+          <h2>From a first call<br>to a working tool.</h2>
+          <p class="direct print-only">Work directly with Yunkai, the developer who will design, build and test your software with your team.</p>
+          <a class="textlink" href="portfolio.html">Explore interactive examples <svg><use href="#arrow"/></svg></a>
         </div>
-        <div class="cinema">
-          <video id="film" playsinline controls preload="none" poster="videos/poster.webp" aria-label="Watch Sam’s painting request reach Maya’s callback list">
-            <source src="videos/portrait.mp4" type="video/mp4" media="(max-width: 600px)">
-            <source src="videos/quote.mp4" type="video/mp4">
-            <track kind="captions" srclang="en" label="English" src="videos/quote.vtt" default>
-          </video>
-          <button id="play" aria-label="Play the painting walkthrough">
-            <span class="cover-title">Who calls<br>Sam back?</span>
-            <span class="watch"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></svg>Watch the workflow</span>
-          </button>
-        </div>
-        <div class="film-foot">
-          <p>Fictional job, recorded in our service desk. No customer messages are sent.</p>
-          <details><summary>Read the steps</summary>
-            <p>Sam asks for a painting quote in Mount Pleasant. The desk adds both rooms to the quote list and assigns Maya a callback by 2 pm. Once Maya logs the call, the reminder clears. The quote still needs pricing.</p>
-          </details>
-        </div>
+        <ol>
+          <li><h3>Map one process</h3><p class="screen-copy">Show us where work slows down on a free 15-minute call.</p><p class="print-only">On a free 15-minute call, show us where work gets delayed or entered twice. We’ll check what your current tools can already do.</p></li>
+          <li><h3>Review a prototype and a quote</h3><p class="screen-copy">Try the key screens and review a quote in CAD before we build.</p><p class="print-only">See how the proposed screens handle a typical request and an exception. Agree on scope, costs in CAD and what needs to work before launch.</p></li>
+          <li><h3>Test with staff and launch</h3><p class="screen-copy">Your team tests the workflow and gets training and a written guide.</p><p class="print-only">We build the software, check the agreed connections and test with sample data. Your team gets training, a written guide and a plan for support.</p></li>
+        </ol>
       </div>
     </section>
-    <section id="portfolio" class="wrap block">
-      <div class="eyebrow">Portfolio</div>
-      <h2>Tools you can put to work.</h2>
-      <p>Three in-house projects. Explore each one with sample data.</p>
-      <div class="projects">
-        <a href="desk.html?demo=quote">
-          <div class="preview dispatch"><img src="desk.webp" loading="lazy" alt="Service desk with a new painting request assigned to Maya"></div>
-          <h3>Service desk</h3>
-          <p>Log a quote request, a missed call or a booking change. Check off tasks and export the updated list.</p>
-          <span class="textlink">Open the desk <svg><use href="#out"/></svg></span>
-        </a>
-        <a href="AokanaLab-Quote-Log.xlsx" download>
-          <div class="preview log"><img src="log.webp" loading="lazy" alt="Excel quote tracker flagging an overdue follow-up"></div>
-          <h3>Painting quote tracker</h3>
-          <p>See overdue estimates in Excel. Try the worked example, then use the blank sheet for your own jobs.</p>
-          <span class="textlink">Download Excel workbook <svg><use href="#arrow"/></svg></span>
-        </a>
-        <a href="https://rfq.aokanalab.com/demo/" target="_blank" rel="noopener">
-          <div class="preview rfq"><img src="intake.webp" loading="lazy" alt="Estimator intake desk highlighting a dimension conflict"></div>
-          <h3>Estimator intake desk</h3>
-          <p>Choose “Try a sample” to compare a buyer’s parts list with the drawings and catch conflicting dimensions before pricing.</p>
-          <span class="textlink">Inspect a sample order <svg><use href="#out"/></svg></span>
-        </a>
-      </div>
-    </section>
-    <section class="wrap block columns" id="process">
-      <div><div class="eyebrow">How it works</div><h2>Start with one<br>routine task.</h2><a class="textlink" href="#contact">Talk through your workflow <svg><use href="#arrow"/></svg></a></div>
-      <div class="print-only"><h3>One workflow, tested with your team</h3><p>Walk us through one anonymized enquiry. We’ll check the tools you use, agree on costs and test with sample data before going live.</p>
-      <h3>A simple way to measure progress</h3><p>Compare how many quotes still need follow-up at the end of each week. We’ll review the results together.</p></div>
-      <ol>
-        <li><h3>Free 15-minute call with Yunkai</h3><p>Describe one recent job without naming the customer. We’ll check if the tools you already pay for can handle the follow-up. No logins or customer lists needed.</p></li>
-        <li><h3>See the plan and cost first</h3><p>For a painting team, a 30-day pilot could include a quote tracker, staff training and a review. We agree on a fee in Canadian dollars before starting. Any extra software or messaging costs are listed separately.</p></li>
-        <li><h3>Keep the tracker and check the results</h3><p>Compare the number of overdue quotes with the previous 30 days. You keep the spreadsheet and instructions. Continuing with automation is your decision.</p></li>
-      </ol>
+    <section id="compare" class="wrap block">
+      <h2>When is a custom build worth it?</h2>
+      <p class="compare-intro">If your team still copies orders between systems or chases approvals by email, a custom workflow could help.</p>
+      <details>
+        <summary>Compare off-the-shelf, template and custom options</summary>
+      <table aria-label="Three ways to set up business software">
+        <thead><tr><th scope="col">What to compare</th><th scope="col">Self-service<br><small>Off-the-shelf software</small></th><th scope="col">Template setup<br><small>Prebuilt by a provider</small></th><th scope="col">AokanaLab<br><small>Built around your workflow</small></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Starting point</th><td>Your team chooses a product and sets up the job stages.</td><td>The provider adapts a standard workflow for your industry.</td><td>We walk through a recent job with your staff and map each decision and handoff.</td></tr>
+          <tr><th scope="row">Business rules</th><td>Your team sets up the roles, approvals and reminders the product supports.</td><td>The provider configures the rules included in the package. Ask how exceptions are handled.</td><td>We build the rules you agree on, including who can approve an exception and what happens next.</td></tr>
+          <tr><th scope="row">Existing tools</th><td>Your team connects the calendar, invoicing and payment tools.</td><td>The provider sets up the connections listed in the package.</td><td>We check compatibility, test the agreed connections and flag any manual steps before launch.</td></tr>
+          <tr><th scope="row">Testing and handover</th><td>Your team tests the setup and trains staff using vendor resources.</td><td>Check which tests, training and support come with the package.</td><td>We test a full job and exceptions with staff, then provide training and a handover guide.</td></tr>
+          <tr><th scope="row">Time and cost</th><td>Allow for the subscription and staff time to configure and maintain it.</td><td>Compare the setup fee, recurring fees and rates for changes outside the package.</td><td>We scope the work first and quote the build, third-party fees and optional support separately in CAD.</td></tr>
+        </tbody>
+      </table>
+      </details>
     </section>
     <section class="wrap block columns" id="about">
-      <div><div class="eyebrow">About AokanaLab</div><h2>Hi, I’m Yunkai.</h2>
-        <p>I’m Yunkai Xiao, the developer behind AokanaLab. I’ll take your first call, set up the workflow and walk your team through it. Your staff decide what to quote, what to say and when to contact a customer.</p>
+      <div><div class="eyebrow">About AokanaLab</div><h2>Hi, I’m Yunkai Xiao.</h2>
+        <p>I build software for small businesses in Vancouver. You’ll work directly with me from the first call through launch.</p>
         <a class="textlink" href="https://blog.aokanalab.com/about/">About my work <svg><use href="#out"/></svg></a>
         <a class="textlink" href="https://www.linkedin.com/in/yunkai-xiao/" target="_blank" rel="noopener">LinkedIn <svg><use href="#out"/></svg></a>
         <a class="textlink" href="https://github.com/Yunkai-Xiao" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a>
       </div>
       <div class="faq">
-        <details><summary>Can I keep my phone number and calendar?</summary><p>We check your phone provider, booking software and calendar first. If a direct connection isn’t available, we can start with internal reminders and leave your booking system in place.</p></details>
-        <details><summary>What am I paying for?</summary><p>We design, configure and test the workflow with your team. We can use HighLevel or your existing tools. We quote setup, monthly support and usage costs separately before you commit.</p></details>
+        <details><summary>Can we keep our current software?</summary><p>We review the tools your team relies on and test what they can share. If a connection isn’t available, we’ll explain which steps would still be manual before you commit.</p></details>
+        <details><summary>Do I need a new software subscription?</summary><p>We check your existing tools first. A project might use your current calendar, a platform such as HighLevel or a custom application. We explain any required licences and usage fees before you commit.</p></details>
+        <details><summary>Who owns the software?</summary><p>Before work starts, we agree in writing on source code, account access, data exports and handover. Third-party platforms have their own licences.</p></details>
         <details><summary>Can a person take over?</summary><p>Yes. We agree on who handles replies and exceptions, test how to pause reminders and give your team a manual fallback.</p></details>
         <details><summary>Who helps if something breaks?</summary><p>Contact Yunkai using the support details agreed for your pilot. Your team keeps a manual task list and can pause the workflow while we check it. We agree on support hours before launch.</p></details>
         <details><summary>What happens to my customer data?</summary><p>We start with fictional data. Before a pilot we agree on access, storage, exports and deletion, including what to do if you stop the service. Please leave customer details out of your initial email.</p></details>
@@ -133,16 +99,16 @@
     </section>
     <section class="block" id="contact">
       <div class="wrap columns">
-        <div><div class="eyebrow">Get in touch</div><h2>Talk to Yunkai<br>for 15 minutes.</h2><p>Send me one question about your follow-up process. I’ll reply by email to arrange a free call, on Vancouver time.</p>
+        <div><div class="eyebrow">Get in touch</div><h2>Talk to Yunkai<br>for 15 minutes.</h2><p>I’ll email you to arrange a free call.</p>
           <a class="textlink handout" href="AokanaLab-services.pdf" download>Download service overview (PDF) <svg><use href="#arrow"/></svg></a>
         </div>
         <form id="request">
           <label for="topic">What would you like to discuss?</label>
-          <select id="topic"><option>Quote follow-up</option><option>Missed calls</option><option>Appointment reminders</option><option>Something else</option></select>
+          <select id="topic"><option value="general">Improving a business process</option><option value="apps">Custom applications</option><option value="automation">Workflow automation</option><option value="integration">System integrations</option><option value="other">Something else</option></select>
           <label for="time">When works for you? <span>(optional)</span></label>
           <input id="time" placeholder="e.g. Tuesday after 2 pm, Pacific time" maxlength="90">
           <button type="submit" class="btn orange">Open email draft <svg><use href="#out"/></svg></button>
-          <p class="note">Send the draft in your email app to request a call. No time is reserved yet.</p>
+          <p class="note">Send the draft to request a call. No time is reserved yet.</p>
           <p class="address"><a href="mailto:hello@aokanalab.com">hello@aokanalab.com</a> <button type="button" id="copy">Copy address</button></p>
           <output id="feedback"></output>
         </form>
@@ -151,6 +117,6 @@
   </main>
   <div class="print-only"><strong>Request a 15-minute call with Yunkai Xiao</strong><a href="mailto:hello@aokanalab.com">hello@aokanalab.com</a></div>
   <footer class="wrap"><a class="logo" href="#home"><img src="mark.svg" alt="" width="34" height="28">AokanaLab</a><a href="#about">FAQ</a><button id="privacy">Privacy</button><a href="#home">Back to top ↑</a></footer>
-  <dialog aria-labelledby="policy"><form method="dialog"><button aria-label="Close">×</button></form><h3 id="policy">Privacy on this site</h3><p>These demos use fictional details. The contact form builds a draft on your device. Nothing is sent to us until you send the email yourself.</p><p>We use the information you email to respond to your enquiry. For questions or to ask us to delete your enquiry, contact hello@aokanalab.com.</p></dialog>
+  <dialog aria-labelledby="policy"><form method="dialog"><button aria-label="Close">×</button></form><h3 id="policy">Privacy on this site</h3><p>Our portfolio examples use fictional details. The contact form builds a draft on your device. Nothing is sent to us until you send the email yourself.</p><p>We use the information you email to respond to your enquiry. For questions or to ask us to delete your enquiry, contact hello@aokanalab.com.</p></dialog>
 </body>
 </html>

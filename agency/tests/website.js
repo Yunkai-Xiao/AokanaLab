@@ -8,13 +8,21 @@ async page => {
     await page.setViewportSize({ width, height: 900 });
     if (await page.locator('#menu').isVisible()) {
       await page.locator('#menu').click();
-      await page.locator('nav a[href="#demo"]').click();
+      await page.locator('nav a[href="#services"]').click();
       if (await page.locator('#nav').isVisible()) throw Error('Menu did not close');
     }
     const url = new URL('/',page.url()).href;
+    if (await page.locator('.intro p:visible, .services p:visible, #compare table:visible').count()) throw Error('Expanded copy on initial load');
+    await page.locator('#compare summary').click();
+    if (!await page.locator('#compare table').isVisible()) throw Error('Comparison did not open');
+    await page.locator('#compare summary').click();
+    if (await page.locator('#compare table').isVisible()) throw Error('Comparison did not close');
     await page.evaluate(() => {
       if (document.documentElement.scrollWidth > innerWidth) throw Error('Home overflow');
-      if (document.querySelectorAll('.projects a').length !== 3) throw Error('Portfolio missing');
+      if (document.querySelector('video,#owner,#demo,.projects') || /painting|grooming|bakery/i.test(document.body.innerText)) throw Error('Industry content on agency homepage');
+      const rows = document.querySelectorAll('#compare tbody tr');
+      if (rows.length !== 5 || [...rows].some(row => row.cells.length !== 4)) throw Error('Service comparison missing');
+      if (!document.querySelector('nav a[href="portfolio.html"]')) throw Error('Portfolio missing');
       for (const el of document.querySelectorAll('details')) {
         el.open = true;
         if (document.documentElement.scrollWidth > innerWidth) throw Error('Details overflow');
@@ -24,14 +32,22 @@ async page => {
       if (!document.querySelector('dialog').open) throw Error('Privacy dialog did not open');
       document.querySelector('dialog').close();
       const time = 'Tuesday 2pm & Wednesday 3pm #1';
-      const draft = new URL(callRequestUrl('Missed calls', time));
+      const draft = new URL(callRequestUrl('System integrations', time));
       if (draft.protocol !== 'mailto:' || draft.pathname !== 'hello@aokanalab.com' ||
-          !draft.searchParams.get('body').includes(time) || !draft.searchParams.get('subject').includes('missed calls')) {
+          !draft.searchParams.get('body').includes(time) || !draft.searchParams.get('subject').includes('system integrations')) {
         throw Error('Incorrect email draft');
       }
     });
+    for (const value of ['apps','automation','integration']) {
+      await page.locator('[data-topic="'+value+'"]').click();
+      if(await page.inputValue('#topic')!==value)throw Error('Wrong topic');
+    }
+    await page.click('.actions a[href="portfolio.html"]');
+    if(await page.locator('.projects a').count()!==3) throw Error('Portfolio links missing');
+    await page.locator('.projects a').first().click();
     for (const key of ['quote','call','booking']) {
-      await page.locator('[data-service="'+key+'"]').click();
+      if(key==='quote')await page.locator('[data-service="quote"]').click();
+      else await page.goto(url+'desk.html?demo='+key);
       await page.locator('#work').selectOption({index:1});
       await page.locator('#area').selectOption({index:2});
       const work = await page.inputValue('#work');
@@ -66,6 +82,10 @@ async page => {
   for (const key of ['call','booking']) {
     await page.goto(new URL('/?demo=' + key + '#demo',page.url()).href);
     await page.locator('nav a[aria-current][href="?demo='+key+'"]').waitFor();
+  }
+  for(const [path,selector] of [['/?case=painting#owner','#owner[data-stage="question"]'],['/?case=invoice#owner','#owner[data-stage="overdue"]'],['/#portfolio','.projects'],['/#walkthrough','#film']]){
+    await page.goto(new URL(path,page.url()).href);
+    await page.waitForSelector(selector);
   }
   await page.goto(new URL('/?demo=quote#demo',page.url()).href);
   await page.locator('#play').click();
