@@ -1,0 +1,69 @@
+/* The agency site and the working examples have separate navigation. */
+body.work-app {
+  --ink:#192b3a;--grey:#586777;--line:#dce2e7;--base:#f8fafb;--accent:#116b60;--soft:#fff5df;
+  --shell:#152b39;--green:#116b60;
+  color:var(--ink);background:#f4f6f8;min-height:100vh;margin:0;
+  font:14px/1.48 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums
+}
+.work-app .app-width {width:min(1180px,92%);margin:0 auto}
+.work-app .app-head {background:var(--shell);color:white;width:100%;border:0;padding:0;height:auto;display:block}
+.app-head .app-width,.app-brand,.app-meta,.app-meta a,.app-tabs,.tools,.work-title,.work-foot,.tool {display:flex;align-items:center}
+.app-head .app-width {min-height:62px;gap:clamp(20px,4vw,56px)}
+.app-brand {gap:10px;font-size:17px;font-weight:650;letter-spacing:-.45px;white-space:nowrap}
+.app-brand i {display:grid;place-items:center;background:#2a514f;color:#d3f6dd;border:1px solid #48726d;border-radius:8px;width:32px;height:32px}
+.app-brand svg,.app-meta svg,.tool svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
+.app-brand svg{width:22px;height:22px}
+.app-meta {margin-left:auto;gap:22px;font-size:13px}
+.app-meta span{display:flex;gap:7px;align-items:center;color:#c6d3de}
+.app-meta span:before{content:"";border:1px solid #bed1df;width:6px;height:6px;border-radius:50%}
+.app-meta a{gap:6px;color:white;font-weight:550}
+.app-meta a:hover,.work-foot a:hover,.context a:hover{text-decoration:underline;text-underline-offset:3px}
+.app-head .app-tabs{align-self:stretch;position:static;padding:0;gap:26px;display:flex;background:none;box-shadow:none}
+.app-head .app-tabs a {display:flex;height:100%;align-items:center;padding:2px 1px 0;font:550 14px/1.2 "Segoe UI",Arial,sans-serif;color:#c5d4de;border-bottom:3px solid transparent;text-decoration:none}
+.app-head .app-tabs a:hover,.app-head .app-tabs a[aria-current]{color:white;border-color:#89d3c7}
+.work-title{justify-content:space-between;gap:16px;padding:27px 0 21px}
+.work-title h1{font:650 27px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.8px;margin:0;color:var(--ink)}
+.work-title h1+span{display:block;margin-top:4px;color:var(--grey);font-size:14px}
+.tools{gap:8px}
+.tools .tool{font:600 13px/1.35 "Segoe UI",Arial,sans-serif;border:1px solid #cfd8df;background:#fff;color:#314555;gap:7px;border-radius:6px;padding:8px 12px;white-space:nowrap;min-height:37px}
+.tools .tool:hover{background:#eaf1f5;border-color:#a9bbca}
+.work-app #desk,.work-app #owner,.work-app #office,.work-app #intake {background:white;border:1px solid var(--line);border-radius:9px;box-shadow:0 1px 2px #253b4d08;font:inherit;color:var(--ink)}
+.work-foot {justify-content:space-between;gap:10px;padding:17px 0;color:var(--grey);font-size:13px}
+.work-foot a,.context a {font-weight:600;color:var(--accent);flex:none}
+.work-app .context {border:0;border-top:1px solid var(--line);padding:0;color:var(--grey);font-size:14px}
+.work-app .context summary {display:flex;width:fit-content;align-items:center;gap:10px;padding:14px 0;cursor:pointer;list-style:none;font:600 14px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:0;color:#405768}
+.context summary::-webkit-details-marker{display:none}
+.work-app .context summary:after{content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:rotate(45deg);margin-top:-3px}
+.work-app .context[open] summary:after{transform:rotate(225deg);margin-top:3px}
+.work-app .context p{max-width:780px;margin:0 0 12px;line-height:1.55}
+.work-app .context h2 {font:600 16px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:0;margin:12px 0}
+.context a {display:inline-block;margin:0 24px 14px 0}
+.work-app #compare table {margin:4px 0 20px}
+.work-app main.app-width{padding-bottom:22px}
+@media(max-width:840px){
+ .app-head .app-width{flex-wrap:wrap;gap:0 18px;min-height:56px}
+ .app-brand{min-height:56px}
+ .app-head .app-tabs{order:3;width:100%;height:41px;gap:24px}
+ .work-title{padding:20px 0 16px}
+ .work-title h1{font-size:24px}
+}
+@media(max-width:600px){
+ .app-meta{font-size:13px;gap:10px}
+ .app-meta span{font-size:11px;gap:0}
+ .app-meta span:before{display:none}
+ .app-head .app-width{column-gap:6px}
+ .app-brand{font-size:16px;gap:8px}
+ .app-brand i{width:28px;height:28px}
+ .work-title h1{font-size:21px}
+ .work-title h1+span{font-size:12px}
+ .work-title{gap:10px;flex-wrap:wrap}
+ .tools{gap:6px}
+ .tools .tool{font-size:12px;padding:8px;gap:5px;min-height:36px}
+ .tools .tool svg{width:16px;height:16px}
+ .work-foot{flex-wrap:wrap;font-size:12px;gap:8px 16px}
+ .app-head .app-tabs{justify-content:space-between;gap:12px}
+ .app-head .app-tabs a{font-size:13px}
+ .work-app .app-width{width:93%}
+}
+@media(max-width:365px){.app-meta span{display:none}}
+@media print{.app-head,.work-title,.work-foot,.context{display:none!important}}

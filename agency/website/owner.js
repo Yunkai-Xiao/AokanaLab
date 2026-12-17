@@ -27,7 +27,7 @@
       name,work,place,state,total,paid,date,history:[event],id:1048-i,rate:20,days:3,deposit:Math.round(total/5)
     }));
   }
-  let jobs = initial();
+  let jobs;
   let selected = 0;
   const past = [];
   const phase = j => states[j.state][0];
@@ -57,7 +57,7 @@
     ['visit','A web enquiry becomes a callback with a named owner and deadline.'],
     ['measure','Maya reaches Sam and confirms a time to measure the rooms.'],
     ['submit','Maya approves labour and materials. No payment has come in.'],
-    ['wait','The estimate goes out. Watch the open quotes total.'],
+    ['wait','The estimate goes out. The financial summary includes the open quote.'],
     ['ask','Three days go by. A reminder prompts Maya to follow up.'],
     ['expand','Sam asks for trim. The automated follow-up pauses for Maya.'],
     ['accept','Maya sends the revised price. Only the new quote counts.'],
@@ -72,14 +72,15 @@
   function stopTour(note=idleGuide) {
     clearTimeout(timer);
     timer=null;
-    play.textContent='▶ Watch a full job';
+    play.textContent='Guided tour';
     guide.textContent=note;
     root.classList.remove('watching');
     root.querySelector('.up-next')?.classList.remove('up-next');
   }
+  document.getElementById('play')?.addEventListener('click',()=>stopTour());
   function tourStep(i) {
     if(i===tourSteps.length) {
-      stopTour('Sam paid '+cash(jobs[0].paid)+' in full. Nora’s invoice is still outstanding. Open her job to collect it.');
+      stopTour('Job #1048 paid in full · '+cash(jobs[0].paid)+' received.');
       return;
     }
     const [action,caption]=tourSteps[i];
@@ -99,39 +100,26 @@
     jobs=initial();
     selected=0;
     draw();
-    play.textContent='Ⅱ Take over';
+    play.textContent='Stop tour';
     root.classList.add('watching');
-    play.parentElement.scrollIntoView({block:'start'});
+    play.closest(".work-title").scrollIntoView({block:'start'});
     tourStep(0);
   });
-  function openChange(){
-    stopTour();
-    if(jobs[0].state!=='question') {
-      snapshot();
-      const sample=initial()[0];
+  const showChange = params.get('case')==='painting' ||
+    (!params.has('case') && !params.has('demo') && !fromDesk && !['#demo','#compare'].includes(location.hash));
+  function initScenario(){
+    jobs=initial();
+    selected=params.get('case')==='invoice'?3:0;
+    if(showChange) {
+      const sample=jobs[0];
       sample.work=scopes[1];
       sample.place=areas[0];
       sample.total=2500;
       sample.draft=['2000','500'];
       sample.history=['Site visit completed. Walls only · two coats.','Estimate sent for $2,500.','Trim requested. Follow-up paused pending review.'];
       sample.state='question';
-      jobs[0]=sample;
     }
-    selected=0;
-    draw();
   }
-  document.querySelectorAll('[data-change],[data-invoice]').forEach(link=>link.addEventListener('click',event=>{
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();
-    if(link.hasAttribute('data-invoice')){
-      stopTour();
-      selected=3;
-      draw();
-    }else openChange();
-    if(location.hash!=='#owner')location.hash='owner';
-    root.scrollIntoView({block:'start'});
-    root.querySelector('h3').focus({preventScroll:true});
-  }));
   root.addEventListener('keydown',()=>stopTour());
   root.addEventListener('focusin',e=>{
     if(e.target.matches('input,:focus-visible')) stopTour();
@@ -154,10 +142,10 @@
     function panel(heading,description,buttons,body='') {
       title=heading;info=description;actions=buttons;detail=body;
     }
-    const accept=primary('accept','Record acceptance');
+    const accept=primary('accept','Review acceptance');
     const decline=alt('decline','Mark declined');
     const paid=primary('pay','Record payment · '+cash(due));
-    const confirmJob=primary('finish','Confirm sign-off & issue invoice');
+    const confirmJob=primary('finish','Review sign-off');
     const waitLabel='Log no response · '+j.days+' days';
     switch(j.state) {
       case 'lead':
@@ -195,17 +183,17 @@
       case 'waiting':
       case 'revised':
         panel(j.state==='waiting'?'Estimate sent':'Revised estimate sent','Awaiting customer approval · Follow-up scheduled',
-          (j.state==='revised'?accept+alt('wait',waitLabel):primary('wait',waitLabel)+alt('accept','Record acceptance'))+decline,
-          line('Estimate #'+j.id,cash(j.total))+line('Deposit on approval',j.rate?j.rate+'%':'Not required')+line('Follow-up','Maya · in '+j.days+' days'));
+          (j.state==='revised'?accept+alt('wait',waitLabel):primary('wait',waitLabel)+alt('accept','Review acceptance'))+decline,
+          line('Estimate #'+j.id+(j.expanded?' · v2':''),cash(j.total))+line('Deposit on approval',j.rate?j.rate+'%':'Not required')+line('Follow-up','Maya · in '+j.days+' days'));
         break;
       case 'stale':
         panel('Estimate follow-up due', 'No response for '+j.days+' days · Assigned to Maya',
-          (j.expanded?accept:primary('ask','Log change request')+alt('accept','Record acceptance'))+decline,
+          (j.expanded?accept:primary('ask','Log change request')+alt('accept','Review acceptance'))+decline,
           line('Estimate #'+j.id,cash(j.total))+msg('Follow-up draft · Maya','Hi '+first+', any questions about the '+room+' estimate before you decide?'));
         break;
       case 'question':
         panel('Scope change requested', 'Follow-up paused pending estimate review',
-          primary('expand','Add '+(j.id===1047?'cabinet pulls':'trim')+' & resend')+alt('keep','Retain original scope')+decline,
+          primary('expand','Review revised estimate')+alt('keep','Retain original scope')+decline,
           msg(j.name+' · Reply',j.id===1047?'Can you include new pulls for the cabinets?':'Can you paint the trim as well?')+
           line('Current estimate',cash(j.total))+line('Proposed addition','+ $300')+line('Revised total',cash(j.total+300)));
         break;
@@ -264,15 +252,16 @@
     const docName=stage===6?'Receipt':stage===5?'Invoice':stage===4?'Work order':'Estimate';
     const preview=j.total && j.state!=='declined'?'<button type="button" data-act="document">View '+docName.toLowerCase()+' ↗</button>':'';
     root.dataset.stage=j.state;
+    const ledgerOpen = root.querySelector('.ledger')?.open;
     root.innerHTML=
-      '<div class="owner-bar"><b>West Pine Painting</b><span>Job management · CAD</span><button type="button" data-act="undo" '+(past.length?'':'disabled')+'>Undo</button><button type="button" data-act="reset">Reset</button><button type="button" data-act="export">Export CSV ↓</button></div>'+
-      '<div class="figures" aria-live="polite">'+metric('Open estimates',pending,'Awaiting a decision')+metric('Contract value',contracts,'All accepted estimates')+metric('Cash received',sum(job=>job.paid),'Including deposits')+metric('Unpaid invoices',sum(invoice),'Outstanding balance')+'</div>'+
-      '<div class="owner-grid"><div class="owner-queue"><div class="queue-label">All jobs · 4</div>'+rows+'</div>'+
-      '<div class="owner-body"><div class="job-heading"><b>'+j.name+' · '+j.place+'</b>'+preview+'<span>#'+j.id+'</span></div>'+
+      '<div class="owner-bar"><b>All jobs <span>4</span></b><button type="button" data-act="undo" '+(past.length?'':'disabled')+'>Undo</button><button type="button" data-act="reset">Reset</button><button type="button" data-act="export">Export CSV ↓</button></div>'+
+      '<div class="owner-grid"><div class="owner-queue">'+rows+'</div>'+
+      '<div class="owner-body"><div class="job-heading"><div><b>'+j.name+'</b><span>#'+j.id+' · '+j.place+'</span></div>'+preview+'</div>'+
       '<div class="job-path" aria-label="Job progress">'+progress+'</div>'+
       '<h3 tabindex="-1">'+title+'</h3><p class="info">'+info+'</p>'+
       '<form class="decision"><div class="document">'+detail+'</div><div class="operations">'+actions+'</div></form>'+
-      '<div class="history" aria-live="polite"><p><b>Activity</b> '+j.history.at(-1)+'</p>'+(j.history.length>1?'<details><summary>Job history ('+j.history.length+')</summary>'+notes+'</details>':'')+'</div></div></div>';
+      '<div class="history" aria-live="polite"><p><b>Activity</b> '+j.history.at(-1)+'</p>'+(j.history.length>1?'<details><summary>Job history ('+j.history.length+')</summary>'+notes+'</details>':'')+'</div></div></div>'+
+      '<details class="ledger" '+(ledgerOpen?'open':'')+'><summary>Financial summary · CAD</summary><div class="figures" aria-live="polite">'+metric('Open estimates',pending,'Awaiting a decision')+metric('Contract value',contracts,'All accepted estimates')+metric('Cash received',sum(job=>job.paid),'Including deposits')+metric('Unpaid invoices',sum(invoice),'Outstanding balance')+'</div></details>';
     const draft=root.querySelector('#draft');
     if (draft) {
       const rate=root.querySelector('#rate');
@@ -300,15 +289,17 @@
       const doc=document.createElement('dialog');
       doc.id='job-paper';
       doc.setAttribute('aria-label',docName+' for '+j.name);
-      const items=j.draft?line('Labour',cash(+j.draft[0]))+line('Paint & supplies',cash(+j.draft[1])):line('Original scope',cash(j.total-(j.expanded?300:0)));
+      const items=j.draft?line('Labour',cash(+j.draft[0]))+line('Paint & supplies',cash(+j.draft[1])):line('Original scope',cash(j.total-(j.addition||0)));
       doc.innerHTML='<div class="paper-top"><strong>West Pine Painting</strong><button aria-label="Close document">×</button></div>'+
         '<small>Sample only · CAD · No tax calculation</small><h2>'+docName+' #'+j.id+'</h2>'+
-        '<b>'+j.name+' · '+j.place+'</b><p>'+j.work+'</p>'+
-        '<div class="document">'+items+(j.expanded?line('Scope change',cash(300)):'')+line('Total',cash(j.total))+
+        '<b>'+j.name+' · '+j.place+'</b><p>'+j.work+(j.expanded?' · Estimate v2':'')+'</p>'+
+        '<div class="document">'+items+(j.expanded?line('Scope change',cash(j.addition)):'')+line('Total',cash(j.total))+
         (stage===2?line('Deposit on approval · '+j.rate+'%',cash(j.total*j.rate/100)):line('Paid to date',cash(j.paid)))+
         (stage===3?line('Deposit due',cash(j.deposit)):'')+
         (stage===4?line('Crew A',dates[j.date]||'Not scheduled'):'')+
         (stage>=5?line('Balance due',cash(invoice(j))):'')+'</div>'+
+        (j.approval?'<p><b>Approval · Sample email</b><br>'+j.approval+'</p>':'')+
+        (j.signoff?'<p><b>Sign-off · Sample email</b><br>'+j.signoff+'</p>':'')+
         '<small>'+label(j)+' · Fictional job, no payment requested.</small><button class="main-act">Print / Save PDF</button>';
       document.body.append(doc);
       doc.querySelector('button').onclick=()=>doc.close();
@@ -319,7 +310,7 @@
     if(moveFocus && timer===null) {
       root.querySelector('h3').focus({preventScroll:true});
       const top=root.getBoundingClientRect().top;
-      if(top<0 || top>90) root.scrollIntoView({block:'start'});
+      if(top<0 || top>innerHeight*0.45) root.scrollIntoView({block:'start'});
     }
   }
   function download() {
@@ -343,6 +334,52 @@
     record(j,'waiting','Sent '+cash(j.total)+' estimate. Labour '+cash(labour)+', supplies '+cash(paint)+'. Follow-up in '+j.days+' days.');
     draw(true);
   });
+  function reply(j,act){
+    return act==='accept' ?
+      'I approve estimate #'+j.id+' (v'+(j.expanded?2:1)+') for '+j.work+' at '+cash(j.total)+'.' :
+      (j.state==='fix'?'The touch-up is complete. ':'')+'I have inspected the work at '+j.place+' and approve the completed job.';
+  }
+  function reviewEstimate(j,confirm){
+    const box=document.createElement('dialog');
+    box.id='job-paper';
+    box.setAttribute('aria-labelledby','revision-title');
+    box.innerHTML='<div class="paper-top"><strong>West Pine Painting</strong><button aria-label="Cancel">×</button></div>'+
+      '<h2 id="revision-title">Estimate #'+j.id+' · v2</h2><p>'+j.name+' · '+j.place+'</p>'+
+      '<form><div class="document"><div class="item"><span>'+j.work+'</span><b>'+cash(j.total)+'</b></div>'+
+      '<label>'+(j.id===1047?'Cabinet pulls':'Trim')+' · CAD<input id="addition" type="number" min="0.01" max="99999" step="0.01" value="300" required></label>'+
+      '<div class="item"><span>Revised total</span><b id="revised"></b></div></div>'+
+      '<small>Replaces v1 · Sample only, no email sent</small><button id="resend" class="main-act">Send revised estimate</button></form>';
+    document.body.append(box);
+    const input=box.querySelector('input');
+    input.oninput=()=>{box.querySelector('#revised').textContent=input.validity.valid?cash(j.total+input.valueAsNumber):'—'};
+    input.oninput();
+    box.querySelector('button').onclick=()=>box.close();
+    box.querySelector('form').onsubmit=e=>{
+      e.preventDefault();
+      const addition=input.valueAsNumber;
+      box.close();
+      box.remove();
+      confirm(addition);
+    };
+    box.addEventListener('close',()=>box.remove(),{once:true});
+    box.showModal();
+  }
+  function reviewReply(j,act,confirm){
+    const accepting=act==='accept';
+    const box=document.createElement('dialog');
+    box.id='job-paper';
+    box.setAttribute('aria-labelledby','reply-title');
+    box.innerHTML='<div class="paper-top"><strong>West Pine Painting</strong><button aria-label="Cancel">×</button></div>'+
+      '<h2 id="reply-title">'+(accepting?'Estimate approval':'Completion sign-off')+'</h2>'+
+      '<small>'+j.name+' · Sample email reply</small><blockquote>“'+reply(j,act)+'”</blockquote>'+
+      '<p>'+(accepting?'Deposit on approval · '+cash(Math.round(j.total*j.rate)/100):'Invoice balance · '+cash(j.total-j.paid))+'</p>'+
+      '<button id="confirm-reply" class="main-act">'+(accepting?'Save approval':'Save sign-off & issue invoice')+'</button>';
+    document.body.append(box);
+    box.querySelector('button').onclick=()=>box.close();
+    box.querySelector('#confirm-reply').onclick=()=>{box.close();box.remove();confirm()};
+    box.addEventListener('close',()=>box.remove(),{once:true});
+    box.showModal();
+  }
   root.addEventListener('click',e=>{
     if(e.isTrusted) stopTour();
     const button=e.target.closest('button');
@@ -350,6 +387,15 @@
     const {job,act,day}=button.dataset;
     const j=jobs[selected];
     if(job!==undefined) {selected=Number(job);draw(true);return}
+    if(act==='document')return;
+    if(act==='expand' && timer===null && !button.dataset.addition){
+      reviewEstimate(j,addition=>{button.dataset.addition=String(addition);button.click()});
+      return;
+    }
+    if((act==='accept'||act==='finish') && timer===null && !button.hasAttribute('data-reviewed')){
+      reviewReply(j,act,()=>{button.dataset.reviewed='true';button.click()});
+      return;
+    }
     if(act==='export') {download();return}
     if(act==='undo') {
       if (past.length) ({jobs,selected}=JSON.parse(past.pop()));
@@ -368,7 +414,7 @@
       j.date=index;
       record(j,'booked',(old?old+' released. Old reminder cancelled. ':'')+'Crew A booked for '+dates[index]+'. Work order created and visit reminder set.');
     } else switch(act) {
-      case 'reset': jobs=initial();selected=0;break;
+      case 'reset':initScenario();break;
       case 'miss':record(j,'retry','Call unanswered at 2:00 PM. Retry assigned to Maya.');break;
       case 'stop':record(j,'stopped','Contact blocked. Pending callbacks cancelled.');break;
       case 'visit':record(j,'visit','Site visit confirmed for tomorrow at 10:00 AM. Callback completed.');break;
@@ -380,12 +426,15 @@
       case 'ask':record(j,'question','Change request received. Estimate follow-up paused.');break;
       case 'expand':
         j.expanded=true;
-        j.total+=300;
+        j.addition=Number(button.dataset.addition||300);
+        j.total=Math.round((j.total+j.addition)*100)/100;
         j.work+=j.id===1047?' + pulls':' + trim';
         record(j,'revised','Revised quote sent for '+cash(j.total)+'. Prior quote replaced.');break;
       case 'keep':record(j,'revised','Maya explained the original scope. Price unchanged.');break;
       case 'decline':record(j,'declined','Customer declined. Quote removed from pipeline. Follow-ups stopped.');break;
       case 'accept':
+        j.approval=reply(j,act);
+        j.history.push(j.name+' · Email approval · '+j.approval);
         j.deposit=Math.round(j.total*j.rate)/100;
         record(j,j.rate?'deposit':'slot','Accepted at '+cash(j.total)+'. Quote reminders cancelled. '+(j.rate?'Deposit requested.':'No deposit required.'));break;
       case 'fail':record(j,'failed','Payment failed. No cash posted or crew day held.');break;
@@ -396,6 +445,8 @@
       case 'keepdate':record(j,'booked','Original day reconfirmed. Reminder restored.');break;
       case 'issue':record(j,'fix','Touch-up assigned to Crew A. Billing on hold.');break;
       case 'finish':
+        j.signoff=reply(j,act);
+        j.history.push(j.name+' · Email sign-off · '+j.signoff);
         record(j,'invoice','Signed off on '+dates[j.date]+'. Invoice issued for '+cash(j.total-j.paid)+'.');break;
       case 'late':record(j,'overdue','Invoice overdue by 7 days. Payment review assigned to owner.');break;
       case 'part':{
@@ -411,7 +462,6 @@
     }
     draw(true);
   });
-  if(params.get('case')==='invoice')selected=3;
-  if(params.get('case')==='painting')openChange();
-  else draw();
+  initScenario();
+  draw();
 })();

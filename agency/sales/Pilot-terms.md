@@ -8,7 +8,7 @@ Discussion draft for review. Complete all open terms before signing or starting 
 | Client | [Legal name, mailing address, location and authorized lead] |
 | Term | [Start date] through [end date, day 30 inclusive], Vancouver local time |
 | Working hours and support | [Business days, hours, contact, expected response time and backup] |
-| Fixed price | CAD [fee] plus [applicable taxes], total CAD [amount], payable [date and method] |
+| Fixed price | CAD 99 plus [applicable taxes], total CAD [amount], payable [date and method] |
 | Review rule | [Number of calendar or business days from quote, daily cutoff, holiday rule and backup owner] |
 | Client-owned tool | [Existing workbook or approved task system and storage location] |
 

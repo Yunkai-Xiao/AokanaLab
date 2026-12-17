@@ -28,13 +28,20 @@ button {background:#0c6258;color:white;font-weight:600;padding:10px 16px}
 button:hover {background:#104839}
 form button {width:100%;padding:13px;margin-top:28px}
 form button:after {content:' →';margin-left:8px}
+footer a {text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 footer {text-align:center;color:#536773;font-size:14px;margin:22px auto}
 #office {padding:32px 42px}
 .toolbar {gap:10px}
 time,.quiet,small {font-size:14px;color:#506776}
 .quiet {background:white;border-color:#becbd2;color:#243e50;flex:none}
 .quiet:hover {background:#eff5f7}
-#receipt {background:#e3f3eb;color:#155442;padding:14px 18px;margin:17px 0;border-left:3px solid #19825a;font-weight:600}
+.notice {background:#e3f3eb;color:#155442;padding:14px 18px;margin:17px 0;border-left:3px solid #19825a;font-weight:600}
+#scenario {display:flex;gap:9px;flex-wrap:wrap}
+#scenario button {margin-top:10px;font-size:14px;flex:0 1 auto}
+#scope {margin-top:16px}
+.late td:nth-child(4),.late td:nth-child(4) small {color:#9b331b;font-weight:650}
+.notice.late {color:#87341d;border-color:#d96b34;background:#fff0df}
+tr.complete button:hover {color:#103e35}
 table {width:100%;border-collapse:collapse;text-align:left}
 #handoff {display:inline-block;color:#0c6258;text-decoration:underline;font-weight:600;margin-bottom:18px}
 th,td {border-bottom:1px solid #dae2e5;padding:16px 12px}
@@ -62,14 +69,15 @@ tr:first-child:not(.complete) {background:#fffaef}
   nav a {padding-block:12px}
   #intake {display:block}
   form {padding:25px 20px}
-  .interior {height:150px}
+  .interior {height:105px}
   .interior img {object-position:50% 66%}
   .label,time {font-size:11px;letter-spacing:.6px}
   time {flex:none}
   #office {padding:18px 14px}
   #office h1 {font-size:21px;letter-spacing:-.7px}
   .quiet {padding:8px;font-size:13px}
-  #receipt {font-size:15px;padding:10px}
+  .notice {font-size:15px;padding:10px}
+  #scenario button {padding:9px}
   table,tbody {display:block}
   thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
   tr {display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid #dae2e5;padding:12px 10px;gap:4px}
@@ -80,5 +88,41 @@ tr:first-child:not(.complete) {background:#fffaef}
   td:nth-child(3):before {content:'Owner · '}
   td:nth-child(4):before {content:'Due · '}
   td:last-child {grid-column:2;grid-row:3/5}
+  .office-first td:nth-child(4) {white-space:normal}
+  .office-first td:last-child {max-width:114px}
   .bottom {font-size:13px;text-align:right}
+}
+.calls .app-brand span {color:white}
+.calls .app-meta a {font-size:13px}
+.calls .app-tabs a {letter-spacing:0}
+.calls .app-meta svg {filter:none}
+.calls .tools button {margin:0}
+.calls .work-title time{color:inherit;font:inherit;letter-spacing:0}
+.calls #office {padding:0}
+.calls .notice {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;border:0;border-bottom:1px solid var(--line);background:white;padding:18px 22px;font-size:14px;color:#294655}
+.calls .notice.late {background:#fff8ef;color:#883b13}
+.calls #scenario {margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.calls button {border-radius:6px;font:600 13px/1.4 "Segoe UI",Arial,sans-serif}
+.calls td button {background:white;border-color:#adbac6;color:#2b4856;padding:7px 13px}
+.calls td button:hover {background:#eaf5f1}
+.calls .complete button {color:var(--green);background:#ecf7f3}
+.calls #handoff {margin:12px 22px}
+.calls th,.calls td{font-size:14px;border-color:var(--line);padding:15px 22px}
+.calls th {font-size:13px;color:var(--grey);padding-block:10px;background:var(--base)}
+.calls tr:last-child td {border:0}
+.calls tr:first-child:not(.complete) {background:white}
+.calls tr.late td:nth-child(4),.calls tr.late td:nth-child(4) small {color:#a33c19}
+.calls #scope {font-size:13px;margin:0}
+.calls #intake {margin:32px auto;max-width:870px}
+.calls #entry h1 {font:650 26px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.6px}
+@media(max-width:900px){.calls th,.calls td{padding:12px 8px}}
+@media(max-width:730px){
+  .calls .notice {padding:15px}
+  .calls th,.calls td{padding:0}
+  .calls tr{padding:15px}
+  .calls tr:last-child{border-bottom:0}
+  .calls #office h1 {font-size:20px}
+  .calls td:first-child {font-size:16px}
+  .calls .work-title h1 {font-size:19px}
+  .calls td button {padding:9px}
 }

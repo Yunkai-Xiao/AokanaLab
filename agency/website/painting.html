@@ -11,71 +11,32 @@
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="film.css">
   <link rel="stylesheet" href="owner.css">
+  <link rel="stylesheet" href="workspace.css">
   <link rel="stylesheet" href="print.css" media="print">
   <script src="film.js" defer></script>
   <script src="owner.js" defer></script>
 </head>
-<body id="home">
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
-    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
-    <symbol id="quote" viewBox="0 0 32 32"><path d="M20 27H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4m9 0h3a2 2 0 0 1 2 2v8M10 13h10m-10 5h5"/><rect x="11" y="2" width="9" height="6" rx="2"/><path class="accent" d="m18 23 4 4 8-9"/></symbol>
-    <symbol id="phone" viewBox="0 0 32 32"><path d="M5 4h5l3 8-4 3a23 23 0 0 0 8 8l3-4 8 3v5c0 2-1 3-4 3C14 29 3 18 2 8c0-3 1-4 3-4Z"/><path class="accent" d="M18 3a11 11 0 0 1 11 11M18 9a5 5 0 0 1 5 5"/></symbol>
-    <symbol id="date" viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="23" rx="3"/><path d="M3 13h26M10 3v6m12-6v6"/><path class="accent" d="m11 21 3 3 7-7"/></symbol>
-  </svg>
-  <header><div class="wrap head">
-    <a href="index.html" class="logo"><img src="mark.svg" width="44" height="36" alt="">AokanaLab</a>
-    <a class="textlink" href="portfolio.html">← Portfolio</a>
-  </div></header>
-  <main>
-    <section class="block" id="walkthrough">
-      <div class="wrap">
-        <div class="eyebrow">Residential painting · Video walkthrough</div>
-        <div class="film-title">
-          <h1>How a $300 change reaches the crew.</h1>
-          <a href="#owner" data-change class="textlink">Try this job <svg><use href="#arrow"/></svg></a>
-        </div>
-        <div class="cinema">
-          <video id="film" playsinline controls preload="none" poster="videos/painting.webp" aria-label="From a painting change request to the final invoice">
-            <source src="videos/painting-mobile.mp4" type="video/mp4" media="(max-width: 600px)">
-            <source src="videos/painting.mp4" type="video/mp4">
-            <track kind="captions" srclang="en" label="English" src="videos/painting.vtt" default>
-          </video>
-          <button id="play" aria-label="Play the painting walkthrough">
-            <span class="watch"><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9Z"/></svg>Watch the change order · 0:15</span>
-          </button>
-        </div>
-        <div class="film-foot">
-          <p>West Pine Painting · Fictional job · English captions</p>
-          <details><summary>Read the steps</summary><p>Sam adds trim to a $2,500 estimate. The crew gets the approved $2,800 scope. A touch-up puts billing on hold. After sign-off, the $560 deposit leaves $2,240 to collect.</p></details>
-        </div>
+<body class="work-app paint">
+  <header class="app-head">
+    <div class="app-width">
+      <div class="app-brand"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 19 9 5l6 14M8 14h5M13 5l7 14"/></svg></i><span>West Pine Painting</span></div>
+      <nav class="app-tabs" aria-label="West Pine workspaces"><a aria-current="page" href="painting.html?case=painting">Jobs</a><a data-service="quote" href="desk.html?demo=quote&amp;view=office">Callbacks</a><a href="estimate-photos.html">Estimate inbox</a></nav>
+      <div class="app-meta"><span>Sample data</span><a href="portfolio.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Portfolio</a></div>
+    </div>
+  </header>
+  <main class="app-width">
+    <section id="demo">
+      <div class="work-title">
+        <div><h1>Job register</h1><span>Vancouver · CAD</span></div>
+        <div class="tools"><button type="button" id="play" class="tool" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg><span id="duration">Video · 0:15</span></button><button class="tool" id="tour" aria-controls="owner">Guided tour</button></div>
       </div>
+      <div id="guide" role="status"></div>
+      <div id="owner" role="region" aria-label="West Pine Painting job register"></div>
+      <div class="work-foot"><span>Sample jobs · No messages or payments sent</span><a href="index.html?topic=painting#contact">Ask about this setup ↗</a></div>
     </section>
-    <section class="wrap services" id="services" aria-label="Painting workflow">
-      <a href="desk.html?demo=quote" data-service="quote"><svg><use href="#quote"/></svg><div><h2>Quote requests</h2><p>Pass room details from the enquiry to the estimator.</p></div><svg><use href="#out"/></svg></a>
-      <a href="?case=painting#owner" data-change><svg><use href="#date"/></svg><div><h2>Changes on site</h2><p>Keep crew instructions in sync with the approved price.</p></div><svg><use href="#arrow"/></svg></a>
-      <a href="?case=invoice#owner" data-invoice><svg><use href="#phone"/></svg><div><h2>Outstanding invoices</h2><p>Review an overdue balance and record a partial payment.</p></div><svg><use href="#arrow"/></svg></a>
-    </section>
-    <section id="demo" class="block">
-      <div class="print-only wrap">
-        <div class="eyebrow">Example · A residential painter</div>
-        <h2>What happens after the first call?</h2>
-        <p>Sam requests a quote. Maya arranges a visit and approves the price. A reminder flags unanswered quotes. Once Sam accepts and pays the deposit, the crew can book a day. The final invoice credits the deposit and tracks the unpaid balance.</p>
-      </div>
-      <div class="wrap">
-        <div class="eyebrow">Owner demo · Vancouver painting company</div>
-        <h2>From first enquiry to final payment.</h2>
-        <p class="owner-intro">Sam asks for trim after the quote goes out. <a class="textlink" data-change href="#owner">Open the change request</a> and follow it through to the crew’s work order and the final invoice.</p>
-        <div class="tour"><button id="tour" class="btn dark" aria-controls="owner">▶ Watch a full job</button><span id="guide">Or open any of the four jobs below. They share one crew and one ledger.</span></div>
-        <div id="owner" role="region" aria-label="West Pine Painting owner workspace"></div>
-        <div class="owner-foot"><p>Fictional records in this tab. No live integrations, messages or payments. Reload to reset.</p><a href="#contact" class="textlink">Map my own process <svg><use href="#arrow"/></svg></a></div>
-      </div>
-    </section>
-    <section id="compare" class="wrap block">
-      <div class="eyebrow">Choosing a setup</div>
-      <h2>When is a custom build worth it?</h2>
-      <p class="compare-intro">If a standard workflow fits, a subscription or a setup package may be enough. A custom build is worth considering when staff still copy details between tools or check booking rules by hand.</p>
+    <section id="compare">
+      <details class="context">
+      <summary>Compare software and setup options</summary>
       <table aria-label="Three ways to set up a service business workflow">
         <thead><tr><th scope="col">What to compare</th><th scope="col">Self-service<br><small>Off-the-shelf software</small></th><th scope="col">Template setup<br><small>Prebuilt by a provider</small></th><th scope="col">AokanaLab<br><small>Built around your workflow</small></th></tr></thead>
         <tbody>
@@ -86,19 +47,25 @@
           <tr><th scope="row">Time and cost</th><td>Allow for the subscription and staff time to configure and maintain it.</td><td>Compare the setup fee, recurring fees and rates for changes outside the package.</td><td>We scope the work first and quote the build, third-party fees and optional support separately in CAD.</td></tr>
         </tbody>
       </table>
-      <div class="compare-example">
-        <div><h3>Where does a standard setup stop fitting?</h3><p>If an estimator adds trim to a quote, who updates the crew’s instructions? Who checks the touch-up before the invoice goes out? We build those decisions into the job record.</p></div>
-        <a class="btn dark" href="#owner" data-change>Review the change <svg><use href="#arrow"/></svg></a>
-      </div>
-    </section>
-    <section id="contact" class="block">
-      <div class="wrap columns">
-        <h2>Talk through a painting job.</h2>
-        <div><p>Tell Yunkai how your team handles estimates, change orders or sign-off. Leave out customer details.</p>
-          <a class="textlink handout" href="mailto:hello@aokanalab.com?subject=Painting%20job%20management">Discuss my workflow <svg><use href="#out"/></svg></a>
-        </div>
-      </div>
+      </details>
+      <details class="context" id="contact">
+        <summary>Project options and pricing</summary>
+        <p>We check how your current software handles estimates, approvals and work orders. Custom builds are quoted separately with timing, setup costs and recurring fees.</p>
+        <a href="index.html?topic=painting#contact">Request a custom quote ↗</a>
+        <a href="index.html#tracker">C$99 manual spreadsheet pilot ↗</a>
+      </details>
     </section>
   </main>
+  <dialog id="walkthrough" aria-labelledby="topic">
+    <div class="video-bar"><h2 id="topic">Change order · Estimate #1048</h2><button type="button" aria-label="Close video" id="dismiss">×</button></div>
+    <div class="cinema">
+      <video id="film" playsinline controls preload="none" aria-labelledby="topic" poster="videos/painting.webp">
+        <source src="videos/painting-mobile.mp4" type="video/mp4" media="(max-width: 600px)">
+        <source src="videos/painting.mp4" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="videos/painting.vtt" default></video>
+      <button id="replay" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M7 4v16l12-8Z" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+    <div class="video-bar"><span>Sample records · English captions</span><button id="return-work" type="button">Back to work →</button></div>
+  </dialog>
 </body>
 </html>

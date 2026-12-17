@@ -2,7 +2,11 @@ async page => {
   const home = new URL('/', page.url()).href;
   if (!['localhost','127.0.0.1'].includes(new URL(home).hostname)) throw Error('Use local preview');
   const owner=page.locator('#owner');
-  const click=async action=> page.locator('[data-act="'+action+'"]').click();
+  const click=async action=>{
+    await page.locator('[data-act="'+action+'"]').click();
+    if(action==='expand')await page.click('#resend');
+    if(action==='accept'||action==='finish')await page.click('#confirm-reply');
+  };
   const select=async index=>page.locator('[data-job="'+index+'"]').click();
   const expect=async (stage,amounts)=>{
     const report=await owner.evaluate(el=>({
@@ -61,10 +65,9 @@ async page => {
     await expect('stale',start);
   }
   for(const rate of [0,30]){
-    await page.goto(home+'painting.html?terms='+rate+'#compare');
-    await page.click(rate?'.compare-example [data-change]':'.owner-intro a');
+    await page.goto(home+'painting.html?case=painting');
     await expect('question',[5700,4000,800,1280]);
-    await click('undo');
+    await page.goto(home+'painting.html?demo=quote#demo');
     await click('visit');await click('measure');
     await expect('price',start);
     await page.selectOption('#rate',String(rate));

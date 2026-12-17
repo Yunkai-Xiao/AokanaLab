@@ -6,6 +6,9 @@
 - [Pet grooming station scheduling](https://aokanalab.com/workflow?case=salon)
 - [Painting job management](https://aokanalab.com/painting?case=painting#owner)
 - [Painting change order video](https://aokanalab.com/painting#walkthrough)
+- [Match sample estimate photos](https://aokanalab.com/estimate-photos)
+- [Callback queue and missed call retry](https://aokanalab.com/desk?demo=quote&view=office)
+- [Pricing](https://aokanalab.com/#pilot) · C$99 plus applicable taxes for a 30-day manual quote tracker pilot. Custom software and integrations are quoted separately.
 - [Self-service, template setup and custom software](https://aokanalab.com/#compare)
 - [Industry demo directory](https://aokanalab.com/portfolio)
 - [Service desk with sample data](https://aokanalab.com/desk.html)

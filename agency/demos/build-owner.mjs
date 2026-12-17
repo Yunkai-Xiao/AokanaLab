@@ -2,14 +2,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const read = file => readFileSync(new URL('../website/' + file, import.meta.url), 'utf8');
 const home = read('painting.html');
-const start = home.indexOf('<section id="demo"');
-const end = home.indexOf('<section id="contact"');
+const start = home.indexOf('<header class="app-head">');
+const end = home.indexOf('<section id="compare"');
 if (start < 0 || end <= start) throw Error('Owner demo sections missing');
 const demo = home.slice(start, end)
-  .replace('Owner demo ·', 'AokanaLab ·')
-  .replace(/<a href="#contact".*?<\/a>/, '<a href="#compare" class="textlink">Compare services ↓</a>')
-  .replace('<svg><use href="#arrow"/></svg>', '→');
-if (!demo.includes('id="compare"') || demo.includes('href="#contact"')) throw Error('Check offline navigation');
+  .replace(/<button [^>]*id="play".*?<\/button>/, '')
+  .replace(/href="([\w-]+\.html)/g, 'href="https://aokanalab.com/$1');
+if (!demo.includes('id="owner"') || demo.includes('id="play"')) throw Error('Check offline navigation');
 
 writeFileSync(new URL('Owner-Desk.html', import.meta.url), `<!doctype html>
 <html lang="en-CA">
@@ -20,14 +19,12 @@ writeFileSync(new URL('Owner-Desk.html', import.meta.url), `<!doctype html>
   <style>
 ${read('site.css')}
 ${read('owner.css')}
-#demo {padding:28px 0}
-#demo h2 {font-size:clamp(29px,4vw,40px)}
-.owner-intro {font-size:16px}
+${read('workspace.css')}
   </style>
   <style media="print">${read('print.css')}</style>
 </head>
-<body>
-  <main>${demo}</main>
+<body class="work-app paint">
+  ${demo}</main>
   <script>${read('owner.js')}</script>
 </body>
 </html>

@@ -28,9 +28,9 @@
     <div class="wrap head">
       <a href="#home" class="logo"><img src="mark.svg" width="44" height="36" alt="">AokanaLab</a>
       <nav id="nav" aria-label="Main">
-        <a href="#services">Services</a><a href="portfolio.html">Portfolio</a><a href="#process">Process</a><a href="#compare">Compare</a><a href="#about">About</a>
+        <a href="#services">Services</a><a href="portfolio.html">Portfolio</a><a href="#process">Process</a><a href="#pilot">Pricing</a><a href="#about">About</a>
       </nav>
-      <a class="btn dark" href="#contact">Get in touch <svg><use href="#out"/></svg></a>
+      <a class="btn dark" href="#contact">Ask Yunkai <svg><use href="#out"/></svg></a>
       <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Toggle navigation"><span></span><span></span></button>
     </div>
   </header>
@@ -40,14 +40,15 @@
       <div class="wrap intro">
         <div class="eyebrow"><svg><use href="#pin"/></svg> <span class="print-only">Software agency · </span>Vancouver, BC</div>
         <h1>Custom software<br><em>built around you.</em></h1>
+        <p class="screen-copy">Less retyping. Fewer missed follow-ups.</p>
         <p class="print-only">We build tools for small businesses, connect the systems you already use and automate the work your team repeats every day.</p>
-        <div class="actions"><a class="btn orange" href="portfolio.html">View portfolio <svg><use href="#arrow"/></svg></a></div>
+        <div class="actions"><a class="btn orange" href="portfolio.html">Try a demo <svg><use href="#arrow"/></svg></a><a href="#pilot" class="textlink">See pricing <svg><use href="#arrow"/></svg></a></div>
       </div>
     </section>
     <section class="wrap services" id="services" aria-label="What we build">
-      <a href="#contact" data-topic="apps"><svg><use href="#app"/></svg><div><h2>Custom applications</h2><p class="print-only">Give staff one place to see requests, assign work and track what’s due.</p></div><svg><use href="#arrow"/></svg></a>
-      <a href="#contact" data-topic="automation"><svg><use href="#flow"/></svg><div><h2>Workflow automation</h2><p class="print-only">Route approvals, send reminders and flag exceptions for a person to review.</p></div><svg><use href="#arrow"/></svg></a>
-      <a href="#contact" data-topic="integration"><svg><use href="#connect"/></svg><div><h2>System integrations</h2><p class="print-only">Keep customer records, calendars and invoices in sync across compatible tools.</p></div><svg><use href="#arrow"/></svg></a>
+      <a href="portfolio.html" aria-haspopup="dialog" data-topic="apps"><svg><use href="#app"/></svg><div><h2>Custom applications</h2><p class="print-only">Give staff one place to see requests, assign work and track what’s due.</p></div><svg><use href="#arrow"/></svg></a>
+      <a href="portfolio.html" aria-haspopup="dialog" data-topic="automation"><svg><use href="#flow"/></svg><div><h2>Workflow automation</h2><p class="print-only">Route approvals, send reminders and flag exceptions for a person to review.</p></div><svg><use href="#arrow"/></svg></a>
+      <a href="portfolio.html" aria-haspopup="dialog" data-topic="integration"><svg><use href="#connect"/></svg><div><h2>System integrations</h2><p class="print-only">Keep customer records, calendars and invoices in sync across compatible tools.</p></div><svg><use href="#arrow"/></svg></a>
     </section>
     <section id="process" class="block">
       <div class="wrap columns">
@@ -58,15 +59,44 @@
           <a class="textlink" href="portfolio.html">Explore interactive examples <svg><use href="#arrow"/></svg></a>
         </div>
         <ol>
-          <li><h3>Map one process</h3><p class="screen-copy">Show us where work slows down on a free 15-minute call.</p><p class="print-only">On a free 15-minute call, show us where work gets delayed or entered twice. We’ll check what your current tools can already do.</p></li>
-          <li><h3>Review a prototype and a quote</h3><p class="screen-copy">Try the key screens and review a quote in CAD before we build.</p><p class="print-only">See how the proposed screens handle a typical request and an exception. Agree on scope, costs in CAD and what needs to work before launch.</p></li>
-          <li><h3>Test with staff and launch</h3><p class="screen-copy">Your team tests the workflow and gets training and a written guide.</p><p class="print-only">We build the software, check the agreed connections and test with sample data. Your team gets training, a written guide and a plan for support.</p></li>
+          <li><h3>Map one process</h3><p class="screen-copy">Email one bottleneck or take a free 15-minute call. We check your existing tools first.</p><p class="print-only">On a free 15-minute call, show us where work gets delayed or entered twice. We’ll check what your current tools can already do.</p></li>
+          <li><h3>Review a prototype and a quote</h3><p class="screen-copy">Try the screens with sample data. Agree on scope, timing and fees in CAD.</p><p class="print-only">See how the proposed screens handle a typical request and an exception. Agree on scope, costs in CAD and what needs to work before launch.</p></li>
+          <li><h3>Test with staff and launch</h3><p class="screen-copy">Test a normal job and an exception with your team. Get training and a written guide.</p><p class="print-only">We build the software, check the agreed connections and test with sample data. Your team gets training, a written guide and a plan for support.</p></li>
         </ol>
+      </div>
+    </section>
+    <section id="pilot" class="wrap block columns screen-copy">
+      <div>
+        <div class="eyebrow">Custom software · By quote</div>
+        <h2>Keep the tools<br>that work.</h2>
+        <p>Name your tools and one step you repeat. We’ll check what can connect and what still needs a person.</p>
+        <p>Before you commit, get a written estimate with timing, build costs and any recurring fees in CAD.</p>
+        <a class="textlink" href="#contact" data-enquiry="custom">Ask for an estimate <svg><use href="#arrow"/></svg></a>
+      </div>
+      <div class="offer" id="tracker">
+        <h3>30-day quote follow-up pilot</h3>
+        <p class="fee"><strong>C$99</strong> <span>One-time fee<br>Plus applicable taxes</span></p>
+        <p>We tailor one spreadsheet to your team’s deadlines, train a lead and review missed follow-ups together on day 30.</p>
+        <p>You update it manually and keep the file and guide. No renewal. Automation and custom software cost extra.</p>
+        <details id="sample"><summary>Preview the tracker</summary>
+          <table class="sample-grid">
+            <caption>Example · Tuesday, Dec 15</caption>
+            <thead><tr><th>Quote</th><th>Owner</th><th>Due</th><th>Review</th></tr></thead>
+            <tbody>
+              <tr><td>Q-41</td><td>Alex</td><td>Dec 14</td><td><strong>Overdue</strong></td></tr>
+              <tr><td>Q-42</td><td>Maya</td><td>Dec 15</td><td>Today</td></tr>
+              <tr><td>Q-43</td><td>Jo</td><td>Dec 17</td><td>Upcoming</td></tr>
+            </tbody>
+          </table>
+          <p>The free template uses sample deadlines. For the pilot, we check if we can adapt your existing sheet, set your review rules and compare missed reviews with the previous month.</p>
+          <a class="textlink" href="AokanaLab-Quote-Log.xlsx" download>Free Excel sample <svg><use href="#arrow"/></svg></a>
+        </details>
+        <a class="btn dark" href="#contact" data-enquiry="pilot">Ask about the C$99 pilot <svg><use href="#arrow"/></svg></a>
       </div>
     </section>
     <section id="compare" class="wrap block">
       <h2>When is a custom build worth it?</h2>
-      <p class="compare-intro">If your team still copies orders between systems or chases approvals by email, a custom workflow could help.</p>
+      <p class="compare-intro">If a setting in your existing software can solve it, we’ll show you. A custom build makes sense when your rules outgrow those settings.</p>
       <details>
         <summary>Compare off-the-shelf, template and custom options</summary>
       <table aria-label="Three ways to set up business software">
@@ -83,8 +113,8 @@
     </section>
     <section class="wrap block columns" id="about">
       <div><div class="eyebrow">About AokanaLab</div><h2>Hi, I’m Yunkai Xiao.</h2>
-        <p>I build software for small businesses in Vancouver. You’ll work directly with me from the first call through launch.</p>
-        <a class="textlink" href="https://blog.aokanalab.com/about/">About my work <svg><use href="#out"/></svg></a>
+        <p>I’m the Vancouver developer behind AokanaLab. I’ll review your process, build the software and walk your team through it. Your questions come directly to me.</p>
+        <a class="textlink" href="https://blog.aokanalab.com/about/">Technical blog <svg><use href="#out"/></svg></a>
         <a class="textlink" href="https://www.linkedin.com/in/yunkai-xiao/" target="_blank" rel="noopener">LinkedIn <svg><use href="#out"/></svg></a>
         <a class="textlink" href="https://github.com/Yunkai-Xiao" target="_blank" rel="noopener">GitHub <svg><use href="#out"/></svg></a>
       </div>
@@ -99,24 +129,42 @@
     </section>
     <section class="block" id="contact">
       <div class="wrap columns">
-        <div><div class="eyebrow">Get in touch</div><h2>Talk to Yunkai<br>for 15 minutes.</h2><p>I’ll email you to arrange a free call.</p>
-          <a class="textlink handout" href="AokanaLab-services.pdf" download>Download service overview (PDF) <svg><use href="#arrow"/></svg></a>
+        <div><div class="eyebrow">Contact Yunkai Xiao</div><h2>Start with <br>one question.</h2>
+          <p id="contact-guide">Tell me where work gets stuck. I’ll reply by email. No meeting required.</p>
+          <div class="address"><a href="mailto:hello@aokanalab.com">hello@aokanalab.com</a><button type="button" id="copy">Copy address</button></div>
+          <output id="copy-status" aria-live="polite"></output>
+          <a href="#pilot" class="textlink handout" id="fees-link">Pricing and scope <svg><use href="#arrow"/></svg></a>
+          <a class="textlink handout" href="AokanaLab-services.pdf" download>Overview (PDF) <svg><use href="#arrow"/></svg></a>
         </div>
         <form id="request">
-          <label for="topic">What would you like to discuss?</label>
-          <select id="topic"><option value="general">Improving a business process</option><option value="apps">Custom applications</option><option value="automation">Workflow automation</option><option value="integration">System integrations</option><option value="other">Something else</option></select>
-          <label for="time">When works for you? <span>(optional)</span></label>
-          <input id="time" placeholder="e.g. Tuesday after 2 pm, Pacific time" maxlength="90">
-          <button type="submit" class="btn orange">Open email draft <svg><use href="#out"/></svg></button>
-          <p class="note">Send the draft to request a call. No time is reserved yet.</p>
-          <p class="address"><a href="mailto:hello@aokanalab.com">hello@aokanalab.com</a> <button type="button" id="copy">Copy address</button></p>
-          <output id="feedback"></output>
+          <label for="topic">Topic</label>
+          <select id="topic">
+            <option value="general">A business process</option><option value="custom">Custom software estimate</option><option value="callback">Callback reminders</option><option value="apps">Custom applications</option><option value="automation">Workflow automation</option><option value="integration">System integrations</option>
+            <option value="pilot">C$99 quote follow-up pilot</option><option value="photos">Estimate photos</option><option value="painting">Painting jobs</option><option value="bakery">Bakery production</option><option value="salon">Grooming appointments</option><option value="other">Something else</option>
+          </select>
+          <label for="question">Your question (optional)</label>
+          <textarea id="question" rows="3" maxlength="480" placeholder="Can we keep QuickBooks and stop entering each order twice?"></textarea>
+          <label class="call-choice"><input type="checkbox" id="call"> Request a free 15-minute call</label>
+          <div id="when" hidden><label for="time">Preferred time (optional)</label>
+            <input id="time" placeholder="e.g. Tuesday after 2 pm, Pacific time" maxlength="90">
+          </div>
+          <div class="send-actions"><button type="submit" class="btn orange">Open email draft <svg><use href="#out"/></svg></button><button type="button" id="copy-message">Copy message</button></div>
+          <output id="feedback" aria-live="polite"></output>
+          <p class="note">Send from your email app. Please leave out customer details.</p>
         </form>
       </div>
     </section>
   </main>
   <div class="print-only"><strong>Request a 15-minute call with Yunkai Xiao</strong><a href="mailto:hello@aokanalab.com">hello@aokanalab.com</a></div>
   <footer class="wrap"><a class="logo" href="#home"><img src="mark.svg" alt="" width="34" height="28">AokanaLab</a><a href="#about">FAQ</a><button id="privacy">Privacy</button><a href="#home">Back to top ↑</a></footer>
-  <dialog aria-labelledby="policy"><form method="dialog"><button aria-label="Close">×</button></form><h3 id="policy">Privacy on this site</h3><p>Our portfolio examples use fictional details. The contact form builds a draft on your device. Nothing is sent to us until you send the email yourself.</p><p>We use the information you email to respond to your enquiry. For questions or to ask us to delete your enquiry, contact hello@aokanalab.com.</p></dialog>
+  <dialog id="service-info" aria-labelledby="service-title">
+    <form method="dialog"><button aria-label="Close service details">×</button></form>
+    <div class="eyebrow" id="service-kind"></div>
+    <h2 id="service-title"></h2>
+    <p id="service-example"></p>
+    <p id="service-limit"></p>
+    <div class="actions"><a class="btn dark" id="service-try" href="portfolio.html">Try an example</a><a class="textlink" href="#contact" id="service-ask">Ask Yunkai</a></div>
+  </dialog>
+  <dialog id="privacy-info" aria-labelledby="policy"><form method="dialog"><button aria-label="Close">×</button></form><h3 id="policy">Privacy on this site</h3><p>Our portfolio examples use fictional details. The contact form builds a draft on your device. Nothing is sent to us until you send the email yourself.</p><p>We use the information you email to respond to your enquiry. For questions or to ask us to delete your enquiry, contact hello@aokanalab.com.</p></dialog>
 </body>
 </html>

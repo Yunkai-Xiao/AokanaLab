@@ -123,7 +123,67 @@ p {color:var(--body);line-height:1.65}
 #process .textlink {margin-top:22px}
 #home .scene {mask-image:linear-gradient(to right,transparent 1%,#0001 12%,#000c 35%,#000 50%)}
 #home .services h2 {font-size:clamp(18px,1.5vw,22px)}
-#home .services a {gap:13px;align-content:start}
+#home .services a {gap:13px;align-items:center}
+#home .services svg:last-of-type {margin-top:0}
+#home #compare details {margin-top:12px}
+#home #compare summary {color:#277161}
+#home #compare summary:hover {color:#ad4015}
+@media screen {
+  #home .intro {padding-block:clamp(86px,7.6vw,145px)}
+  #home .actions {margin-top:30px}
+  #home .intro .screen-copy {max-width:43vw;text-wrap:balance}
+  #home #pilot {padding-bottom:0;align-items:start}
+  #pilot h2 {margin-bottom:16px}
+  #pilot p+p {margin-top:12px}
+  #pilot .textlink {margin-top:18px}
+  #pilot>div:first-child {padding-top:24px}
+  .sample-grid {width:100%;margin-top:15px;text-align:left;background:white;border:1px solid var(--line);border-collapse:collapse;font-size:clamp(12px,3.4vw,14px)}
+  .sample-grid caption {text-align:left;margin-bottom:6px}
+  .sample-grid tr {border-bottom:1px solid var(--line)}
+  .sample-grid th,.sample-grid td {padding:8px 4px}
+  .sample-grid strong {color:#9c3911}
+  #fees-link {margin-right:18px}
+  .offer {border:1px solid #c6d4c9;background:#f0f4ec;border-radius:12px;padding:clamp(22px,3vw,42px)}
+  .offer p {margin-top:12px}
+  .offer .fee {display:flex;align-items:center;gap:14px;font-size:14px;line-height:1.35;color:#226152;margin:10px 0 16px}
+  .offer .fee strong {font:normal 42px Georgia,serif;letter-spacing:-2px}
+  .offer details {padding:16px 0;border:0}
+  .offer summary {font-size:16px;letter-spacing:0}
+  .offer .btn {margin-top:4px}
+  #service-info {width:min(92%,535px);padding:clamp(22px,4vw,40px)}
+  #service-title {margin-top:24px;font-size:clamp(34px,4vw,48px)}
+  #service-info .eyebrow {padding-right:26px}
+  #service-info .actions {flex-wrap:wrap;gap:16px 26px}
+  #service-limit {border-left:2px solid var(--accent);padding-left:15px;font-size:15px}
+  #home .address {gap:6px 20px;max-width:fit-content}
+  #home .address a {font-weight:600;font-size:18px;color:var(--paper)}
+  #request textarea {width:100%;font:inherit;color:white;resize:vertical;background:#214b45;border:1px solid #adc0b9;margin:8px 0 14px;border-radius:7px;padding:12px}
+  #request textarea::placeholder {color:#c9d8d3}
+  #request .call-choice,.send-actions {display:flex;align-items:center;gap:10px;cursor:pointer}
+  .call-choice input {width:18px;height:18px;accent-color:var(--accent);margin:0}
+  #when {margin-top:14px;width:100%}
+  #time {margin-bottom:0}
+  .send-actions {margin-top:22px;flex-wrap:wrap;gap:9px 20px}
+  #copy-message {text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+  #request output {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+  #request output:not(:empty) {margin-top:12px;color:white}
+  #home .block {padding-block:clamp(54px,5vw,82px)}
+  #home #compare h2 {font-size:clamp(36px,4vw,58px)}
+}
+@media screen and (max-width:940px) {
+  #home .intro {padding-block:75px}
+}
+@media screen and (max-width:740px) {
+  #home .intro {padding:38px 0 44px}
+  #home .intro .screen-copy {max-width:100%}
+  #home #contact h2 br {display:none}
+  #pilot>div:first-child {padding-top:0}
+  #home #contact .handout {margin-top:15px;font-size:14px;gap:5px}
+  #fees-link {margin-right:12px}
+  #home .offer .btn {font-size:15px;padding-inline:18px}
+  #home .actions {margin-top:26px}
+}
+@media print { .screen-copy {display:none} }
 #home .services a:hover h2 {color:#ad4015}
 @media(max-width:940px) {
   .film-title,.film-foot {display:block}
@@ -231,12 +291,6 @@ dialog p {margin-top:15px}
 }
 @media (prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
 
-#demo .wrap:not(.print-only) {max-width:1140px}
-#demo .eyebrow+h2 {margin-bottom:12px}
-.owner-intro {font-size:18px;max-width:730px;margin-bottom:26px}
-.tour {display:flex;align-items:center;gap:20px;scroll-margin-top:14px;padding-bottom:18px;font-size:15px}
-.tour .btn {min-width:190px;padding:13px 18px;flex:none}
-#guide {line-height:1.35;color:var(--body)}
 #owner .up-next {outline:3px solid #e9762c;outline-offset:3px}
 #owner.watching .history {display:none}
 @media(max-width:600px) {
@@ -246,59 +300,72 @@ dialog p {margin-top:15px}
   #owner.watching .owner-queue {display:none}
   #owner.watching .info {display:none}
 }
-.owner-foot {display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:14px;margin-top:15px}
-.owner-foot a {flex:none}
-#walkthrough {background:#edf1e9;padding-block:clamp(40px,5vw,72px)}
-#walkthrough .wrap {max-width:980px}
-#walkthrough h1 {font-size:clamp(34px,3.7vw,52px)}
-#owner {--stroke:#dbe2e2;--muted:#506677;--navy:#123344;--green:#086759;--rust:#a33e0a;color:#193547;background:#fff;border-radius:12px;box-shadow:0 14px 44px #18312d10,0 1px 3px #18312d22;overflow:hidden;font-size:15px;font-variant-numeric:tabular-nums;scroll-margin-top:16px}
+#owner {--stroke:#dce2e7;--muted:#586777;--navy:#192b3a;--green:#116b60;--rust:#a33e0a;overflow:hidden;scroll-margin-top:12px}
+.paint #demo{padding:0;background:none}
+#guide:empty{display:none}
+#guide:not(:empty){padding:10px 14px;margin-bottom:12px;background:#e4efef;color:#225953;border-left:3px solid var(--green)}
+.ledger{padding:0;border-top:1px solid var(--stroke);border-bottom:0}
+.ledger summary{font:600 13px "Segoe UI",Arial,sans-serif;letter-spacing:0;padding:10px 22px;color:var(--muted)}
+.ledger summary:after{font-size:18px}
 #owner small {font-size:13px;color:var(--muted)}
 #owner button {font-weight:600;transition:background .15s}
 #owner button:disabled {cursor:default}
 #owner button:focus-visible {outline-offset:-3px;outline:3px solid #e1813a}
-#owner .owner-bar {background:var(--navy);color:#fff;display:flex;gap:16px;align-items:center;padding:13px 24px;font-size:14px}
-.owner-bar b {font-size:18px;letter-spacing:-.5px}
-.owner-bar span {color:#cee1ea;margin-right:auto;border-left:1px solid #68818e;padding-left:16px}
-.owner-bar button {padding:6px}
-.owner-bar button:hover:not(:disabled) {text-decoration:underline}
+#owner .owner-bar {background:#f8fafb;color:var(--muted);border-bottom:1px solid var(--stroke);display:flex;align-items:center;gap:16px;padding:9px 20px;font-size:13px}
+.owner-bar b {color:var(--navy);margin-right:auto;font-size:14px}
+.owner-bar span {margin-left:3px;color:var(--muted)}
+.owner-bar button {padding:5px 2px}
+.owner-bar button:hover:not(:disabled) {color:var(--green);text-decoration:underline}
 .owner-bar button:disabled {opacity:.5}
-.owner-bar button:last-child {border:1px solid #7994a1;padding:6px 12px;border-radius:5px}
+.owner-bar button:last-child {border-left:1px solid var(--stroke);padding-left:17px}
 .figures {display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0;border-bottom:1px solid var(--stroke)}
 .figures>div {display:grid;padding:0 clamp(14px,2vw,30px)}
 .figures>div+div {border-left:1px solid var(--stroke)}
-.figures strong {font-size:clamp(24px,2.35vw,35px);letter-spacing:-1.2px;line-height:1.25;font-weight:650}
+.figures strong {font-size:23px;letter-spacing:-1.2px;line-height:1.25;font-weight:650}
 .figures small:first-child {font-weight:650}
 .figures>div:nth-child(3) strong {color:var(--green)}
 .figures>div:nth-child(4) strong,#owner .alert {color:var(--rust)}
 .owner-grid {display:grid;grid-template-columns:minmax(270px,31%) minmax(0,1fr)}
 .owner-queue {background:#f5f8f9;border-right:1px solid var(--stroke)}
-.queue-label {text-transform:uppercase;letter-spacing:1.6px;color:var(--muted);font-size:11px;font-weight:700;padding:17px 22px}
-.owner-queue button {display:grid;grid-template-columns:1fr auto;text-align:left;align-items:start;gap:5px 6px;width:100%;padding:20px 20px;border-top:1px solid var(--stroke)}
+.owner-queue button {display:grid;grid-template-columns:1fr auto;text-align:left;align-items:start;gap:5px 6px;width:100%;padding:18px 20px;border-bottom:1px solid var(--stroke)}
 .owner-queue button:last-child {border-bottom:1px solid var(--stroke)}
 .owner-queue button:hover {background:#e9eff1}
-.owner-queue button[aria-pressed=true] {background:#deeee9;box-shadow:inset 4px 0 var(--green);color:#134e45}
+.owner-queue button[aria-pressed=true] {background:#e5f3ee;box-shadow:inset 3px 0 var(--green);color:#134e45}
 .owner-queue span,.owner-queue small:last-child {text-align:right}
 .owner-queue small:nth-child(3) {font-weight:400}
 .owner-body {padding:24px clamp(22px,2.8vw,44px);min-width:0}
 .job-heading,.document .item,.document label {display:flex;align-items:center;justify-content:space-between;gap:10px}
-.job-heading span {color:var(--muted);font-family:Consolas,monospace}
+.job-heading span {font-size:13px;color:var(--muted);margin-left:12px}
+.job-heading b {font-size:18px;letter-spacing:-.35px}
+.owner-queue b {font-size:15px}
+.owner-queue span {font-weight:500;font-variant-numeric:tabular-nums}
+#owner .owner-queue small:last-child {display:inline-flex;align-items:center;gap:5px;justify-self:end}
+#owner .owner-queue small:last-child:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#478d88}
+#owner .owner-queue .alert:last-child:before{background:#ce732e}
 .job-heading {flex-wrap:wrap}
 .job-heading b {margin-right:auto}
 .job-heading button {color:var(--green);font-size:14px;text-decoration:underline;text-underline-offset:3px}
 #job-paper {max-width:540px;width:94%;background:white;padding:clamp(18px,4vw,40px);font-variant-numeric:tabular-nums}
-#job-paper h2 {font-size:36px;margin:28px 0 14px}
+#job-paper h2 {font:650 23px/1.24 "Segoe UI",Arial,sans-serif;letter-spacing:-.5px;margin:22px 0 12px}
+#job-paper blockquote {margin:12px 0 16px;padding:12px 15px;background:#f3f7f8;border-left:2px solid var(--green)}
+#job-paper .document+p,#job-paper p+p {font-size:13px;margin:10px 0}
+#job-paper #addition {background:white;color:#162c3a;margin:0;font-size:16px;font-weight:600;text-align:right;padding:8px;width:120px;border:1px solid #9cabb4;border-radius:5px}
 #job-paper .paper-top {display:flex;justify-content:space-between;font-size:20px}
 #job-paper p {margin:3px 0}
 #job-paper .main-act {float:none;display:block;margin:24px 0 0;font-size:16px;padding:16px;border-radius:6px}
 #owner.watching .job-heading button {display:none}
 #job-paper .document {--stroke:#dbe2e2;--muted:#506677}
 .job-path {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:18px 0 24px}
-.job-path span {font-size:12px;font-weight:600;padding-top:6px;border-top:4px solid var(--stroke);color:var(--muted)}
-.job-path .here {color:var(--rust);border-color:#ee7233}
-.job-path .past {color:var(--green);border-color:var(--green)}
-#owner h3 {font-size:clamp(22px,2.05vw,29px);letter-spacing:-.9px;outline:none}
+.job-path span {font-size:12px;font-weight:600;padding-top:6px;border-top:2px solid var(--stroke);color:var(--muted)}
+.job-path .here {color:#0b6356;border-color:#149382}
+.job-path .past {color:var(--muted);border-color:#86b9ae}
+#owner h3 {font-size:19px;letter-spacing:-.4px;outline:none}
 #owner .info {font-size:15px;line-height:1.5;color:#465d6c;margin-top:7px}
-.document {border:1px solid var(--stroke);border-radius:7px;margin:17px 0;padding:5px 18px}
+.document {margin:14px 0 18px}
+.document .item:last-child {font-weight:600}
+#owner .message {border-left:2px solid #459486}
+#owner button[data-act="decline"] {border-color:transparent;color:#80503d;background:none}
+#owner button[data-act="decline"]:hover {text-decoration:underline}
 .document .item,.document label,.message {padding:9px 0}
 .document .item span {color:var(--muted)}
 .document b {text-align:right}
@@ -309,7 +376,7 @@ dialog p {margin-top:15px}
 #owner input,#owner select {width:42%;max-width:150px;background:white;border:1px solid #9cabb4;padding:6px 10px;text-align:right;margin:0;color:var(--navy);font-size:16px}
 #draft {display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 16px}
 #draft .item {flex:1 0 auto}
-#owner .message {background:#f6f8fa;margin:8px -6px;padding:12px 14px;border-radius:4px}
+#owner .message {background:#f6f8fa;margin:8px 0;padding:11px 14px;border-radius:0 4px 4px 0}
 #owner .message p {color:#283f4a;line-height:1.5}
 #owner .info {font-size:14px}
 .operations {display:flex;flex-wrap:wrap;gap:8px}
@@ -347,19 +414,30 @@ dialog p {margin-top:15px}
 @media(max-width:600px) {
   #owner {font-size:14px;scroll-margin-top:0}
   #owner .owner-bar {padding:9px 10px;gap:4px;font-size:12px;flex-wrap:wrap}
-  .owner-bar b {font-size:14px;width:100%}
-  .owner-bar button:last-child {margin-left:auto}
+  .owner-bar b {font-size:13px;white-space:nowrap}
+  .owner-bar button:last-child {padding-left:10px}
+  #owner .owner-bar {gap:12px}
+  .job-heading span {display:block;margin-left:0;font-size:12px}
+  #owner .owner-queue small:last-child {justify-self:start}
+  .owner-queue b {font-size:14px}
   .figures {grid-template-columns:1fr 1fr;padding:6px 0;row-gap:4px}
   .figures>div {padding:3px 12px}
   .figures strong {font-size:21px;line-height:1.1;letter-spacing:-.6px}
   .figures>div:nth-child(3) {border:0}
   .owner-queue {grid-template-columns:1fr 1fr}
   .owner-queue button {padding:8px 12px}
-  .owner-queue span {display:none}
+  .owner-queue button{display:grid;grid-template-columns:1fr auto;gap:2px;padding:8px}
+  .owner-queue span {order:0;display:block;font-size:12px}
+  .owner-queue small:nth-child(3),.owner-queue small:last-child{grid-column:1/-1}
+  .owner-queue small:nth-child(3){display:block}
+  .owner-queue small:last-child{text-align:left}
+  @media(max-width:370px){.owner-queue span{display:none}}
   .owner-body {padding:16px 14px}
   #owner small {font-size:12px}
   .job-path {margin:10px 0 16px;gap:2px}
-  .job-path span {font-size:0;padding:0;border-width:3px}
+  .job-path span {font-size:0;padding:0;border-width:2px}
+  .job-path .here {font-size:11px;padding-top:3px}
+  .job-path {margin-bottom:8px}
   .job-heading {font-size:13px}
   #owner .info {font-size:14px}
   .document {padding:3px 10px;margin:12px 0}
@@ -368,9 +446,76 @@ dialog p {margin-top:15px}
   .owner-intro {font-size:16px}
 }
 
-#demo {padding:28px 0}
-#demo h2 {font-size:clamp(29px,4vw,40px)}
-.owner-intro {font-size:16px}
+/* The agency site and the working examples have separate navigation. */
+body.work-app {
+  --ink:#192b3a;--grey:#586777;--line:#dce2e7;--base:#f8fafb;--accent:#116b60;--soft:#fff5df;
+  --shell:#152b39;--green:#116b60;
+  color:var(--ink);background:#f4f6f8;min-height:100vh;margin:0;
+  font:14px/1.48 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums
+}
+.work-app .app-width {width:min(1180px,92%);margin:0 auto}
+.work-app .app-head {background:var(--shell);color:white;width:100%;border:0;padding:0;height:auto;display:block}
+.app-head .app-width,.app-brand,.app-meta,.app-meta a,.app-tabs,.tools,.work-title,.work-foot,.tool {display:flex;align-items:center}
+.app-head .app-width {min-height:62px;gap:clamp(20px,4vw,56px)}
+.app-brand {gap:10px;font-size:17px;font-weight:650;letter-spacing:-.45px;white-space:nowrap}
+.app-brand i {display:grid;place-items:center;background:#2a514f;color:#d3f6dd;border:1px solid #48726d;border-radius:8px;width:32px;height:32px}
+.app-brand svg,.app-meta svg,.tool svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;flex:none}
+.app-brand svg{width:22px;height:22px}
+.app-meta {margin-left:auto;gap:22px;font-size:13px}
+.app-meta span{display:flex;gap:7px;align-items:center;color:#c6d3de}
+.app-meta span:before{content:"";border:1px solid #bed1df;width:6px;height:6px;border-radius:50%}
+.app-meta a{gap:6px;color:white;font-weight:550}
+.app-meta a:hover,.work-foot a:hover,.context a:hover{text-decoration:underline;text-underline-offset:3px}
+.app-head .app-tabs{align-self:stretch;position:static;padding:0;gap:26px;display:flex;background:none;box-shadow:none}
+.app-head .app-tabs a {display:flex;height:100%;align-items:center;padding:2px 1px 0;font:550 14px/1.2 "Segoe UI",Arial,sans-serif;color:#c5d4de;border-bottom:3px solid transparent;text-decoration:none}
+.app-head .app-tabs a:hover,.app-head .app-tabs a[aria-current]{color:white;border-color:#89d3c7}
+.work-title{justify-content:space-between;gap:16px;padding:27px 0 21px}
+.work-title h1{font:650 27px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.8px;margin:0;color:var(--ink)}
+.work-title h1+span{display:block;margin-top:4px;color:var(--grey);font-size:14px}
+.tools{gap:8px}
+.tools .tool{font:600 13px/1.35 "Segoe UI",Arial,sans-serif;border:1px solid #cfd8df;background:#fff;color:#314555;gap:7px;border-radius:6px;padding:8px 12px;white-space:nowrap;min-height:37px}
+.tools .tool:hover{background:#eaf1f5;border-color:#a9bbca}
+.work-app #desk,.work-app #owner,.work-app #office,.work-app #intake {background:white;border:1px solid var(--line);border-radius:9px;box-shadow:0 1px 2px #253b4d08;font:inherit;color:var(--ink)}
+.work-foot {justify-content:space-between;gap:10px;padding:17px 0;color:var(--grey);font-size:13px}
+.work-foot a,.context a {font-weight:600;color:var(--accent);flex:none}
+.work-app .context {border:0;border-top:1px solid var(--line);padding:0;color:var(--grey);font-size:14px}
+.work-app .context summary {display:flex;width:fit-content;align-items:center;gap:10px;padding:14px 0;cursor:pointer;list-style:none;font:600 14px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:0;color:#405768}
+.context summary::-webkit-details-marker{display:none}
+.work-app .context summary:after{content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:rotate(45deg);margin-top:-3px}
+.work-app .context[open] summary:after{transform:rotate(225deg);margin-top:3px}
+.work-app .context p{max-width:780px;margin:0 0 12px;line-height:1.55}
+.work-app .context h2 {font:600 16px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:0;margin:12px 0}
+.context a {display:inline-block;margin:0 24px 14px 0}
+.work-app #compare table {margin:4px 0 20px}
+.work-app main.app-width{padding-bottom:22px}
+@media(max-width:840px){
+ .app-head .app-width{flex-wrap:wrap;gap:0 18px;min-height:56px}
+ .app-brand{min-height:56px}
+ .app-head .app-tabs{order:3;width:100%;height:41px;gap:24px}
+ .work-title{padding:20px 0 16px}
+ .work-title h1{font-size:24px}
+}
+@media(max-width:600px){
+ .app-meta{font-size:13px;gap:10px}
+ .app-meta span{font-size:11px;gap:0}
+ .app-meta span:before{display:none}
+ .app-head .app-width{column-gap:6px}
+ .app-brand{font-size:16px;gap:8px}
+ .app-brand i{width:28px;height:28px}
+ .work-title h1{font-size:21px}
+ .work-title h1+span{font-size:12px}
+ .work-title{gap:10px;flex-wrap:wrap}
+ .tools{gap:6px}
+ .tools .tool{font-size:12px;padding:8px;gap:5px;min-height:36px}
+ .tools .tool svg{width:16px;height:16px}
+ .work-foot{flex-wrap:wrap;font-size:12px;gap:8px 16px}
+ .app-head .app-tabs{justify-content:space-between;gap:12px}
+ .app-head .app-tabs a{font-size:13px}
+ .work-app .app-width{width:93%}
+}
+@media(max-width:365px){.app-meta span{display:none}}
+@media print{.app-head,.work-title,.work-foot,.context{display:none!important}}
+
   </style>
   <style media="print">@page {size:letter;margin:0}
 :root {print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -405,40 +550,23 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
 #job-paper[open]::backdrop {background:white}
 </style>
 </head>
-<body>
-  <main><section id="demo" class="block">
-      <div class="print-only wrap">
-        <div class="eyebrow">Example · A residential painter</div>
-        <h2>What happens after the first call?</h2>
-        <p>Sam requests a quote. Maya arranges a visit and approves the price. A reminder flags unanswered quotes. Once Sam accepts and pays the deposit, the crew can book a day. The final invoice credits the deposit and tracks the unpaid balance.</p>
+<body class="work-app paint">
+  <header class="app-head">
+    <div class="app-width">
+      <div class="app-brand"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 19 9 5l6 14M8 14h5M13 5l7 14"/></svg></i><span>West Pine Painting</span></div>
+      <nav class="app-tabs" aria-label="West Pine workspaces"><a aria-current="page" href="https://aokanalab.com/painting.html?case=painting">Jobs</a><a data-service="quote" href="https://aokanalab.com/desk.html?demo=quote&amp;view=office">Callbacks</a><a href="https://aokanalab.com/estimate-photos.html">Estimate inbox</a></nav>
+      <div class="app-meta"><span>Sample data</span><a href="https://aokanalab.com/portfolio.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Portfolio</a></div>
+    </div>
+  </header>
+  <main class="app-width">
+    <section id="demo">
+      <div class="work-title">
+        <div><h1>Job register</h1><span>Vancouver · CAD</span></div>
+        <div class="tools"><button class="tool" id="tour" aria-controls="owner">Guided tour</button></div>
       </div>
-      <div class="wrap">
-        <div class="eyebrow">AokanaLab · Vancouver painting company</div>
-        <h2>From first enquiry to final payment.</h2>
-        <p class="owner-intro">Sam asks for trim after the quote goes out. <a class="textlink" data-change href="#owner">Open the change request</a> and follow it through to the crew’s work order and the final invoice.</p>
-        <div class="tour"><button id="tour" class="btn dark" aria-controls="owner">▶ Watch a full job</button><span id="guide">Or open any of the four jobs below. They share one crew and one ledger.</span></div>
-        <div id="owner" role="region" aria-label="West Pine Painting owner workspace"></div>
-        <div class="owner-foot"><p>Fictional records in this tab. No live integrations, messages or payments. Reload to reset.</p><a href="#compare" class="textlink">Compare services ↓</a></div>
-      </div>
-    </section>
-    <section id="compare" class="wrap block">
-      <div class="eyebrow">Choosing a setup</div>
-      <h2>When is a custom build worth it?</h2>
-      <p class="compare-intro">If a standard workflow fits, a subscription or a setup package may be enough. A custom build is worth considering when staff still copy details between tools or check booking rules by hand.</p>
-      <table aria-label="Three ways to set up a service business workflow">
-        <thead><tr><th scope="col">What to compare</th><th scope="col">Self-service<br><small>Off-the-shelf software</small></th><th scope="col">Template setup<br><small>Prebuilt by a provider</small></th><th scope="col">AokanaLab<br><small>Built around your workflow</small></th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Starting point</th><td>Your team chooses a product and sets up the job stages.</td><td>The provider adapts a standard workflow for your industry.</td><td>We walk through a recent job with your staff and map each decision and handoff.</td></tr>
-          <tr><th scope="row">Scope changes</th><td>Your team checks how revised estimates affect work orders and invoices.</td><td>The provider configures the rules included in the package. Ask how exceptions are handled.</td><td>We link your approval process to crew instructions and hold billing when work needs a touch-up.</td></tr>
-          <tr><th scope="row">Existing tools</th><td>Your team connects the calendar, invoicing and payment tools.</td><td>The provider sets up the connections listed in the package.</td><td>We check compatibility, test the agreed connections and flag any manual steps before launch.</td></tr>
-          <tr><th scope="row">Testing and handover</th><td>Your team tests the setup and trains staff using vendor resources.</td><td>Check which tests, training and support come with the package.</td><td>We test a full job and exceptions with staff, then provide training and a handover guide.</td></tr>
-          <tr><th scope="row">Time and cost</th><td>Allow for the subscription and staff time to configure and maintain it.</td><td>Compare the setup fee, recurring fees and rates for changes outside the package.</td><td>We scope the work first and quote the build, third-party fees and optional support separately in CAD.</td></tr>
-        </tbody>
-      </table>
-      <div class="compare-example">
-        <div><h3>Where does a standard setup stop fitting?</h3><p>If an estimator adds trim to a quote, who updates the crew’s instructions? Who checks the touch-up before the invoice goes out? We build those decisions into the job record.</p></div>
-        <a class="btn dark" href="#owner" data-change>Review the change →</a>
-      </div>
+      <div id="guide" role="status"></div>
+      <div id="owner" role="region" aria-label="West Pine Painting job register"></div>
+      <div class="work-foot"><span>Sample jobs · No messages or payments sent</span><a href="https://aokanalab.com/index.html?topic=painting#contact">Ask about this setup ↗</a></div>
     </section>
     </main>
   <script>(() => {
@@ -470,7 +598,7 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
       name,work,place,state,total,paid,date,history:[event],id:1048-i,rate:20,days:3,deposit:Math.round(total/5)
     }));
   }
-  let jobs = initial();
+  let jobs;
   let selected = 0;
   const past = [];
   const phase = j => states[j.state][0];
@@ -500,7 +628,7 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
     ['visit','A web enquiry becomes a callback with a named owner and deadline.'],
     ['measure','Maya reaches Sam and confirms a time to measure the rooms.'],
     ['submit','Maya approves labour and materials. No payment has come in.'],
-    ['wait','The estimate goes out. Watch the open quotes total.'],
+    ['wait','The estimate goes out. The financial summary includes the open quote.'],
     ['ask','Three days go by. A reminder prompts Maya to follow up.'],
     ['expand','Sam asks for trim. The automated follow-up pauses for Maya.'],
     ['accept','Maya sends the revised price. Only the new quote counts.'],
@@ -515,14 +643,15 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
   function stopTour(note=idleGuide) {
     clearTimeout(timer);
     timer=null;
-    play.textContent='▶ Watch a full job';
+    play.textContent='Guided tour';
     guide.textContent=note;
     root.classList.remove('watching');
     root.querySelector('.up-next')?.classList.remove('up-next');
   }
+  document.getElementById('play')?.addEventListener('click',()=>stopTour());
   function tourStep(i) {
     if(i===tourSteps.length) {
-      stopTour('Sam paid '+cash(jobs[0].paid)+' in full. Nora’s invoice is still outstanding. Open her job to collect it.');
+      stopTour('Job #1048 paid in full · '+cash(jobs[0].paid)+' received.');
       return;
     }
     const [action,caption]=tourSteps[i];
@@ -542,39 +671,26 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
     jobs=initial();
     selected=0;
     draw();
-    play.textContent='Ⅱ Take over';
+    play.textContent='Stop tour';
     root.classList.add('watching');
-    play.parentElement.scrollIntoView({block:'start'});
+    play.closest(".work-title").scrollIntoView({block:'start'});
     tourStep(0);
   });
-  function openChange(){
-    stopTour();
-    if(jobs[0].state!=='question') {
-      snapshot();
-      const sample=initial()[0];
+  const showChange = params.get('case')==='painting' ||
+    (!params.has('case') && !params.has('demo') && !fromDesk && !['#demo','#compare'].includes(location.hash));
+  function initScenario(){
+    jobs=initial();
+    selected=params.get('case')==='invoice'?3:0;
+    if(showChange) {
+      const sample=jobs[0];
       sample.work=scopes[1];
       sample.place=areas[0];
       sample.total=2500;
       sample.draft=['2000','500'];
       sample.history=['Site visit completed. Walls only · two coats.','Estimate sent for $2,500.','Trim requested. Follow-up paused pending review.'];
       sample.state='question';
-      jobs[0]=sample;
     }
-    selected=0;
-    draw();
   }
-  document.querySelectorAll('[data-change],[data-invoice]').forEach(link=>link.addEventListener('click',event=>{
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();
-    if(link.hasAttribute('data-invoice')){
-      stopTour();
-      selected=3;
-      draw();
-    }else openChange();
-    if(location.hash!=='#owner')location.hash='owner';
-    root.scrollIntoView({block:'start'});
-    root.querySelector('h3').focus({preventScroll:true});
-  }));
   root.addEventListener('keydown',()=>stopTour());
   root.addEventListener('focusin',e=>{
     if(e.target.matches('input,:focus-visible')) stopTour();
@@ -597,10 +713,10 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
     function panel(heading,description,buttons,body='') {
       title=heading;info=description;actions=buttons;detail=body;
     }
-    const accept=primary('accept','Record acceptance');
+    const accept=primary('accept','Review acceptance');
     const decline=alt('decline','Mark declined');
     const paid=primary('pay','Record payment · '+cash(due));
-    const confirmJob=primary('finish','Confirm sign-off & issue invoice');
+    const confirmJob=primary('finish','Review sign-off');
     const waitLabel='Log no response · '+j.days+' days';
     switch(j.state) {
       case 'lead':
@@ -638,17 +754,17 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
       case 'waiting':
       case 'revised':
         panel(j.state==='waiting'?'Estimate sent':'Revised estimate sent','Awaiting customer approval · Follow-up scheduled',
-          (j.state==='revised'?accept+alt('wait',waitLabel):primary('wait',waitLabel)+alt('accept','Record acceptance'))+decline,
-          line('Estimate #'+j.id,cash(j.total))+line('Deposit on approval',j.rate?j.rate+'%':'Not required')+line('Follow-up','Maya · in '+j.days+' days'));
+          (j.state==='revised'?accept+alt('wait',waitLabel):primary('wait',waitLabel)+alt('accept','Review acceptance'))+decline,
+          line('Estimate #'+j.id+(j.expanded?' · v2':''),cash(j.total))+line('Deposit on approval',j.rate?j.rate+'%':'Not required')+line('Follow-up','Maya · in '+j.days+' days'));
         break;
       case 'stale':
         panel('Estimate follow-up due', 'No response for '+j.days+' days · Assigned to Maya',
-          (j.expanded?accept:primary('ask','Log change request')+alt('accept','Record acceptance'))+decline,
+          (j.expanded?accept:primary('ask','Log change request')+alt('accept','Review acceptance'))+decline,
           line('Estimate #'+j.id,cash(j.total))+msg('Follow-up draft · Maya','Hi '+first+', any questions about the '+room+' estimate before you decide?'));
         break;
       case 'question':
         panel('Scope change requested', 'Follow-up paused pending estimate review',
-          primary('expand','Add '+(j.id===1047?'cabinet pulls':'trim')+' & resend')+alt('keep','Retain original scope')+decline,
+          primary('expand','Review revised estimate')+alt('keep','Retain original scope')+decline,
           msg(j.name+' · Reply',j.id===1047?'Can you include new pulls for the cabinets?':'Can you paint the trim as well?')+
           line('Current estimate',cash(j.total))+line('Proposed addition','+ $300')+line('Revised total',cash(j.total+300)));
         break;
@@ -707,15 +823,16 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
     const docName=stage===6?'Receipt':stage===5?'Invoice':stage===4?'Work order':'Estimate';
     const preview=j.total && j.state!=='declined'?'<button type="button" data-act="document">View '+docName.toLowerCase()+' ↗</button>':'';
     root.dataset.stage=j.state;
+    const ledgerOpen = root.querySelector('.ledger')?.open;
     root.innerHTML=
-      '<div class="owner-bar"><b>West Pine Painting</b><span>Job management · CAD</span><button type="button" data-act="undo" '+(past.length?'':'disabled')+'>Undo</button><button type="button" data-act="reset">Reset</button><button type="button" data-act="export">Export CSV ↓</button></div>'+
-      '<div class="figures" aria-live="polite">'+metric('Open estimates',pending,'Awaiting a decision')+metric('Contract value',contracts,'All accepted estimates')+metric('Cash received',sum(job=>job.paid),'Including deposits')+metric('Unpaid invoices',sum(invoice),'Outstanding balance')+'</div>'+
-      '<div class="owner-grid"><div class="owner-queue"><div class="queue-label">All jobs · 4</div>'+rows+'</div>'+
-      '<div class="owner-body"><div class="job-heading"><b>'+j.name+' · '+j.place+'</b>'+preview+'<span>#'+j.id+'</span></div>'+
+      '<div class="owner-bar"><b>All jobs <span>4</span></b><button type="button" data-act="undo" '+(past.length?'':'disabled')+'>Undo</button><button type="button" data-act="reset">Reset</button><button type="button" data-act="export">Export CSV ↓</button></div>'+
+      '<div class="owner-grid"><div class="owner-queue">'+rows+'</div>'+
+      '<div class="owner-body"><div class="job-heading"><div><b>'+j.name+'</b><span>#'+j.id+' · '+j.place+'</span></div>'+preview+'</div>'+
       '<div class="job-path" aria-label="Job progress">'+progress+'</div>'+
       '<h3 tabindex="-1">'+title+'</h3><p class="info">'+info+'</p>'+
       '<form class="decision"><div class="document">'+detail+'</div><div class="operations">'+actions+'</div></form>'+
-      '<div class="history" aria-live="polite"><p><b>Activity</b> '+j.history.at(-1)+'</p>'+(j.history.length>1?'<details><summary>Job history ('+j.history.length+')</summary>'+notes+'</details>':'')+'</div></div></div>';
+      '<div class="history" aria-live="polite"><p><b>Activity</b> '+j.history.at(-1)+'</p>'+(j.history.length>1?'<details><summary>Job history ('+j.history.length+')</summary>'+notes+'</details>':'')+'</div></div></div>'+
+      '<details class="ledger" '+(ledgerOpen?'open':'')+'><summary>Financial summary · CAD</summary><div class="figures" aria-live="polite">'+metric('Open estimates',pending,'Awaiting a decision')+metric('Contract value',contracts,'All accepted estimates')+metric('Cash received',sum(job=>job.paid),'Including deposits')+metric('Unpaid invoices',sum(invoice),'Outstanding balance')+'</div></details>';
     const draft=root.querySelector('#draft');
     if (draft) {
       const rate=root.querySelector('#rate');
@@ -743,15 +860,17 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
       const doc=document.createElement('dialog');
       doc.id='job-paper';
       doc.setAttribute('aria-label',docName+' for '+j.name);
-      const items=j.draft?line('Labour',cash(+j.draft[0]))+line('Paint & supplies',cash(+j.draft[1])):line('Original scope',cash(j.total-(j.expanded?300:0)));
+      const items=j.draft?line('Labour',cash(+j.draft[0]))+line('Paint & supplies',cash(+j.draft[1])):line('Original scope',cash(j.total-(j.addition||0)));
       doc.innerHTML='<div class="paper-top"><strong>West Pine Painting</strong><button aria-label="Close document">×</button></div>'+
         '<small>Sample only · CAD · No tax calculation</small><h2>'+docName+' #'+j.id+'</h2>'+
-        '<b>'+j.name+' · '+j.place+'</b><p>'+j.work+'</p>'+
-        '<div class="document">'+items+(j.expanded?line('Scope change',cash(300)):'')+line('Total',cash(j.total))+
+        '<b>'+j.name+' · '+j.place+'</b><p>'+j.work+(j.expanded?' · Estimate v2':'')+'</p>'+
+        '<div class="document">'+items+(j.expanded?line('Scope change',cash(j.addition)):'')+line('Total',cash(j.total))+
         (stage===2?line('Deposit on approval · '+j.rate+'%',cash(j.total*j.rate/100)):line('Paid to date',cash(j.paid)))+
         (stage===3?line('Deposit due',cash(j.deposit)):'')+
         (stage===4?line('Crew A',dates[j.date]||'Not scheduled'):'')+
         (stage>=5?line('Balance due',cash(invoice(j))):'')+'</div>'+
+        (j.approval?'<p><b>Approval · Sample email</b><br>'+j.approval+'</p>':'')+
+        (j.signoff?'<p><b>Sign-off · Sample email</b><br>'+j.signoff+'</p>':'')+
         '<small>'+label(j)+' · Fictional job, no payment requested.</small><button class="main-act">Print / Save PDF</button>';
       document.body.append(doc);
       doc.querySelector('button').onclick=()=>doc.close();
@@ -762,7 +881,7 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
     if(moveFocus && timer===null) {
       root.querySelector('h3').focus({preventScroll:true});
       const top=root.getBoundingClientRect().top;
-      if(top<0 || top>90) root.scrollIntoView({block:'start'});
+      if(top<0 || top>innerHeight*0.45) root.scrollIntoView({block:'start'});
     }
   }
   function download() {
@@ -786,6 +905,52 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
     record(j,'waiting','Sent '+cash(j.total)+' estimate. Labour '+cash(labour)+', supplies '+cash(paint)+'. Follow-up in '+j.days+' days.');
     draw(true);
   });
+  function reply(j,act){
+    return act==='accept' ?
+      'I approve estimate #'+j.id+' (v'+(j.expanded?2:1)+') for '+j.work+' at '+cash(j.total)+'.' :
+      (j.state==='fix'?'The touch-up is complete. ':'')+'I have inspected the work at '+j.place+' and approve the completed job.';
+  }
+  function reviewEstimate(j,confirm){
+    const box=document.createElement('dialog');
+    box.id='job-paper';
+    box.setAttribute('aria-labelledby','revision-title');
+    box.innerHTML='<div class="paper-top"><strong>West Pine Painting</strong><button aria-label="Cancel">×</button></div>'+
+      '<h2 id="revision-title">Estimate #'+j.id+' · v2</h2><p>'+j.name+' · '+j.place+'</p>'+
+      '<form><div class="document"><div class="item"><span>'+j.work+'</span><b>'+cash(j.total)+'</b></div>'+
+      '<label>'+(j.id===1047?'Cabinet pulls':'Trim')+' · CAD<input id="addition" type="number" min="0.01" max="99999" step="0.01" value="300" required></label>'+
+      '<div class="item"><span>Revised total</span><b id="revised"></b></div></div>'+
+      '<small>Replaces v1 · Sample only, no email sent</small><button id="resend" class="main-act">Send revised estimate</button></form>';
+    document.body.append(box);
+    const input=box.querySelector('input');
+    input.oninput=()=>{box.querySelector('#revised').textContent=input.validity.valid?cash(j.total+input.valueAsNumber):'—'};
+    input.oninput();
+    box.querySelector('button').onclick=()=>box.close();
+    box.querySelector('form').onsubmit=e=>{
+      e.preventDefault();
+      const addition=input.valueAsNumber;
+      box.close();
+      box.remove();
+      confirm(addition);
+    };
+    box.addEventListener('close',()=>box.remove(),{once:true});
+    box.showModal();
+  }
+  function reviewReply(j,act,confirm){
+    const accepting=act==='accept';
+    const box=document.createElement('dialog');
+    box.id='job-paper';
+    box.setAttribute('aria-labelledby','reply-title');
+    box.innerHTML='<div class="paper-top"><strong>West Pine Painting</strong><button aria-label="Cancel">×</button></div>'+
+      '<h2 id="reply-title">'+(accepting?'Estimate approval':'Completion sign-off')+'</h2>'+
+      '<small>'+j.name+' · Sample email reply</small><blockquote>“'+reply(j,act)+'”</blockquote>'+
+      '<p>'+(accepting?'Deposit on approval · '+cash(Math.round(j.total*j.rate)/100):'Invoice balance · '+cash(j.total-j.paid))+'</p>'+
+      '<button id="confirm-reply" class="main-act">'+(accepting?'Save approval':'Save sign-off & issue invoice')+'</button>';
+    document.body.append(box);
+    box.querySelector('button').onclick=()=>box.close();
+    box.querySelector('#confirm-reply').onclick=()=>{box.close();box.remove();confirm()};
+    box.addEventListener('close',()=>box.remove(),{once:true});
+    box.showModal();
+  }
   root.addEventListener('click',e=>{
     if(e.isTrusted) stopTour();
     const button=e.target.closest('button');
@@ -793,6 +958,15 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
     const {job,act,day}=button.dataset;
     const j=jobs[selected];
     if(job!==undefined) {selected=Number(job);draw(true);return}
+    if(act==='document')return;
+    if(act==='expand' && timer===null && !button.dataset.addition){
+      reviewEstimate(j,addition=>{button.dataset.addition=String(addition);button.click()});
+      return;
+    }
+    if((act==='accept'||act==='finish') && timer===null && !button.hasAttribute('data-reviewed')){
+      reviewReply(j,act,()=>{button.dataset.reviewed='true';button.click()});
+      return;
+    }
     if(act==='export') {download();return}
     if(act==='undo') {
       if (past.length) ({jobs,selected}=JSON.parse(past.pop()));
@@ -811,7 +985,7 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
       j.date=index;
       record(j,'booked',(old?old+' released. Old reminder cancelled. ':'')+'Crew A booked for '+dates[index]+'. Work order created and visit reminder set.');
     } else switch(act) {
-      case 'reset': jobs=initial();selected=0;break;
+      case 'reset':initScenario();break;
       case 'miss':record(j,'retry','Call unanswered at 2:00 PM. Retry assigned to Maya.');break;
       case 'stop':record(j,'stopped','Contact blocked. Pending callbacks cancelled.');break;
       case 'visit':record(j,'visit','Site visit confirmed for tomorrow at 10:00 AM. Callback completed.');break;
@@ -823,12 +997,15 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
       case 'ask':record(j,'question','Change request received. Estimate follow-up paused.');break;
       case 'expand':
         j.expanded=true;
-        j.total+=300;
+        j.addition=Number(button.dataset.addition||300);
+        j.total=Math.round((j.total+j.addition)*100)/100;
         j.work+=j.id===1047?' + pulls':' + trim';
         record(j,'revised','Revised quote sent for '+cash(j.total)+'. Prior quote replaced.');break;
       case 'keep':record(j,'revised','Maya explained the original scope. Price unchanged.');break;
       case 'decline':record(j,'declined','Customer declined. Quote removed from pipeline. Follow-ups stopped.');break;
       case 'accept':
+        j.approval=reply(j,act);
+        j.history.push(j.name+' · Email approval · '+j.approval);
         j.deposit=Math.round(j.total*j.rate)/100;
         record(j,j.rate?'deposit':'slot','Accepted at '+cash(j.total)+'. Quote reminders cancelled. '+(j.rate?'Deposit requested.':'No deposit required.'));break;
       case 'fail':record(j,'failed','Payment failed. No cash posted or crew day held.');break;
@@ -839,6 +1016,8 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
       case 'keepdate':record(j,'booked','Original day reconfirmed. Reminder restored.');break;
       case 'issue':record(j,'fix','Touch-up assigned to Crew A. Billing on hold.');break;
       case 'finish':
+        j.signoff=reply(j,act);
+        j.history.push(j.name+' · Email sign-off · '+j.signoff);
         record(j,'invoice','Signed off on '+dates[j.date]+'. Invoice issued for '+cash(j.total-j.paid)+'.');break;
       case 'late':record(j,'overdue','Invoice overdue by 7 days. Payment review assigned to owner.');break;
       case 'part':{
@@ -854,9 +1033,8 @@ body:has(#job-paper[open])>:not(#job-paper),#job-paper button,#job-paper .main-a
     }
     draw(true);
   });
-  if(params.get('case')==='invoice')selected=3;
-  if(params.get('case')==='painting')openChange();
-  else draw();
+  initScenario();
+  draw();
 })();
 </script>
 </body>

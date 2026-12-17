@@ -1,6 +1,6 @@
 # AokanaLab Agency
 
-为温哥华本地服务商提供询价、报价跟进和预约管理服务。[Agency 官网](https://aokanalab.com/)与[技术博客](https://blog.aokanalab.com/)均已上线。[试用报价演示](https://aokanalab.com/?demo=quote#demo)。付费邮箱留到真实外联前再开通。
+面向温哥华中小企业提供定制软件、自动化与系统集成。[Agency 官网](https://aokanalab.com/)与[技术博客](https://blog.aokanalab.com/)均已上线。[行业原型](https://aokanalab.com/portfolio)与 [C$99 手动报价表试点](https://aokanalab.com/#tracker)分开介绍。付费邮箱留到真实外联前再开通。
 
 **本地预览**　[英文官网](website/index.html) · [桌面截图](demos/website-desktop.jpg) · [手机截图](demos/website-mobile.jpg) · [一页英文介绍](website/AokanaLab-services.pdf)
 
