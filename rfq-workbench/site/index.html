@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estimator Desk | RFQ intake for metal fabricators | AokanaLab</title>
+  <meta name="description" content="Review buyer emails, worksheets and cutting profiles in your browser. Catch dimensional conflicts, prepare an Excel intake and draft the questions your buyer needs to answer.">
+  <meta name="theme-color" content="#f8f8f1">
+  <link rel="canonical" href="https://rfq.aokanalab.com/">
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top wrap">
+    <a class="brand" href="./index.html" aria-label="Estimator Desk home"><img src="./mark.svg" alt="" width="34" height="34"><span>Estimator Desk</span></a>
+    <nav aria-label="Primary"><a class="nav-case" href="#case">Sample review</a><a class="small-cta" href="./demo/index.html">Open demo <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="headline">
+      <div class="intro">
+        <p class="eyebrow"><span class="rule"></span> RFQ intake for metal fabricators</p>
+        <h1 id="headline">Catch drawing conflicts <em>before you quote.</em></h1>
+        <p class="lead">Bring the buyer’s email, spreadsheet and cut files to one desk. See which parts can go to costing and which need a question back.</p>
+        <div class="actions"><a class="button" href="./demo/index.html">Try the workbench <span aria-hidden="true">↗</span></a><a class="textlink" href="#case">Review a sample <span aria-hidden="true">↓</span></a></div>
+        <p class="local"><span aria-hidden="true">◈</span> Files stay in your browser. No account required.</p>
+      </div>
+      <figure class="sheet" aria-label="Sample rear plate drawing and width comparison">
+        <div class="sheet-head"><span>Profile inspection</span><span>JF/4086 &nbsp; / &nbsp; FX02/RR</span></div>
+        <div class="drawing"><div class="drawing-name">Rear frame plate</div><img src="./rear-plate.png" width="1100" height="475" alt="Plan view of the original Prusa MK3 rear plate, with its holes, slots and cutouts"></div>
+        <dl class="readings"><div><dt>Buyer drawing</dt><dd>280 <small>mm</small></dd></div><div><dt>DXF profile</dt><dd>278 <small>mm</small></dd></div></dl>
+        <figcaption><span class="hold"><i></i> On hold</span><span>Width differs by 2 mm</span></figcaption>
+      </figure>
+    </section>
+    <section class="case" id="case" aria-labelledby="case-title"><div class="case-inner wrap">
+      <div class="case-copy"><p class="eyebrow"><span class="rule"></span> Sample review &nbsp;/&nbsp; JF/4086</p>
+        <h2 id="case-title">One inquiry. <br>Two decisions.</h2>
+        <p>A fictional buyer requested two replacement blanks. After the estimator mapped the workbook and confirmed the model units, one line was ready for costing.</p>
+        <a class="textlink" href="./frame-blank-case.zip" download>Download the case files <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="case-detail">
+        <table><caption>Frame blank review</caption><thead><tr><th scope="col">Quote line</th><th scope="col">Drawing</th><th scope="col">Profile</th><th scope="col">Decision</th></tr></thead>
+        <tbody><tr><th scope="row">Front plate<small>FX01/FR</small></th><td>205 mm</td><td>205 mm</td><td><span class="status ready">To costing</span></td></tr>
+        <tr><th scope="row">Rear plate<small>FX02/RR</small></th><td>280 mm</td><td>278 mm</td><td><span class="status stopped">On hold</span></td></tr></tbody></table>
+        <blockquote><div class="mail-label">From the clarification draft</div><p>“Overall width differs: drawing 280 mm, profile 278 mm. Please provide a corrected drawing set.”</p></blockquote>
+      </div>
+    </div></section>
+    <section class="workflow wrap" aria-labelledby="workflow-title"><p class="eyebrow"><span class="rule"></span> Inside the workbench</p><h2 id="workflow-title">From inbox to estimate intake.</h2>
+      <div class="steps"><article><h3>Open the RFQ</h3><p>Import an .eml with its attachments or try the built-in sample. Check the buyer’s words beside the worksheet and drawings.</p></article>
+      <article><h3>Review each line</h3><p>Map unfamiliar columns and confirm missing fields. A conflicting dimension keeps that part on hold.</p></article>
+      <article><h3>Hand off the result</h3><p>Export an Excel intake with the line decisions. Review and save an English clarification email for the buyer.</p></article></div>
+      <a class="button" href="./demo/index.html">Open Estimator Desk <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+  <footer><div class="foot wrap"><span>Estimator Desk by <a href="https://aokanalab.com/">AokanaLab</a></span><span>Drawing: <a href="https://github.com/prusa3d/Original-Prusa-i3/tree/529e5ad6892ce3b25015b7cca7f0481b8335a76c/Frame">Original Prusa i3</a> · <a href="./drawing-license.txt">GPL v2</a> · <a href="./notices.txt">Software notices</a></span></div></footer>
+</body></html>

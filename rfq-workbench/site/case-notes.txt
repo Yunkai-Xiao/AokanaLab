@@ -1,0 +1,21 @@
+Frame blank RFQ • Estimator Desk by AokanaLab
+
+Open the workbench at https://rfq.aokanalab.com/demo/ or use its offline HTML.
+Extract this ZIP first. Choose .eml file and import 01 - Frame blank inquiry.
+The original inquiry includes the buyer workbook, drawing sheet and two DXFs.
+The buyer, email, requested dimensions and order are fictional.
+
+Select Map buyer worksheet. The purchasing table has its headers on row 11.
+Map the part, description, material, thickness, finish and the three quantity
+columns. Check the original message for the quote deadline and collection.
+Review the unit declaration. You can edit the clarification email to ask for
+units before comparing dimensions. Import message 02 into the same session.
+For each line, select its unit-declared profile, confirm the sources and check
+the buyer fields. Front width 205 mm matches. Rear width is 280 mm on the
+buyer's receiving sheet and 278 mm on the unit-confirmed cut profile.
+The rear line stays on hold. Save the intake workbook and draft a buyer reply.
+Example outputs are included for comparison.
+
+CAD source: Original Prusa i3 MK3 front and rear plates, Prusa Research.
+https://github.com/prusa3d/Original-Prusa-i3/tree/529e5ad6892ce3b25015b7cca7f0481b8335a76c/Frame
+Original DXF source files and their GNU GPL v2 license accompany this example.

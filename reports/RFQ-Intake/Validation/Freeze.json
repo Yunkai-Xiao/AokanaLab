@@ -1,0 +1,11 @@
+{
+  "timestamp_utc": "2026-12-09T23:43:58.6971905+00:00",
+  "file": "Start-Demo.html",
+  "sha256": "e672c15d2241f910a0da52316e2f0a94b8d695294158d21546f8b1f1dbf2006e",
+  "third_case_selected": false,
+  "regression_cases": [
+    "AQ-2619 geometry / partial hold and corrected replacement",
+    "CB-771 HTML / multi-sheet and manual mapping checks"
+  ],
+  "protocol": "Use exactly this browser artifact. Select third design after this record. Do not tune the parser to the new case. Archive fields, operator interventions and actual outputs."
+}
