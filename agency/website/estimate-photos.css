@@ -1,74 +1,80 @@
-body{--ink:#152f3c;--dark:#123444;--base:#f1f6f7;--grey:#526873;--line:#d4e0e3;--accent:#076456}
+body.photos{--ink:#192b3a;--grey:#586777;--line:#dce2e7;--base:#f8fafb;--accent:#116b60;--soft:#fff5df}
 [hidden]{display:none!important}
-.intro h1{font-size:clamp(32px,4vw,57px)}
-.brand strong{font:650 18px/1.3 "Segoe UI",Arial,sans-serif}
-.cases{display:flex;background:var(--base);border-bottom:1px solid var(--line)}
-.cases button{padding:12px 16px;color:var(--grey);border-bottom:3px solid transparent}
-.cases button[aria-pressed=true]{background:white;color:var(--accent);border-color:var(--accent)}
-.cases button:focus-visible{outline-offset:-4px}
-#held,#answer{padding:12px;margin-top:12px;border-radius:7px;background:var(--base)}
-#answer{color:var(--accent)}
-.explain p{margin-top:14px}
-.explain>div{flex:1}
-#desk h2{font-size:clamp(21px,2vw,26px);margin:12px 0;letter-spacing:-.55px}
-#title:focus{outline:none}
-.file,.project{display:flex;align-items:center;gap:15px;border:1px solid var(--line);background:white;border-radius:9px}
-.file{margin-top:16px;overflow:hidden}
-.file svg{width:30%;flex:none}
-.file span,.project span{display:block;color:var(--grey);font-size:14px}
-.project{padding:15px 18px;margin-top:12px;justify-content:space-between;flex-wrap:wrap}
-.project b{font-size:16px}
-.project button{border:1px solid var(--accent);padding:10px 14px;color:var(--accent);border-radius:7px}
-.project button:hover{background:var(--accent);color:white}
-#outside{border-left:4px solid #ce732e}
-#outside span{color:#9c420f;font-weight:600}
-#outside.attached{border-color:#8ec6b3;border-left-color:var(--accent);background:#f1faf7}
-#outside.attached span,#question{color:var(--accent)}
-#reply,#warning,#follow,#estimate{margin-top:16px}
-#reply{border-top:1px solid var(--line);padding-top:16px}
-#reply small{margin-bottom:8px}
-#warning{color:#85330e;background:#fff2df;padding:14px;border-radius:7px}
-.import{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
-.import button{color:white;background:var(--accent);padding:10px 14px;border-radius:7px}
-.import a{font-size:14px;text-decoration:underline}
+.photos #desk{font:14px/1.5 "Segoe UI",Arial,sans-serif;border:1px solid var(--line);border-radius:8px;box-shadow:none}
+.photos .layout{grid-template-columns:21% 34% 45%}
+.photos aside,.photos .board{padding:0;min-width:0;background:white}
+.photos .cases{border-right:1px solid var(--line);background:var(--base)}
+.photos .bar,.photos .from,.photos .file,.photos .import,.photos .project{display:flex;align-items:center;gap:10px}
+.photos .bar{background:var(--base);border-bottom:1px solid var(--line);height:45px;padding:0 20px;font-weight:600}
+.photos .bar span,#size{margin-left:auto}
+.photos .bar span,.photos time,.photos .sub,.photos .state,.photos .project span{color:var(--grey);font-size:13px;font-weight:400}
+.photos #desk svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.photos .from{justify-content:space-between}
+.photos .cases button{display:block;width:100%;padding:16px 18px;text-align:left;border-bottom:1px solid var(--line);background:white;font-weight:400}
+.photos .cases button b{display:block;margin:4px 0;font-weight:600}
+.photos .cases button:hover{background:#f2f6f6}
+.photos .cases button[aria-pressed=true]{background:#e9f4f1;box-shadow:inset 3px 0 var(--accent)}
+.photos .cases button:focus-visible{outline-offset:-4px}
+.photos .mail,.photos .review{padding:22px 20px}
+.photos #desk h2,.photos .explain h2{font:600 18px/1.3 "Segoe UI",Arial,sans-serif;letter-spacing:-.35px;margin:0 0 16px}
+.photos #title:focus{outline:none}
+#message,#reply{margin:16px 0}
+.photos .file,#reply{border-top:1px solid var(--line);padding-top:14px}
+.photos .file svg,.photos #outside.attached span,#answer{color:var(--accent)}
+.photos #file-status{color:var(--grey);margin:3px 0 0 29px;font-size:13px}
+.photos .project{justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:13px 0}
+.photos .project:first-child{border-top:1px solid var(--line)}
+.photos .project span{display:block;margin-top:3px}
+.photos #outside span{color:#8b4900}
+.photos .project button,.photos .import button,.photos .primary{font-size:14px;padding:8px 12px;border-radius:5px;font-weight:600;line-height:1.4}
+.photos .project button,.photos .import button{color:var(--accent);border:1px solid #a3bab8}
+.photos .project button:hover,.photos .import button:hover{background:#f1f7f6}
+.photos .primary{margin-top:14px}
+#held,#answer,#follow,#estimate,#warning{margin-top:16px}
+#answer,#warning{padding:10px 12px;border-radius:4px}
+#answer{background:#e9f4f1}
+#warning{color:#804006;background:var(--soft)}
+.photos .import{flex-wrap:wrap;gap:8px 16px}
+.photos .import a{font-size:13px;text-decoration:underline}
 #import-note{margin:8px 0 16px}
-#source{padding:10px 12px;background:var(--base);margin-bottom:10px;color:var(--accent)}
-#condition{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--grey);font-size:14px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:10px}
-.fields label{font-size:14px;font-weight:600}
-.fields input,.fields select{display:block;background:white;margin-top:5px;border:1px solid #9baeb4;border-radius:6px;padding:10px;width:100%;font:inherit;font-size:16px;cursor:auto}
-.fields select{cursor:pointer}
-.primary,#question{margin-top:14px;display:inline-block}
-#question{text-decoration:underline;text-underline-offset:4px}
-.note button{padding-block:10px}
-@media(max-width:880px){
- .file{max-width:280px}
- .file svg{width:75px}
- .intro p{margin-top:8px}
+#source,#condition{color:var(--grey);font-size:13px;margin-bottom:10px}
+#condition{margin-top:12px}
+.photos .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
+.photos .fields label{font-size:13px;font-weight:600}
+.photos .fields input,.photos .fields select{display:block;background:white;margin-top:5px;border:1px solid #9baeb4;border-radius:5px;padding:8px;width:100%;font:inherit;font-size:16px;cursor:auto}
+.photos .fields select{cursor:pointer}
+.photos .note button{padding-block:8px}
+.photos .explain{gap:36px;font-size:14px;color:var(--ink)}
+.photos .explain>div{flex:1}
+.photos .explain a{margin:14px 16px 0 0;color:var(--accent)}
+@media(max-width:1050px){
+ .photos .layout{grid-template-columns:43% 57%}
+ .photos .cases{display:flex;grid-column:1/-1;border:none}
+ .photos .cases button{flex:1;padding:10px 16px}
+ .photos .cases .bar,.photos .cases .from{display:none}
+ .photos aside{border-right:1px solid var(--line);border-bottom:none}
+ .photos .explain>div+div{margin-top:20px}
 }
-@media(max-width:600px){
- .cases button{flex:1;font-size:13px;padding:10px 4px}
- header{height:62px}
- .intro{padding:22px 0 18px}
- .intro p{font-size:15px;line-height:1.42}
- #desk h2{margin:7px 0;font-size:20px}
- .file{margin-top:11px}
- .project{padding:11px;gap:8px}
- .project b{font-size:15px}
- .project button{padding:9px;font-size:14px;min-height:42px}
- #hall span{max-width:135px;font-size:13px}
- .note{align-items:center;margin-top:8px}
- .fields{gap:8px}
+@media(max-width:740px){
+ .photos .layout{display:block}
+ .photos .mail,.photos .review{padding:16px}
+ .photos .cases button{padding:8px 12px;font-size:13px}
+ .photos .cases button b{margin:0}
+ .photos .cases button[aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
+ .photos aside{border:0}
+ .photos .bar{height:38px;padding:0 16px;border-top:1px solid var(--line)}
+ .photos aside .bar,.photos .mail .from+.sub{display:none}
+ .photos #desk h2{font-size:17px;margin-bottom:8px}
+ #message{margin:10px 0}
+ .photos .file{padding-top:10px}
+ .photos .project{padding:12px 0}
+ .photos .project button{font-size:13px;padding:9px}
+ .photos .project>div{flex:1;min-width:115px}
+ .photos .note{align-items:center;margin-top:6px}
 }
-@media(max-width:365px){
- .intro small{letter-spacing:.6px;font-size:10px}
- .intro h1{font-size:27px}
- .intro p{font-size:14px}
- #desk h2{font-size:17px}
- aside,.board{padding:14px}
- .project{padding:9px}
- .project b,.project button{font-size:13px}
- .project button{padding:6px}
- #hall span{max-width:112px}
+@media(max-width:370px){
+ .photos .mail,.photos .review{padding:12px}
+ .photos .cases button{font-size:12px;padding-inline:6px}
+ .photos .project button{padding:8px 6px}
 }
 @media print{body>header,body>main{display:block}}

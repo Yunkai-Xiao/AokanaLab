@@ -1,6 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const state = { owner: '', price: '', complex:false, confirmed:false };
+  const threads = [{complex:false}, {complex:true}];
+  let state = threads[0];
   let request;
   const importHint = $('import-note').textContent;
   function cancelImport() {
@@ -9,8 +10,9 @@
     $('import-note').textContent = importHint;
   }
   const initial = {};
-  for(const id of ['first','second','pending','message','filename','warning']) initial[id] = $(id).textContent;
+  for(const id of ['subject','size','stamp','first','second','pending','message','filename','warning']) initial[id] = $(id).textContent;
   const twoExteriors = {
+    subject:'Exterior estimates',size:'1.6 MB',stamp:'Mon · 8:40 AM',
     first:'P-021 · Maple St', second:'P-022 · Birch St',
     pending:'Exterior · Wed reminder active',
     message:'Here’s the photo you asked for. Thanks, Sam',
@@ -18,11 +20,28 @@
     warning:'Sam confirmed Birch St. Maple St still has its own Wednesday reminder. Neither job has changed.'
   };
   function choose(complex) {
-    state.complex = complex;
+    if(state.complex === complex) return;
+    const saved = threads[Number(complex)];
+    if (!$('estimate').hidden) {
+      state.draft = { owner:$('owner').value, price:$('price').value };
+    }
+    state = saved;
     $('simple').setAttribute('aria-pressed',String(!complex));
     $('complex').setAttribute('aria-pressed',String(complex));
     for(const [id,text] of Object.entries(complex ? twoExteriors : initial)) $(id).textContent = text;
-    reset();
+    const {held,confirmed,attached,draft,quote,replied} = saved;
+    reset(confirmed);
+    if (held && !confirmed) $('hold').click();
+    if (attached) $('match').click();
+    if (draft) {
+      $('owner').value = draft.owner;
+      $('price').value = draft.price;
+    }
+    if (quote) sent(quote.owner,quote.amount,quote.date,quote.source);
+    if (replied) $('receive').click();
+  }
+  function status(label) {
+    $(state.complex ? 'complex' : 'simple').querySelector('.state').textContent = label;
   }
   $('simple').onclick = () => choose(false);
   $('complex').onclick = () => choose(true);
@@ -39,6 +58,8 @@
   };
 
   $('hold').onclick = () => {
+    state.held = true;
+    status('Awaiting address');
     $('hold').hidden = true;
     $('held').hidden = false;
     $('file-status').textContent = 'On hold · No address';
@@ -47,6 +68,7 @@
 
   $('confirm').onclick = () => {
     state.confirmed = true;
+    status('Address confirmed');
     $('held').hidden = true;
     $('answer').hidden = $('wrong').hidden = $('match').hidden = false;
     $('file-status').textContent = 'Address confirmed';
@@ -55,6 +77,8 @@
 
   $('match').onclick = () => {
     if (!$('estimate').hidden) return reset(state.confirmed);
+    state.attached = true;
+    status('Ready to quote');
     $('warning').hidden = $('wrong').hidden = true;
     $('match').textContent = 'Undo match';
     $('file-status').textContent = state.complex ? 'Attached to P-022' : 'Attached to P-015';
@@ -66,7 +90,8 @@
 
   function reset(confirmed = false) {
     cancelImport();
-    state.confirmed = confirmed;
+    Object.assign(state,{confirmed:!!confirmed,held:false,attached:false,draft:null,quote:null,replied:false});
+    status(confirmed ? 'Address confirmed' : state.complex ? 'Missing address' : 'No project ID');
     const blocked = state.complex && !confirmed;
     $('estimate').reset();
     $('wrong').textContent = state.complex ? 'Attach to P-021' : 'Attach to P-014';
@@ -79,11 +104,15 @@
     $('match').hidden = $('wrong').hidden = blocked;
     $('answer').hidden = !confirmed;
     $('hold').hidden = !blocked;
-    heading(confirmed ? 'Match the confirmed address' : blocked ? 'Two addresses. No match yet.' : 'Where does this photo belong?');
+    heading(confirmed ? 'Match the confirmed address' : blocked ? 'Address required' : 'Match attachment');
   }
   $('reset').onclick = () => reset();
 
-  function sent(owner, amount, date) {
+  function sent(owner, amount, date, source = '') {
+    state.quote = {owner, amount, date, source};
+    status('Follow-up scheduled');
+    $('source').hidden = !source;
+    $('source').textContent = source;
     cancelImport();
     state.price = amount.toLocaleString('en-CA',{style:'currency',currency:'CAD'});
     state.owner = owner;
@@ -112,9 +141,7 @@
       if (signal.aborted) return;
       if (rows.length !== 1) throw Error('No unique match');
       const row = rows[0];
-      $('source').textContent = 'Sample export · ' + id + ' · Sent ' + row.sent + ' · Amount and estimator imported.';
-      $('source').hidden = false;
-      sent(row.owner,row.amountCAD,row.sent);
+      sent(row.owner,row.amountCAD,row.sent,'Sample export · ' + id + ' · Sent ' + row.sent);
     } catch {
       if (signal.aborted) return;
       $('import').disabled = false;
@@ -123,6 +150,8 @@
   };
 
   $('receive').onclick = () => {
+    state.replied = true;
+    status('Reply needed');
     $('condition').hidden = false;
     $('reply').hidden = false;
     $('receive').hidden = true;

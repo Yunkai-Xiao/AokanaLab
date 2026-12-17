@@ -7,30 +7,37 @@
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="workflow.css">
   <link rel="stylesheet" href="film.css">
+  <link rel="stylesheet" href="workspace.css">
   <script defer src="workflow.js"></script>
   <script defer src="film.js"></script>
 </head>
-<body>
-  <header><a href="index.html" class="logo"><img src="mark.svg" alt="" width="32"> AokanaLab</a><a href="portfolio.html">← Portfolio</a></header>
-  <main>
-    <div class="intro"><div><small id="sector"></small><h1 id="headline"></h1></div><p id="brief"></p></div>
-    <section id="walkthrough">
-      <div class="split"><h2 id="topic"></h2><div class="case-actions"><a href="#desk">Try the workflow ↓</a><a id="question">Ask a question →</a></div></div>
-      <div class="cinema">
-        <video id="film" playsinline controls preload="none" aria-labelledby="topic"></video>
-        <button id="play"><span class="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9Z"/></svg><span id="duration"></span></span></button>
-      </div>
-    </section>
+<body class="work-app planner">
+  <header class="app-head">
+    <div class="app-width">
+      <div class="app-brand"><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M3 19 9 5l6 14M8 14h5M13 5l7 14"/></svg></i><span>Local business</span></div>
+      <div class="app-meta"><span>Sample data</span><a href="portfolio.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="m10 5-7 7 7 7M3 12h18"/></svg> Portfolio</a></div>
+    </div>
+  </header>
+  <main class="app-width">
+    <div class="work-title">
+      <div><h1 id="headline"></h1><span id="sector"></span></div>
+      <div class="tools"><button type="button" id="play" class="tool" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/></svg><span id="duration"></span></button><button class="tool" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg>Reset</button></div>
+    </div>
     <section id="desk" aria-label="Interactive workspace"></section>
-    <div class="note"><span>Fictional records · Changes stay in this tab. No messages or orders are sent.</span><button id="reset">Reset sample</button></div>
-    <section class="explain">
-      <div><small>How it works</small><h2 id="reason"></h2><p id="connection"></p></div>
-      <div><small>Custom software · Quoted separately</small><p id="fit"></p>
-        <p>We’ll check compatibility and quote one-time costs, recurring fees and an estimated timeline.</p>
-        <a id="discuss">Ask Yunkai for a quote →</a>
-      </div>
-    </section>
+    <div class="work-foot"><span>Fictional records · No messages or orders sent</span><a id="question">Ask about this setup ↗</a></div>
+    <details class="context"><summary>Workflow and integration details</summary>
+      <p id="brief"></p><h2 id="reason"></h2><p id="connection"></p><p id="fit"></p>
+      <a id="discuss">Request a custom quote ↗</a>
+    </details>
   </main>
+  <dialog id="walkthrough" aria-labelledby="topic">
+    <div class="video-bar"><h2 id="topic"></h2><button type="button" aria-label="Close video" id="dismiss">×</button></div>
+    <div class="cinema">
+      <video id="film" playsinline controls preload="none" aria-labelledby="topic"></video>
+      <button id="replay" type="button" aria-label="Play video"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M7 4v16l12-8Z" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+    <div class="video-bar"><span>Sample records · English captions</span><button id="return-work" type="button">Back to work →</button></div>
+  </dialog>
   <dialog id="paper" aria-labelledby="sheet-title"><button id="close" aria-label="Close document">×</button><article></article><button id="print">Print / Save PDF</button></dialog>
 </body>
 </html>

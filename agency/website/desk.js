@@ -37,12 +37,15 @@ const key = Object.hasOwn(examples, requested) ? requested : 'quote';
 const data = examples[key];
 const booking = key === 'booking';
 const officeFirst = key === 'quote' && params.get('view') === 'office';
-document.querySelector('nav a[href="?demo=' + key + '"]').setAttribute('aria-current','page');
-document.querySelectorAll('nav a:not([aria-current])').forEach(link=>link.remove());
+if (key !== 'quote') {
+  const nav = document.querySelector('.app-tabs');
+  nav.innerHTML = '<a aria-current="page" href="?demo='+key+'">'+(booking ? 'Bookings' : 'Missed calls')+'</a>';
+}
+document.querySelector('.app-brand span').textContent = data.company;
 for (const id of ['company','title','help','send','queue']) el(id).textContent = data[id];
 el('company').textContent = data.company + ' · Sample';
 el('enquire').href = 'index.html?topic=' + (booking ? 'salon' : 'callback') + '#contact';
-el('business').textContent = data.company + '  /  Sample office';
+
 el('scope').hidden = booking;
 for (const id of ['work','area']) {
   const [label, ...options] = data[id];
@@ -65,10 +68,10 @@ function showScenario() {
   el('advance').hidden = !retry || tuesday || !!called;
   el('undo-miss').hidden = !retry || !!called;
   el('receipt').parentElement.classList.toggle('late', tuesday && !called);
-  el('receipt').textContent = !sam ? 'Two callbacks are open. Add a sample website request to see who takes it.' :
+  el('receipt').textContent = !sam ? 'New website enquiries go to Maya for a callback within 30 minutes.' :
     called ? data.done : !retry ? data.assigned :
-    tuesday ? 'Overdue by 15 minutes · Maya still owns Sam’s callback. Log the call once they’ve spoken.' :
-    'No answer · Maya will retry Sam tomorrow, Tuesday at 9:00 am. The task stays open.';
+    tuesday ? 'Overdue by 15 minutes · Sam Park · Assigned to Maya' :
+    'No answer · Maya’s next attempt is due Tuesday at 9:00 am.';
 }
 
 function render() {
@@ -114,7 +117,7 @@ function render() {
   });
 }
 function office(show) {
-  el('office').hidden = !show;
+  el('office-view').hidden = !show;
   el('intake').hidden = show;
   window.scrollTo(0,0);
   if (!officeFirst) (show ? el('jobs').querySelector('button') : el('work')).focus({preventScroll:true});

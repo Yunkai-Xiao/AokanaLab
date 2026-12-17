@@ -92,3 +92,37 @@ tr:first-child:not(.complete) {background:#fffaef}
   .office-first td:last-child {max-width:114px}
   .bottom {font-size:13px;text-align:right}
 }
+.calls .app-brand span {color:white}
+.calls .app-meta a {font-size:13px}
+.calls .app-tabs a {letter-spacing:0}
+.calls .app-meta svg {filter:none}
+.calls .tools button {margin:0}
+.calls .work-title time{color:inherit;font:inherit;letter-spacing:0}
+.calls #office {padding:0}
+.calls .notice {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;border:0;border-bottom:1px solid var(--line);background:white;padding:18px 22px;font-size:14px;color:#294655}
+.calls .notice.late {background:#fff8ef;color:#883b13}
+.calls #scenario {margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.calls button {border-radius:6px;font:600 13px/1.4 "Segoe UI",Arial,sans-serif}
+.calls td button {background:white;border-color:#adbac6;color:#2b4856;padding:7px 13px}
+.calls td button:hover {background:#eaf5f1}
+.calls .complete button {color:var(--green);background:#ecf7f3}
+.calls #handoff {margin:12px 22px}
+.calls th,.calls td{font-size:14px;border-color:var(--line);padding:15px 22px}
+.calls th {font-size:13px;color:var(--grey);padding-block:10px;background:var(--base)}
+.calls tr:last-child td {border:0}
+.calls tr:first-child:not(.complete) {background:white}
+.calls tr.late td:nth-child(4),.calls tr.late td:nth-child(4) small {color:#a33c19}
+.calls #scope {font-size:13px;margin:0}
+.calls #intake {margin:32px auto;max-width:870px}
+.calls #entry h1 {font:650 26px/1.2 "Segoe UI",Arial,sans-serif;letter-spacing:-.6px}
+@media(max-width:900px){.calls th,.calls td{padding:12px 8px}}
+@media(max-width:730px){
+  .calls .notice {padding:15px}
+  .calls th,.calls td{padding:0}
+  .calls tr{padding:15px}
+  .calls tr:last-child{border-bottom:0}
+  .calls #office h1 {font-size:20px}
+  .calls td:first-child {font-size:16px}
+  .calls .work-title h1 {font-size:19px}
+  .calls td button {padding:9px}
+}
