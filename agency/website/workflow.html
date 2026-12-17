@@ -15,7 +15,7 @@
   <main>
     <div class="intro"><div><small id="sector"></small><h1 id="headline"></h1></div><p id="brief"></p></div>
     <section id="walkthrough">
-      <div class="split"><h2 id="topic"></h2><a href="#desk">Try the workflow ↓</a></div>
+      <div class="split"><h2 id="topic"></h2><div class="case-actions"><a href="#desk">Try the workflow ↓</a><a id="question">Ask a question →</a></div></div>
       <div class="cinema">
         <video id="film" playsinline controls preload="none" aria-labelledby="topic"></video>
         <button id="play"><span class="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9Z"/></svg><span id="duration"></span></span></button>
@@ -23,7 +23,13 @@
     </section>
     <section id="desk" aria-label="Interactive workspace"></section>
     <div class="note"><span>Fictional records · Changes stay in this tab. No messages or orders are sent.</span><button id="reset">Reset sample</button></div>
-    <section class="explain"><div><small>Design decisions</small><h2 id="reason"></h2></div><div><p id="connection"></p><a id="discuss">Discuss a workflow with Yunkai →</a></div></section>
+    <section class="explain">
+      <div><small>How it works</small><h2 id="reason"></h2><p id="connection"></p></div>
+      <div><small>Custom software · Quoted separately</small><p id="fit"></p>
+        <p>We’ll check compatibility and quote one-time costs, recurring fees and an estimated timeline.</p>
+        <a id="discuss">Ask Yunkai for a quote →</a>
+      </div>
+    </section>
   </main>
   <dialog id="paper" aria-labelledby="sheet-title"><button id="close" aria-label="Close document">×</button><article></article><button id="print">Print / Save PDF</button></dialog>
 </body>

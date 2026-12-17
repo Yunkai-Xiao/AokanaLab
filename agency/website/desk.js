@@ -1,11 +1,11 @@
 const el = id => document.getElementById(id);
 const examples = {
   quote: {
-    company: 'West Pine Painting', title: 'Request a painting quote',
-    help: 'Interior painting · Vancouver, BC',
+    company: 'West Pine Painting', title: 'From request to callback',
+    help: 'Choose a sample request. See who gets the callback and when it’s due. No message will be sent.',
     work: ['What needs painting?', 'Living room', 'Living room & hallway', 'Two bedrooms'],
     area: ['Neighbourhood', 'Mount Pleasant', 'Kitsilano', 'Riley Park'],
-    send: 'Request quote', source: 'Website', queue: 'Quote callbacks', action: 'Log call',
+    send: 'Show the office queue', source: 'Website', queue: 'Quote callbacks', action: 'Log call',
     assigned: 'Sam Park · Quote requested · Assigned to Maya · Callback due at 2:00 PM',
     done: 'Sam Park · Callback completed by Maya · Site visit pending',
     status: 'Called', others: ['Kitchen cabinets', 'Exterior trim']
@@ -31,27 +31,50 @@ const examples = {
     status: 'Checked', others: ['Nail trim', 'Full groom']
   }
 };
-const requested = new URLSearchParams(location.search).get('demo');
+const params = new URLSearchParams(location.search);
+const requested = params.get('demo');
 const key = Object.hasOwn(examples, requested) ? requested : 'quote';
 const data = examples[key];
+const booking = key === 'booking';
+const officeFirst = key === 'quote' && params.get('view') === 'office';
 document.querySelector('nav a[href="?demo=' + key + '"]').setAttribute('aria-current','page');
 document.querySelectorAll('nav a:not([aria-current])').forEach(link=>link.remove());
 for (const id of ['company','title','help','send','queue']) el(id).textContent = data[id];
-el('business').textContent = data.company + '  /  Office';
+el('company').textContent = data.company + ' · Sample';
+el('enquire').href = 'index.html?topic=' + (booking ? 'salon' : 'callback') + '#contact';
+el('business').textContent = data.company + '  /  Sample office';
+el('scope').hidden = booking;
 for (const id of ['work','area']) {
   const [label, ...options] = data[id];
   el(id + 'Label').textContent = label;
   options.forEach(option => el(id).add(new Option(option)));
 }
-const booking = key === 'booking';
 const jobs = [
   ['Jo Lee', data.others[0], booking ? 'Wed · 3 pm' : 'Fairview', 'Lee', '3:00 pm', ''],
   ['Kai Bell', data.others[1], booking ? 'Thu · 10 am' : 'Marpole', 'Maya', '4:30 pm', '']
 ];
+let sam;
+let retry = false;
+let tuesday = false;
+
+function showScenario() {
+  const called = sam && sam[5];
+  el('clock').textContent = tuesday ? 'Tuesday · 9:15 am' : 'Monday · 1:30 pm';
+  el('incoming').hidden = !!sam;
+  el('miss').hidden = !sam || retry || !!called;
+  el('advance').hidden = !retry || tuesday || !!called;
+  el('undo-miss').hidden = !retry || !!called;
+  el('receipt').parentElement.classList.toggle('late', tuesday && !called);
+  el('receipt').textContent = !sam ? 'Two callbacks are open. Add a sample website request to see who takes it.' :
+    called ? data.done : !retry ? data.assigned :
+    tuesday ? 'Overdue by 15 minutes · Maya still owns Sam’s callback. Log the call once they’ve spoken.' :
+    'No answer · Maya will retry Sam tomorrow, Tuesday at 9:00 am. The task stays open.';
+}
 
 function render() {
+  if (officeFirst) showScenario();
   const handoff = el('handoff');
-  handoff.hidden = key !== 'quote' || !jobs[0][5];
+  handoff.hidden = key !== 'quote' || !sam || !sam[5];
   if (!handoff.hidden) {
     handoff.href = 'painting.html?source=callback&work=' + el('work').selectedIndex + '&area=' + el('area').selectedIndex + '#demo';
   }
@@ -61,7 +84,12 @@ function render() {
     const [name, work, area, owner, due, outcome] = job;
     const row = el('jobs').insertRow();
     if (outcome) row.className = 'complete';
-    for (const [value, subtitle] of [[name, data.source], [work, area], [owner], [due]]) {
+    else if (tuesday) row.className = 'late';
+    const retrying = job === sam && retry;
+    const day = retrying ? 'Tue' : 'Mon';
+    const dueLabel = officeFirst ? day + ' · ' + due : due;
+    const note = outcome ? '' : tuesday ? 'Overdue' : retrying ? 'Retry' : '';
+    for (const [value, subtitle] of [[name, data.source], [work, area], [owner], [dueLabel, note]]) {
       const cell = row.insertCell();
       cell.textContent = value;
       if (subtitle) {
@@ -72,11 +100,12 @@ function render() {
     }
     const cell = row.insertCell();
     const action = document.createElement('button');
-    action.textContent = outcome ? '✓ ' + outcome : data.action;
-    action.setAttribute('aria-label', (outcome ? 'Undo ' + outcome : data.action) + ' · ' + name);
+    const label = officeFirst ? 'Reached' : data.action;
+    action.textContent = outcome ? (officeFirst ? 'Undo · ' : '✓ ') + outcome : label;
+    action.setAttribute('aria-label', (outcome ? 'Undo ' + outcome : label) + ' · ' + name);
     action.addEventListener('click', () => {
       job[5] = outcome ? '' : data.status;
-      el('receipt').textContent = job === jobs[0] ? (outcome ? data.assigned : data.done) :
+      if (!officeFirst) el('receipt').textContent = job === sam ? (outcome ? data.assigned : data.done) :
         name + (outcome ? ' · Task reopened.' : ' · ' + data.status + '. Reminder cleared for this task.');
       render();
       el('jobs').rows[jobs.indexOf(job)].querySelector('button').focus({preventScroll:true});
@@ -88,23 +117,64 @@ function office(show) {
   el('office').hidden = !show;
   el('intake').hidden = show;
   window.scrollTo(0,0);
-  (show ? el('jobs').querySelector('button') : el('work')).focus({preventScroll:true});
+  if (!officeFirst) (show ? el('jobs').querySelector('button') : el('work')).focus({preventScroll:true});
 }
 el('entry').addEventListener('submit', event => {
   event.preventDefault();
-  jobs.unshift(['Sam Park', el('work').value, el('area').value, 'Maya', '2:00 pm', '']);
+  addRequest();
+});
+function addRequest() {
+  if (sam) return;
+  sam = ['Sam Park', el('work').value, el('area').value, 'Maya', '2:00 pm', ''];
+  jobs.unshift(sam);
   el('receipt').textContent = data.assigned;
   render();
   office(true);
-});
+}
+if (officeFirst) {
+  el('office').classList.add('office-first');
+  el('scenario').hidden = false;
+  el('incoming').addEventListener('click', () => {
+    addRequest();
+    el('miss').focus({preventScroll:true});
+  });
+  el('miss').addEventListener('click', () => {
+    retry = true;
+    sam[4] = '9:00 am';
+    render();
+    el('advance').focus({preventScroll:true});
+  });
+  el('advance').addEventListener('click', () => {
+    tuesday = true;
+    render();
+    el('jobs').querySelector('button').focus({preventScroll:true});
+  });
+  el('undo-miss').addEventListener('click', () => {
+    retry = tuesday = false;
+    sam[4] = '2:00 pm';
+    render();
+    el('miss').focus({preventScroll:true});
+  });
+  render();
+  office(true);
+}
 el('again').addEventListener('click', () => {
-  jobs.shift();
+  if (sam) jobs.shift();
+  sam = null;
+  retry = tuesday = false;
   jobs.forEach(job => job[5] = '');
-  office(false);
+  render();
+  office(officeFirst);
+  if (officeFirst) el('incoming').focus({preventScroll:true});
 });
 el('export').addEventListener('click', () => {
-  const lines = [['Customer','Request',booking ? 'Requested time' : 'Neighbourhood','Owner','Due Monday','Task status'],
-    ...jobs.map(job => [...job.slice(0,5), job[5] || 'Open'])];
+  const lines = [['Customer','Request',booking ? 'Requested time' : 'Neighbourhood','Owner',officeFirst ? 'Due' : 'Due Monday','Task status'],
+    ...jobs.map(job => {
+      const retrying = retry && job === sam;
+      const due = officeFirst ? (retrying ? 'Tuesday ' : 'Monday ') + job[4] : job[4];
+      const pending = retrying ? 'Retry' : 'Open';
+      return [...job.slice(0,4), due, job[5] || (tuesday ? pending + ' · Overdue' : pending)];
+    })];
   const csv = lines.map(row => row.map(value => '"' + value.replaceAll('"','""') + '"').join(',')).join('\r\n');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob(['\uFEFF',csv], {type:'text/csv;charset=utf-8'}));

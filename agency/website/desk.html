@@ -32,17 +32,26 @@
       </form>
     </section>
     <section id="office" hidden>
-      <div class="toolbar"><div class="label" id="business"></div><time>Monday · 1:30 pm</time></div>
+      <div class="toolbar"><div class="label" id="business"></div><time id="clock">Monday · 1:30 pm</time></div>
       <div class="toolbar"><h1 id="queue"></h1><button class="quiet" id="export">Export CSV ↓</button></div>
-      <div class="notice" role="status" id="receipt"></div>
+      <div class="notice">
+        <div role="status" id="receipt"></div>
+        <div id="scenario" hidden>
+          <button id="incoming">Simulate new enquiry →</button>
+          <button id="miss" hidden>Sam didn’t answer</button>
+          <button id="advance" hidden>Skip to Tuesday · 9:15 am</button>
+          <button id="undo-miss" class="quiet" hidden>Undo attempt</button>
+        </div>
+      </div>
       <a id="handoff" hidden>Open job #1048 →</a>
       <table>
         <thead><tr><th>Customer</th><th>Request</th><th>Assigned to</th><th>Due</th><th>Next step</th></tr></thead>
         <tbody id="jobs"></tbody>
       </table>
-      <div class="toolbar bottom"><button id="again" class="quiet">Reset sample data</button><a href="index.html#contact">Discuss a setup for my team ↗</a></div>
+      <div class="toolbar bottom"><button id="again" class="quiet">Reset sample data</button><a id="enquire" href="index.html#contact">Ask about my setup ↗</a></div>
+      <small id="scope" hidden>Sample data only. Automatic assignment and reminders require a separate quote.</small>
     </section>
-    <footer>Working example with fictional customers. Nothing is sent or booked. Changes last until you leave this page.</footer>
+    <footer>Fictional requests. Nothing is sent or booked. <a href="portfolio.html">Back to portfolio</a></footer>
   </main>
 </body>
 </html>

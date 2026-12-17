@@ -11,6 +11,7 @@
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="film.css">
   <link rel="stylesheet" href="owner.css">
+  <link rel="stylesheet" href="case-links.css">
   <link rel="stylesheet" href="print.css" media="print">
   <script src="film.js" defer></script>
   <script src="owner.js" defer></script>
@@ -31,10 +32,13 @@
   <main>
     <section class="block" id="walkthrough">
       <div class="wrap">
-        <div class="eyebrow">Residential painting · Video walkthrough</div>
+        <div class="eyebrow">Residential painting · Prototype</div>
         <div class="film-title">
           <h1>How a $300 change reaches the crew.</h1>
-          <a href="#owner" data-change class="textlink">Try this job <svg><use href="#arrow"/></svg></a>
+          <div class="case-actions">
+            <a href="#owner" data-change class="textlink">Try this job ↓</a>
+            <a href="index.html?topic=painting#contact" class="textlink">Ask a question <svg><use href="#arrow"/></svg></a>
+          </div>
         </div>
         <div class="cinema">
           <video id="film" playsinline controls preload="none" poster="videos/painting.webp" aria-label="From a painting change request to the final invoice">
@@ -52,11 +56,16 @@
         </div>
       </div>
     </section>
-    <section class="wrap services" id="services" aria-label="Painting workflow">
-      <a href="desk.html?demo=quote" data-service="quote"><svg><use href="#quote"/></svg><div><h2>Quote requests</h2><p>Pass room details from the enquiry to the estimator.</p></div><svg><use href="#out"/></svg></a>
-      <a href="?case=painting#owner" data-change><svg><use href="#date"/></svg><div><h2>Changes on site</h2><p>Keep crew instructions in sync with the approved price.</p></div><svg><use href="#arrow"/></svg></a>
-      <a href="?case=invoice#owner" data-invoice><svg><use href="#phone"/></svg><div><h2>Outstanding invoices</h2><p>Review an overdue balance and record a partial payment.</p></div><svg><use href="#arrow"/></svg></a>
+    <section class="wrap job-links" id="services" aria-label="Painting workflow">
+      <a href="desk.html?demo=quote&amp;view=office" data-service="quote">See who calls back <svg><use href="#arrow"/></svg></a>
+      <a href="estimate-photos.html">Match emailed photos <svg><use href="#arrow"/></svg></a>
+      <a href="?case=painting#owner" data-change>Review a change <svg><use href="#arrow"/></svg></a>
+      <a href="?case=invoice#owner" data-invoice>Check a late payment <svg><use href="#arrow"/></svg></a>
     </section>
+    <div class="wrap tracker-option">
+      <a class="textlink" href="index.html#pilot">30-day quote tracker · C$99 <svg><use href="#arrow"/></svg></a>
+      <p>Manual spreadsheet pilot, plus applicable taxes. Custom software is quoted separately.</p>
+    </div>
     <section id="demo" class="block">
       <div class="print-only wrap">
         <div class="eyebrow">Example · A residential painter</div>
@@ -64,18 +73,20 @@
         <p>Sam requests a quote. Maya arranges a visit and approves the price. A reminder flags unanswered quotes. Once Sam accepts and pays the deposit, the crew can book a day. The final invoice credits the deposit and tracks the unpaid balance.</p>
       </div>
       <div class="wrap">
-        <div class="eyebrow">Owner demo · Vancouver painting company</div>
+        <div class="eyebrow">Owner demo · Sample jobs</div>
         <h2>From first enquiry to final payment.</h2>
-        <p class="owner-intro">Sam asks for trim after the quote goes out. <a class="textlink" data-change href="#owner">Open the change request</a> and follow it through to the crew’s work order and the final invoice.</p>
-        <div class="tour"><button id="tour" class="btn dark" aria-controls="owner">▶ Watch a full job</button><span id="guide">Or open any of the four jobs below. They share one crew and one ledger.</span></div>
+        <p class="owner-intro"><a class="textlink" data-change href="#owner">Review Sam’s request</a> to add trim. Check the crew’s instructions after approval.</p>
+        <div class="tour"><button id="tour" class="btn dark" aria-controls="owner">▶ Watch a full job</button><span id="guide">Four jobs share one crew and one ledger.</span></div>
         <div id="owner" role="region" aria-label="West Pine Painting owner workspace"></div>
-        <div class="owner-foot"><p>Fictional records in this tab. No live integrations, messages or payments. Reload to reset.</p><a href="#contact" class="textlink">Map my own process <svg><use href="#arrow"/></svg></a></div>
+        <div class="owner-foot"><p>Fictional jobs. No messages or payments leave this tab.</p><a href="#contact" class="textlink">Ask about my tools <svg><use href="#arrow"/></svg></a></div>
       </div>
     </section>
     <section id="compare" class="wrap block">
-      <div class="eyebrow">Choosing a setup</div>
-      <h2>When is a custom build worth it?</h2>
-      <p class="compare-intro">If a standard workflow fits, a subscription or a setup package may be enough. A custom build is worth considering when staff still copy details between tools or check booking rules by hand.</p>
+      <div class="eyebrow">From estimate to invoice</div>
+      <h2>Who clears a job for billing?</h2>
+      <p class="compare-intro">The estimator prices the change. Customer approval updates the work order. If the crew flags a touch-up, the invoice waits for sign-off.</p>
+      <details>
+      <summary>Compare software and setup options</summary>
       <table aria-label="Three ways to set up a service business workflow">
         <thead><tr><th scope="col">What to compare</th><th scope="col">Self-service<br><small>Off-the-shelf software</small></th><th scope="col">Template setup<br><small>Prebuilt by a provider</small></th><th scope="col">AokanaLab<br><small>Built around your workflow</small></th></tr></thead>
         <tbody>
@@ -86,16 +97,16 @@
           <tr><th scope="row">Time and cost</th><td>Allow for the subscription and staff time to configure and maintain it.</td><td>Compare the setup fee, recurring fees and rates for changes outside the package.</td><td>We scope the work first and quote the build, third-party fees and optional support separately in CAD.</td></tr>
         </tbody>
       </table>
+      </details>
       <div class="compare-example">
-        <div><h3>Where does a standard setup stop fitting?</h3><p>If an estimator adds trim to a quote, who updates the crew’s instructions? Who checks the touch-up before the invoice goes out? We build those decisions into the job record.</p></div>
-        <a class="btn dark" href="#owner" data-change>Review the change <svg><use href="#arrow"/></svg></a>
+        <a class="textlink" href="#owner" data-change>Review the change ↑</a>
       </div>
     </section>
     <section id="contact" class="block">
       <div class="wrap columns">
-        <h2>Talk through a painting job.</h2>
-        <div><p>Tell Yunkai how your team handles estimates, change orders or sign-off. Leave out customer details.</p>
-          <a class="textlink handout" href="mailto:hello@aokanalab.com?subject=Painting%20job%20management">Discuss my workflow <svg><use href="#out"/></svg></a>
+        <h2>Already use job software?</h2>
+        <div><p>Share your software name and one step you’d like to improve. We’ll check what can sync and quote the custom work separately, with setup costs, recurring fees and an estimated timeline.</p>
+          <a class="textlink handout" href="index.html?topic=painting#contact">Ask for a custom quote <svg><use href="#arrow"/></svg></a>
         </div>
       </div>
     </section>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Matching emailed photos to painting estimates | AokanaLab</title>
+  <meta name="description" content="Try a sample painting inbox. Match a homeowner’s photo to one of two estimates, assign a follow-up and see what happens when the customer replies.">
+  <link rel="canonical" href="https://aokanalab.com/estimate-photos">
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="workflow.css">
+  <link rel="stylesheet" href="estimate-photos.css">
+  <script defer src="estimate-photos.js"></script>
+</head>
+<body>
+  <header><a href="index.html" class="logo"><img src="mark.svg" alt="" width="32">AokanaLab</a><a href="portfolio.html">← Portfolio</a></header>
+  <main>
+    <div class="intro">
+      <div><small>Painting · Custom software demo</small><h1>One customer. Two jobs.</h1></div>
+      <p>Match Sam’s emailed photo to the right estimate. See who needs to follow up and when.</p>
+    </div>
+    <section id="desk" aria-label="Sample estimate desk">
+      <div class="brand"><strong>West Pine Painting</strong><span>Sample inbox</span></div>
+      <div class="cases" role="group" aria-label="Choose a sample inbox">
+        <button id="simple" aria-pressed="true">Hallway &amp; exterior</button>
+        <button id="complex" aria-pressed="false">Two exteriors</button>
+      </div>
+      <div class="layout">
+        <aside>
+          <div class="split"><small>From Sam Park</small><span class="sub">Mon · 9:12 AM</span></div>
+          <h2>Photo for the quote</h2>
+          <p id="message">Here’s the front of the house. Could you include the porch railing too?</p>
+          <div class="file">
+            <svg viewBox="0 0 144 104" role="img" aria-label="Illustration of the home’s exterior and porch">
+              <defs><pattern id="siding" width="4" height="6" patternUnits="userSpaceOnUse"><rect width="4" height="6" fill="#78a6a4"/><path d="M0 0h4" stroke="#466f72"/></pattern></defs>
+              <path fill="#d4e5e5" d="M0 0h144v104H0z"/>
+              <circle fill="#ffcc7d" cx="115" cy="20" r="12"/>
+              <path fill="#719388" d="M0 52 12 19l20 49 77 5 24-37 11 20v48H0z"/>
+              <path fill="url(#siding)" d="M23 37 66 6l43 32v57H23z"/>
+              <path fill="#274653" d="M12 39 66 1l54 38h-12L66 11 24 39Z"/>
+              <path stroke="#fff3d9" stroke-width="3" fill="#345065" d="M54 27h24v15H54zM33 60h17v22H33zM82 60h17v22H82z"/>
+              <path fill="#e17749" d="M57 58h18v34H57z"/>
+              <path fill="#243f48" d="M10 55l11-10h90l11 10Z"/>
+              <path fill="none" stroke="#fff2d9" stroke-width="4" d="M23 55v38m86-38v38M23 75h29m28 0h29M23 91h86"/>
+              <path fill="none" stroke="#fff2d9" stroke-width="2" d="M30 75v16m7-16v16m7-16v16m7-16v16m31-16v16m7-16v16m7-16v16m7-16v16"/>
+              <path fill="#c2b8a2" d="M54 89h24l12 15H42z"/>
+              <path fill="#3f695a" d="M0 70q18-14 29 13 18-4 14 21H0zm144 7q-15-13-26 8-22-9-24 19h50Z"/>
+            </svg>
+            <div><b id="filename">front-porch.jpg</b><span id="file-status">No project ID</span></div>
+          </div>
+          <div id="reply" hidden><small>Sam Park · Tue, 8:40 AM</small><p>Thanks! Could we use a darker stain on the railing?</p></div>
+        </aside>
+        <div class="board">
+          <small>Sam Park · Estimate desk</small>
+          <h2 tabindex="-1" id="title">Where does this photo belong?</h2>
+          <div id="projects">
+            <div class="project" id="hall">
+              <div><b id="first">P-014 · Hallway</b><span id="pending">Quote sent · Waiting for reply</span></div>
+              <button id="wrong">Attach to P-014</button>
+            </div>
+            <div class="project" id="outside">
+              <div><b id="second">P-015 · Exterior</b><span id="status">Needs photo</span></div>
+              <button id="match">Attach to P-015</button>
+            </div>
+          </div>
+          <button class="primary" id="hold" hidden>Hold photo &amp; ask for address</button>
+          <div id="held" hidden>
+            <p>“Hi Sam, is this for Maple St or Birch St?”</p>
+            <p class="sub">Photo on hold. Both estimates are unchanged.</p>
+            <button id="confirm" class="primary">Simulate Sam’s answer</button>
+          </div>
+          <p id="answer" hidden>Sam · Mon, 10:20 AM<br><b>“It’s the Birch St house. Please include the railing.”</b></p>
+          <p id="warning" role="alert" hidden>This quote covers interior walls. The email mentions the porch railing. Check P-015 before attaching. Neither job has changed.</p>
+          <form id="estimate" hidden>
+            <div class="import">
+              <button type="button" id="import">Use a sample sent quote</button>
+              <a href="sample-estimates.json" download>View sample data ↓</a>
+            </div>
+            <p class="sub" role="status" id="import-note">Reuse a sample record by project ID or enter the quote below.</p>
+            <div class="fields">
+              <label>Estimator<select id="owner"><option>Alex</option><option>Maya</option></select></label>
+              <label>Quote (CAD)<input id="price" type="number" min="1" max="999999" step="0.01" value="3200" required></label>
+            </div>
+            <p class="sub">Exterior including porch railing · Review after 3 days</p>
+            <button class="primary" type="submit">Mark quote as sent</button>
+          </form>
+          <div id="follow" hidden>
+            <p id="source" hidden></p>
+            <p id="next"></p>
+            <button class="primary" id="receive">Simulate Sam’s reply</button>
+            <p id="condition" hidden>In a live setup, each quote needs a unique ID and a way to link replies to it. If the match is unclear, staff review the email before changing a reminder.</p>
+          </div>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to match the sample photo and update the estimates.</noscript>
+    </section>
+    <div class="note"><span>Fictional jobs · No inbox connection or emails sent.</span><button id="reset">Reset sample</button></div>
+    <section class="explain">
+      <div><small>How it works</small><h2>Keep the two quotes separate.</h2>
+        <p>Your estimator confirms the project. A matching export can supply the amount, estimator and sent date. This sample reads a file. Live updates and reply detection depend on your email and estimating tools.</p>
+      </div>
+      <div><small>Custom workflow · Quoted separately</small>
+        <p>Reply to the original email with your tools and the step you repeat. We’ll check compatibility and scope the cost and timeline. Leave out customer details.</p>
+        <a href="index.html?topic=photos#contact">Ask Yunkai about your workflow →</a>
+        <a href="index.html#tracker">Compare with the C$99 manual tracker →</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

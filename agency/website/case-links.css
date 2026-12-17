@@ -1,0 +1,32 @@
+#portfolio {padding-block:clamp(38px,4vw,64px)}
+#portfolio h1 {font-size:clamp(44px,5vw,74px);margin:15px 0}
+.industry-links {display:none}
+.portfolio-intro,.case-actions,.job-links a {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.portfolio-intro p {font-size:17px}
+.case-actions {gap:10px 24px;font-size:15px;flex:none}
+#walkthrough {scroll-margin-top:86px;padding-block:clamp(32px,3.2vw,52px)}
+.job-links {display:grid;grid-template-columns:repeat(4,1fr);padding-block:24px}
+.job-links a {padding:14px 22px;font-weight:600;border-left:1px solid var(--line)}
+.job-links a:first-child {padding-left:0;border:0}
+.job-links a:last-child {padding-right:0}
+.job-links a:hover {color:#ad4015}
+#compare details {margin-top:14px}
+.tracker-option {display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding-block:20px;border-top:1px solid var(--line)}
+.tracker-option p {font-size:15px}
+@media(max-width:1080px){
+  .job-links {grid-template-columns:repeat(2,1fr);gap:0 28px}
+  .job-links a {padding-inline:0;border:0}
+  .job-links a:nth-child(n+3) {border-top:1px solid var(--line)}
+}
+@media(max-width:740px){
+  .industry-links {display:flex;gap:6px;margin:18px 0}
+  .industry-links a {display:grid;flex:auto;place-items:center;min-height:44px;border-radius:7px;background:#e9f1eb;font-weight:600;font-size:clamp(13px,3.8vw,16px)}
+  .industry-links a:hover {background:#c8e4db}
+  #portfolio h1 {font-size:clamp(38px,10vw,52px)}
+  .portfolio-intro p {font-size:16px}
+  #portfolio .projects {margin-top:30px}
+  .case-actions {gap:10px;font-size:14px}
+  .case-actions .textlink {gap:6px}
+  .job-links {grid-template-columns:1fr;padding-block:12px}
+  .job-links a+a {border-top:1px solid var(--line)}
+}

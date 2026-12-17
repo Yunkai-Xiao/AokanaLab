@@ -8,6 +8,7 @@
   <link rel="canonical" href="https://aokanalab.com/portfolio">
   <link rel="icon" href="mark.svg">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="case-links.css">
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -24,30 +25,38 @@
   </div></header>
   <main>
     <section id="portfolio" class="wrap block">
-      <div class="eyebrow">Interactive portfolio</div>
-      <h1>Choose an industry.</h1>
-      <p>Each case includes a short video and a working prototype with fictional records.</p>
+      <div class="eyebrow">Portfolio</div>
+      <h1>Industry demos.</h1>
+      <div class="industry-links" role="group" aria-label="Open a demo">
+        <a href="painting.html?case=painting#walkthrough">Painting</a>
+        <a href="workflow.html?case=bakery">Bakery</a>
+        <a href="workflow.html?case=salon">Pet grooming</a>
+      </div>
+      <div class="portfolio-intro">
+        <p>Watch a short clip or try a prototype with fictional records.</p>
+        <a class="textlink" href="index.html#tracker">Track overdue quotes in Excel · C$99 pilot <svg><use href="#arrow"/></svg></a>
+      </div>
       <div class="projects">
         <a href="painting.html?case=painting#walkthrough">
           <div class="preview painting"><img src="painting.webp" alt="A painting estimate with a pending change to include trim"></div>
           <h3>Painting contractor</h3>
-          <p>Price an extra request, update the crew’s work order and hold the invoice until a touch-up is signed off.</p>
-          <span class="textlink">Open painting demo <svg><use href="#arrow"/></svg></span>
+          <p>Painting the trim adds $300. See how an approved change updates the crew’s work order and final bill.</p>
+          <span class="textlink">Review the change <svg><use href="#arrow"/></svg></span>
         </a>
         <a href="workflow.html?case=bakery">
           <div class="preview bread"><img src="bakery.webp" alt="Three sourdough loads scheduled against the bakery’s delivery cutoff"></div>
           <h3>Wholesale bakery</h3>
-          <p>Take a late order for 12 loaves. Fit a third bake in before the van leaves, then print a packing list by café.</p>
+          <p>Can you bake 12 extra loaves and still load the van by 8 AM? Check oven time and cooling.</p>
           <span class="textlink">Plan the bake <svg><use href="#arrow"/></svg></span>
         </a>
         <a href="workflow.html?case=salon">
           <div class="preview grooming"><img src="salon.webp" alt="Grooming station schedule showing two dogs booked into the same tub"></div>
           <h3>Pet grooming salon</h3>
-          <p>Two groomers share one tub. Resolve a double booking and keep both dogs on schedule for one family pickup.</p>
-          <span class="textlink">Resolve the clash <svg><use href="#arrow"/></svg></span>
+          <p>Two groomers need the same tub. Stagger the baths so both dogs make one family pickup.</p>
+          <span class="textlink">Fix the double booking <svg><use href="#arrow"/></svg></span>
         </a>
       </div>
-      <div class="more">More examples <a href="https://rfq.aokanalab.com/demo/" target="_blank" rel="noopener">Manufacturing RFQ review ↗</a><a href="AokanaLab-Quote-Log.xlsx" download>Quote tracker (Excel) ↓</a></div>
+      <div class="more"><a href="index.html#contact">Different industry? Ask Yunkai →</a><a href="estimate-photos.html">Match emailed photos to a painting estimate →</a><a href="https://rfq.aokanalab.com/demo/" target="_blank" rel="noopener">Manufacturing RFQ review ↗</a><a href="AokanaLab-Quote-Log.xlsx" download>Quote tracker (Excel) ↓</a></div>
     </section>
   </main>
 </body>

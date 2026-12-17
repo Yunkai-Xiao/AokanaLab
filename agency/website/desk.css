@@ -28,13 +28,20 @@ button {background:#0c6258;color:white;font-weight:600;padding:10px 16px}
 button:hover {background:#104839}
 form button {width:100%;padding:13px;margin-top:28px}
 form button:after {content:' →';margin-left:8px}
+footer a {text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 footer {text-align:center;color:#536773;font-size:14px;margin:22px auto}
 #office {padding:32px 42px}
 .toolbar {gap:10px}
 time,.quiet,small {font-size:14px;color:#506776}
 .quiet {background:white;border-color:#becbd2;color:#243e50;flex:none}
 .quiet:hover {background:#eff5f7}
-#receipt {background:#e3f3eb;color:#155442;padding:14px 18px;margin:17px 0;border-left:3px solid #19825a;font-weight:600}
+.notice {background:#e3f3eb;color:#155442;padding:14px 18px;margin:17px 0;border-left:3px solid #19825a;font-weight:600}
+#scenario {display:flex;gap:9px;flex-wrap:wrap}
+#scenario button {margin-top:10px;font-size:14px;flex:0 1 auto}
+#scope {margin-top:16px}
+.late td:nth-child(4),.late td:nth-child(4) small {color:#9b331b;font-weight:650}
+.notice.late {color:#87341d;border-color:#d96b34;background:#fff0df}
+tr.complete button:hover {color:#103e35}
 table {width:100%;border-collapse:collapse;text-align:left}
 #handoff {display:inline-block;color:#0c6258;text-decoration:underline;font-weight:600;margin-bottom:18px}
 th,td {border-bottom:1px solid #dae2e5;padding:16px 12px}
@@ -62,14 +69,15 @@ tr:first-child:not(.complete) {background:#fffaef}
   nav a {padding-block:12px}
   #intake {display:block}
   form {padding:25px 20px}
-  .interior {height:150px}
+  .interior {height:105px}
   .interior img {object-position:50% 66%}
   .label,time {font-size:11px;letter-spacing:.6px}
   time {flex:none}
   #office {padding:18px 14px}
   #office h1 {font-size:21px;letter-spacing:-.7px}
   .quiet {padding:8px;font-size:13px}
-  #receipt {font-size:15px;padding:10px}
+  .notice {font-size:15px;padding:10px}
+  #scenario button {padding:9px}
   table,tbody {display:block}
   thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
   tr {display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid #dae2e5;padding:12px 10px;gap:4px}
@@ -80,5 +88,7 @@ tr:first-child:not(.complete) {background:#fffaef}
   td:nth-child(3):before {content:'Owner · '}
   td:nth-child(4):before {content:'Due · '}
   td:last-child {grid-column:2;grid-row:3/5}
+  .office-first td:nth-child(4) {white-space:normal}
+  .office-first td:last-child {max-width:114px}
   .bottom {font-size:13px;text-align:right}
 }

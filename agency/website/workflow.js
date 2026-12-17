@@ -12,16 +12,19 @@
     '<source src="videos/'+clip+'-mobile.mp4" type="video/mp4" media="(max-width: 600px)">'+
     '<source src="videos/'+clip+'.mp4" type="video/mp4">'+
     '<track kind="captions" srclang="en" label="English" src="videos/'+clip+'.vtt" default>';
-  $('discuss').href='mailto:hello@aokanalab.com?subject='+encodeURIComponent(salon?'Grooming salon scheduling':'Wholesale bakery production planning');
-  $('sector').textContent = salon ? 'Pet grooming · Interactive example' : 'Wholesale bakery · Interactive example';
+  $('discuss').href = $('question').href = 'index.html?topic='+clip+'#contact';
+  $('sector').textContent = salon ? 'Pet grooming · Prototype' : 'Wholesale bakery · Prototype';
   $('headline').textContent = salon ? 'Two dogs. One pickup.' : 'The 8 AM bread run.';
   $('brief').textContent = salon
-    ? 'Milo and Pip have different groomers but share one tub. Find a schedule that keeps their family’s 10:30 AM pickup, then check both dogs out together.'
-    : 'A café needs 12 extra loaves. Add the late order to the morning run and check whether the bread will be cool enough to pack before the van leaves.';
-  $('reason').textContent = salon ? 'A free groomer can still be waiting for a tub.' : 'A delivery promise starts at the oven.';
+    ? 'Both dogs need the only tub at 9 AM. Can you move one bath and keep the family’s 10:30 pickup?'
+    : 'Select the late order from Harbour Café. Can you fit 12 more loaves into the run before the van leaves?';
+  $('reason').textContent = salon ? 'One notice when both dogs are ready.' : 'One bake plan, with quantities by café.';
   $('connection').textContent = salon
-    ? 'Each appointment reserves the tub only for its first half hour. The groomer stays booked for the whole service. Both pets share one pickup time, and the desk prepares one notice only after both are ready.'
-    : 'The bakery pools orders before splitting them across oven loads. Each batch needs 30 minutes in the oven and another 30 on the cooling rack. The packing list keeps every café’s allocation separate.';
+    ? 'The schedule checks the tub for the first 30 minutes and each groomer for the full visit. Both groomers mark their dog ready before the desk can confirm pickup.'
+    : 'The baker chooses the orders and start time. The plan includes cooling time and shows staff how many loaves to pack for each café.';
+  $('fit').textContent = salon
+    ? 'Share your booking software and one step you’d like to improve, such as rescheduling a family pickup.'
+    : 'Share your order software and one step you’d like to improve, such as adjusting a bake plan for late orders.';
   const desk = $('desk');
   const logo = salon ? '<path d="M6 21Q16 5 26 21C31 32 20 27 16 27S1 32 6 21Z"/><ellipse cx="4" cy="12" rx="2.5" ry="4"/><ellipse cx="11" cy="6" rx="2.5" ry="4"/><ellipse cx="21" cy="6" rx="2.5" ry="4"/><ellipse cx="28" cy="12" rx="2.5" ry="4"/>'
     : '<path d="M3 23C-2 11 8 6 16 6S34 11 29 23Q16 28 3 23ZM10 8L7 15M18 7L15 14M25 9L22 16"/>';
@@ -75,23 +78,43 @@
     return '<div class="pet">'+svg+'<div><b>'+name+'</b><p class="sub">'+service+'</p><label>Bath start'+picker('bath'+index,name+' bath start',[540,570],state.baths[index],time,state.booked)+'</label></div></div>';
   }
   function grooming(){
-    const {baths,booked,done,packed,extended}=state;
+    const {baths,booked,done,packed,extended,agreed,proposal}=state;
     const clash=baths[0]===baths[1];
     const finish=[baths[0]+90,baths[1]+(extended?90:60)];
     const pickup=Math.max(...finish);
-    const late=pickup>630;
-    const available=!clash&&!late;
+    const late=pickup>agreed;
+    const pickupTime=time(agreed);
+    const available=!clash&&!late&&!proposal;
     const both=done.every(Boolean);
-    const status=packed?'Checked out':both?'Ready for pickup':booked?'Confirmed':clash?'Tub conflict':late?'Late pickup':'Available';
+    const status=packed?'Checked out':both?'Ready for pickup':proposal?'Awaiting approval':booked?'Confirmed':clash?'Tub conflict':late?'Late pickup':'Available';
     const slot=(start,units,label,css='')=>'<div class="slot '+css+'" style="grid-column:'+((start-540)/30+1)+' / span '+units+'">'+label+'</div>';
     const track=(name,content)=>'<div class="track"><b>'+name+'</b><div>'+content+'</div></div>';
     const timeline=track('Tub 1',clash?slot(baths[0],1,'Clash','conflict'):slot(baths[0],1,'Milo')+slot(baths[1],1,'Pip'))+
       ['Ana','Jules'].map((name,i)=>track(name,slot(baths[i],1,'Bath')+slot(baths[i]+30,(finish[i]-baths[i])/30-1,i?'Pip':'Milo','cut'))).join('');
-    const info=packed?'Checked out together · $'+(extended?180:155):both?'Pickup notice ready':booked?done.filter(Boolean).length+' of 2 pets ready · Pickup notice on hold':clash?'Double booking · '+time(baths[0]):late?'Earliest pickup · '+time(pickup):'Shared pickup · 10:30 AM';
-    const detail=packed?'Household receipt issued.':both?'“Milo and Pip are both ready. We’ll see you at 10:30.”':booked?'Both groomers must mark their dog ready before the family gets a single pickup notice.':clash?'Both appointments need the only tub for the first 30 minutes.':late?'The last groom finishes after the agreed family pickup.':'Milo finishes at '+clock(finish[0])+', Pip at '+clock(finish[1])+'. One tub reservation per dog.';
-    const actions=packed?btn('sheet','View receipt'):both?btn('checkout','Check out both · $'+(extended?180:155)):booked?done.map((d,i)=>d?'':btn('done'+i,'Mark '+(i?'Pip':'Milo')+' ready')).join('')+btn('sheet','Visit sheet',true):available?btn('book','Confirm both appointments'):extended?btn('short','Restore Pip’s 60 min service'):btn('solve',baths[0]===540?'Move Pip to 9:30 AM':'Use 9:00 & 9:30 AM');
-    sheet='<h2 id="sheet-title">'+(packed?'Household receipt':'Visit sheet')+'</h2><p>Chen family · Friday · 10:30 AM pickup</p>'+['Milo','Pip'].map((n,i)=>line(n+' · '+(i?'Jules':'Ana'),clock(baths[i])+' – '+time(finish[i]))+line('Tub 1 · '+clock(baths[i])+' – '+clock(baths[i]+30),i?extended?'$90':'$65':'$90')).join('')+line(packed?'Paid · CAD':'Total · CAD','$'+(extended?180:155));
-    desk.innerHTML=brand+'<div class="layout"><aside><small>Household booking · #208</small><h2>Chen family</h2><p class="sub">One pickup · Friday at 10:30 AM</p><div class="pets">'+pet('Milo',0,'Ana · Full groom · 90 min')+pet('Pip',1,extended?'Jules · Full groom · 90 min':'Jules · Bath & trim · 60 min')+'</div>'+
+    const info=packed?'Checked out together · $'+(extended?180:155):both?'Pickup notice ready':booked?done.filter(Boolean).length+' of 2 pets ready · Pickup notice on hold':clash?'Double booking · '+time(baths[0]):late?'Earliest pickup · '+time(pickup):'Shared pickup · '+pickupTime;
+    let detail;
+    if(packed) detail='Household receipt issued.';
+    else if(both) detail='“Milo and Pip are both ready. We’ll see you at '+pickupTime+'.”';
+    else if(proposal) detail='Pip needs extra time for matting. Ask the family to approve 30 more minutes, $25 extra ($180 total) and an 11:00 AM pickup.';
+    else if(booked) detail=(extended?'Full groom approved · $180 total. ':'')+'One family notice at '+pickupTime+' once both groomers mark their dog ready.';
+    else if(clash) detail='Both appointments need the only tub for the first 30 minutes.';
+    else if(late) detail='Confirm a later pickup with the family or adjust the services.';
+    else if(agreed>630) detail='Family approved the new pickup. The 10:30 notice is cancelled.';
+    else detail='Milo finishes at '+clock(finish[0])+', Pip at '+clock(finish[1])+'. One tub reservation per dog.';
+    let actions;
+    if(packed) actions=btn('sheet','View receipt');
+    else if(both) actions=btn('checkout','Check out both · $'+(extended?180:155));
+    else if(proposal) actions=btn('accept-extra','Record approval · 11:00 AM · $180')+btn('decline-extra','Declined · Keep '+pickupTime+' · $155',true)+(done[0]?'':btn('done0','Mark Milo ready',true));
+    else if(booked){
+      actions=done.map((d,i)=>d?'':btn('done'+i,'Mark '+(i?'Pip':'Milo')+' ready')).join('');
+      if(!done[1]&&!extended)actions+=btn('extra','Pip · Propose 30 more min (+$25)',true);
+      actions+=btn('sheet','Visit sheet',true);
+    }
+    else if(available) actions=btn('book','Confirm both appointments')+(agreed>630&&pickup<=630?btn('original','Family agreed to restore 10:30 AM',true):'');
+    else if(clash||!extended) actions=btn('solve',baths[0]===540?'Move Pip to 9:30 AM':'Use 9:00 & 9:30 AM');
+    else actions=btn('approve','Record family approval for 11:00 AM')+btn('short','Restore Pip’s 60 min service',true);
+    sheet='<h2 id="sheet-title">'+(packed?'Household receipt':'Visit sheet')+'</h2><p>Chen family · Friday · '+pickupTime+' pickup</p>'+['Milo','Pip'].map((n,i)=>line(n+' · '+(i?'Jules':'Ana'),clock(baths[i])+' – '+time(finish[i]))+line('Tub 1 · '+clock(baths[i])+' – '+clock(baths[i]+30),i?extended?'$90':'$65':'$90')).join('')+line(packed?'Paid · CAD':'Total · CAD','$'+(extended?180:155));
+    desk.innerHTML=brand+'<div class="layout"><aside><small>Household booking · #208</small><h2>Chen family</h2><p class="sub">One pickup · Friday at '+pickupTime+'</p><div class="pets">'+pet('Milo',0,'Ana · Full groom · 90 min')+pet('Pip',1,extended?'Jules · Full groom · 90 min':'Jules · Bath & trim · 60 min')+'</div>'+
       (booked?'':'<label class="ticket"><input type="checkbox" id="extended" '+(extended?'checked':'')+'>Pip · Full groom (+30 min)</label>')+'</aside><section class="board"><div class="split"><h2>Station schedule</h2>'+tag(available,status)+'</div>'+
       '<div class="time"><span>9:00</span><span>9:30</span><span>10:00</span><span>10:30</span><span>11:00</span></div>'+timeline+
       '<div class="summary '+(available?'good':'')+'" role="status"><b>'+info+'</b><p>'+detail+'</p></div><div class="action">'+actions+'</div></section></div>';
@@ -101,7 +124,7 @@
     if(focus) desk.querySelector(focus)?.focus({preventScroll:true});
   }
   function reset(){
-    state=salon?{baths:[540,540],booked:false,done:[false,false],extended:false}:{selected:[true,true,false],start:390,released:false};
+    state=salon?{baths:[540,540],booked:false,done:[false,false],extended:false,agreed:630,proposal:false}:{selected:[true,true,false],start:390,released:false};
     render();
   }
   function preview(){
@@ -126,7 +149,12 @@
       case 'dispatch':case 'checkout':state.packed=true;break;
       case 'solve':state.baths=[540,570];break;
       case 'short':state.extended=false;break;
+      case 'approve':state.agreed=660;break;
+      case 'original':state.agreed=630;break;
       case 'book':state.booked=true;break;
+      case 'extra':state.proposal=true;break;
+      case 'decline-extra':state.proposal=false;break;
+      case 'accept-extra':state.proposal=false;state.extended=true;state.agreed=660;break;
       case 'done0':case 'done1':state.done[Number(button.id.slice(-1))]=true;break;
       case 'sheet':return preview();
     }

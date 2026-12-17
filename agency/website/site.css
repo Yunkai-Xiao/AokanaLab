@@ -122,14 +122,58 @@ p {color:var(--body);line-height:1.65}
 #home #compare summary {color:#277161}
 #home #compare summary:hover {color:#ad4015}
 @media screen {
-  #home .intro {padding-block:clamp(106px,9vw,165px)}
-  #home .actions {margin-top:40px}
+  #home .intro {padding-block:clamp(86px,7.6vw,145px)}
+  #home .actions {margin-top:30px}
+  #home .intro .screen-copy {max-width:43vw;text-wrap:balance}
+  #home #pilot {padding-bottom:0;align-items:start}
+  #pilot h2 {margin-bottom:16px}
+  #pilot p+p {margin-top:12px}
+  #pilot .textlink {margin-top:18px}
+  #pilot>div:first-child {padding-top:24px}
+  .sample-grid {width:100%;margin-top:15px;text-align:left;background:white;border:1px solid var(--line);border-collapse:collapse;font-size:clamp(12px,3.4vw,14px)}
+  .sample-grid caption {text-align:left;margin-bottom:6px}
+  .sample-grid tr {border-bottom:1px solid var(--line)}
+  .sample-grid th,.sample-grid td {padding:8px 4px}
+  .sample-grid strong {color:#9c3911}
+  #fees-link {margin-right:18px}
+  .offer {border:1px solid #c6d4c9;background:#f0f4ec;border-radius:12px;padding:clamp(22px,3vw,42px)}
+  .offer p {margin-top:12px}
+  .offer .fee {display:flex;align-items:center;gap:14px;font-size:14px;line-height:1.35;color:#226152;margin:10px 0 16px}
+  .offer .fee strong {font:normal 42px Georgia,serif;letter-spacing:-2px}
+  .offer details {padding:16px 0;border:0}
+  .offer summary {font-size:16px;letter-spacing:0}
+  .offer .btn {margin-top:4px}
+  #service-info {width:min(92%,535px);padding:clamp(22px,4vw,40px)}
+  #service-title {margin-top:24px;font-size:clamp(34px,4vw,48px)}
+  #service-info .eyebrow {padding-right:26px}
+  #service-info .actions {flex-wrap:wrap;gap:16px 26px}
+  #service-limit {border-left:2px solid var(--accent);padding-left:15px;font-size:15px}
+  #home .address {gap:6px 20px;max-width:fit-content}
+  #home .address a {font-weight:600;font-size:18px;color:var(--paper)}
+  #request textarea {width:100%;font:inherit;color:white;resize:vertical;background:#214b45;border:1px solid #adc0b9;margin:8px 0 14px;border-radius:7px;padding:12px}
+  #request textarea::placeholder {color:#c9d8d3}
+  #request .call-choice,.send-actions {display:flex;align-items:center;gap:10px;cursor:pointer}
+  .call-choice input {width:18px;height:18px;accent-color:var(--accent);margin:0}
+  #when {margin-top:14px;width:100%}
+  #time {margin-bottom:0}
+  .send-actions {margin-top:22px;flex-wrap:wrap;gap:9px 20px}
+  #copy-message {text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+  #request output {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+  #request output:not(:empty) {margin-top:12px;color:white}
+  #home .block {padding-block:clamp(54px,5vw,82px)}
+  #home #compare h2 {font-size:clamp(36px,4vw,58px)}
 }
 @media screen and (max-width:940px) {
   #home .intro {padding-block:75px}
 }
 @media screen and (max-width:740px) {
-  #home .intro {padding:48px 0 44px}
+  #home .intro {padding:38px 0 44px}
+  #home .intro .screen-copy {max-width:100%}
+  #home #contact h2 br {display:none}
+  #pilot>div:first-child {padding-top:0}
+  #home #contact .handout {margin-top:15px;font-size:14px;gap:5px}
+  #fees-link {margin-right:12px}
+  #home .offer .btn {font-size:15px;padding-inline:18px}
   #home .actions {margin-top:26px}
 }
 @media print { .screen-copy {display:none} }
