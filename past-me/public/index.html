@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上一局的我 · AFTERIMAGE</title><link href="/game.css" rel="stylesheet"></head>
+<body class="home">
+<canvas id="stage"></canvas><canvas id="fx"></canvas><div id="tint"></div>
+<div id="loading"><div class="glyph"></div> 正在同步时间线</div>
+<header><span class="glyph"></span> AFTERIMAGE <i></i> <small>折返计划</small></header>
+<div id="tools"><button id="audio">音效　开</button><button id="how">玩法　H</button><button id="exit" hidden>退出房间</button></div>
+<main id="screen"></main><div id="notice" role="status"></div>
+<dialog id="help"><div class="eyebrow">FIELD MANUAL　 /　01</div>
+<h2>把过去的你，也算进对手里。</h2>
+<p><b>WASD 或方向键</b> 移动。碰到金色核心自动拿起。持有每满 1 秒得 1 分，带回同色的 HOME 圈再拿 10 分。</p>
+<p><b>空格</b> 震开身边的人，击落核心。<b>Shift</b> 顺着移动方向冲刺，短暂无敌。脚下的白色细圈代表冲击范围。</p>
+<p>每轮 20 秒，共五轮。残影沿原路重复冲击，虚线圈预告攻击范围。蓝色是别人的残影，<b>橙色是过去的你，也能把你震飞。</b></p>
+<button class="hot" id="ok">明白了 <span>↵</span></button></dialog>
+<script src="/babylon.js"></script><script type="module" src="/client.js"></script></body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "past-me",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": { "start": "node server.js", "test": "node --test Tests/*.test.js" },
+  "dependencies": { "babylonjs": "9.40.0", "ws": "8.23.4" }
+}
+
