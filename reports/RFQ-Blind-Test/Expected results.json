@@ -1,0 +1,30 @@
+{
+  "baseline_sha256": "07b5e4e6c00f1244d0ff885e62c51c9a7bf424c9563805a0995098f02a0ff1fd",
+  "buyer_mail_sha256": "e7467061d6c52a1777ad1996a79e1f3fb3218e6cc58e5b4de5aba52c5404f381",
+  "upstream_commit": "fb294f7c58d0f91c379a9ef339159d4d056643e9",
+  "message": {
+    "buyer": "Jordan Lee",
+    "quote_id": "CB-771",
+    "reply_due": "2026-12-18 11:00 Pacific",
+    "requested_collection": "2027-01-15",
+    "attachment_count": 4
+  },
+  "rows": [
+    {
+      "sku": "CI-KP7",
+      "first": 8,
+      "repeat": 32,
+      "po_issue": "3.5.4",
+      "file_version_from_name_only": "3.5.5",
+      "expected": "Hold for buyer clarification; source DXF has no title-block revision."
+    },
+    {
+      "sku": "CI-BP2",
+      "first": 10,
+      "repeat": 40,
+      "po_issue": "3.4",
+      "file_version_from_name_only": "3.4",
+      "expected": "Independent pricing permitted by buyer. Verify drawing identity from file chain."
+    }
+  ]
+}

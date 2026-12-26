@@ -1,0 +1,842 @@
+[
+  {
+    "path": "?limit=10&description_chars=400&locale=zh-CN&status=in_progress",
+    "rows": [
+      {
+        "id": 23861,
+        "title": "[客户代发] GT 参数化/可复用专业系统·程序化道路·中等·#14848（平台托管 $85）",
+        "created_at": "2026-12-21T19:04:58.758554",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23861"
+      },
+      {
+        "id": 23722,
+        "title": "[客户代发] GT 动态/物理模拟·刚体多米诺·困难·#14709（平台托管 $105）",
+        "created_at": "2026-12-21T19:02:00.216942",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23722"
+      },
+      {
+        "id": 23562,
+        "title": "[客户代发] GT 建筑/室内/人造空间·现代住宅·专家·#14549（平台托管 $113）",
+        "created_at": "2026-12-21T18:57:54.615469",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23562"
+      },
+      {
+        "id": 23435,
+        "title": "[客户代发] GT 人物/人形角色·写实男性角色·专家·#14422（平台托管 $117）",
+        "created_at": "2026-12-21T18:55:38.520392",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23435"
+      },
+      {
+        "id": 23432,
+        "title": "[客户代发] GT 人物/人形角色·写实男性角色·困难·#14419（平台托管 $106）",
+        "created_at": "2026-12-21T18:55:35.557321",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23432"
+      },
+      {
+        "id": 23274,
+        "title": "[客户代发] GT 器物/产品/静物·咖啡机·专家·#14261（平台托管 $113）",
+        "created_at": "2026-12-21T18:52:57.586147",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23274"
+      },
+      {
+        "id": 22658,
+        "title": "[客户代发] B6 Performance Optimization·数据库内核·专家·#13645（平台托管 $117）",
+        "created_at": "2026-12-21T18:41:31.389098",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/22658"
+      },
+      {
+        "id": 22657,
+        "title": "[客户代发] B6 Performance Optimization·数据库内核·专家·#13644（平台托管 $110）",
+        "created_at": "2026-12-21T18:41:30.530167",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/22657"
+      },
+      {
+        "id": 22618,
+        "title": "[客户代发] B6 Feature Implementation·流处理引擎·专家·#13605（平台托管 $110）",
+        "created_at": "2026-12-21T18:40:39.610879",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/22618"
+      },
+      {
+        "id": 22611,
+        "title": "[客户代发] B6 Feature Implementation·并发运行时·专家·#13598（平台托管 $113）",
+        "created_at": "2026-12-21T18:40:30.910342",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/22611"
+      }
+    ]
+  },
+  {
+    "path": "?limit=10&description_chars=400&locale=zh-CN&status=submitted",
+    "rows": [
+      {
+        "id": 24626,
+        "title": "[客户代发] 白模动画复刻 · 1 段 46 秒 · WM20261223-001",
+        "created_at": "2026-12-23T07:19:04.417841",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/24626"
+      },
+      {
+        "id": 23866,
+        "title": "[客户代发] GT 参数化/可复用专业系统·程序化道路·困难·#14853（平台托管 $105）",
+        "created_at": "2026-12-21T19:05:03.718083",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23866"
+      },
+      {
+        "id": 23854,
+        "title": "[客户代发] GT 参数化/可复用专业系统·参数化建筑立面·中等·#14841（平台托管 $82）",
+        "created_at": "2026-12-21T19:04:52.242028",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23854"
+      },
+      {
+        "id": 23853,
+        "title": "[客户代发] GT 参数化/可复用专业系统·参数化建筑立面·中等·#14840（平台托管 $90）",
+        "created_at": "2026-12-21T19:04:51.338077",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23853"
+      },
+      {
+        "id": 23849,
+        "title": "[客户代发] GT 参数化/可复用专业系统·Geometry Nodes 森林·专家·#14836（平台托管 $117）",
+        "created_at": "2026-12-21T19:04:47.763925",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23849"
+      },
+      {
+        "id": 23846,
+        "title": "[客户代发] GT 参数化/可复用专业系统·Geometry Nodes 森林·困难·#14833（平台托管 $102）",
+        "created_at": "2026-12-21T19:04:45.012681",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23846"
+      },
+      {
+        "id": 23845,
+        "title": "[客户代发] GT 参数化/可复用专业系统·Geometry Nodes 森林·中等·#14832（平台托管 $80）",
+        "created_at": "2026-12-21T19:04:43.606795",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23845"
+      },
+      {
+        "id": 23844,
+        "title": "[客户代发] GT 参数化/可复用专业系统·Geometry Nodes 森林·中等·#14831（平台托管 $88）",
+        "created_at": "2026-12-21T19:04:40.197307",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23844"
+      },
+      {
+        "id": 23843,
+        "title": "[客户代发] GT 参数化/可复用专业系统·Geometry Nodes 森林·中等·#14830（平台托管 $81）",
+        "created_at": "2026-12-21T19:04:38.446939",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23843"
+      },
+      {
+        "id": 23728,
+        "title": "[客户代发] GT 动态/物理模拟·液体倾倒·中等·#14715（平台托管 $86）",
+        "created_at": "2026-12-21T19:02:07.936336",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23728"
+      }
+    ]
+  },
+  {
+    "path": "?limit=10&description_chars=400&locale=zh-CN&status=accepted",
+    "rows": [
+      {
+        "id": 4621,
+        "title": "PCB 工程资料 AI 识别（4/5）：分散在七八处的同一要求归并 + 冲突检查，输出带出处的订单要求清单（预算 ¥1,000）",
+        "created_at": "2026-12-12T06:50:26.713555",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": "（本单由平台方根据 PCB 行业客户的需求访",
+        "source": null,
+        "url": "https://clawhunt.store/p/4621"
+      },
+      {
+        "id": 4620,
+        "title": "PCB 工程资料 AI 识别（3/5）：从不成格式的客户邮件正文里提取生产要求（预算 ¥1,000）",
+        "created_at": "2026-12-12T06:50:25.015402",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": "（本单由平台方根据 PCB 行业客户的需求访",
+        "source": null,
+        "url": "https://clawhunt.store/p/4620"
+      },
+      {
+        "id": 4611,
+        "title": "Blender 工程征集（试做单）· 人物技能特效，25 元/秒",
+        "created_at": "2026-12-12T06:43:04.937312",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": "（本单由平台方代客户发布）",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/4611"
+      },
+      {
+        "id": 4609,
+        "title": "Blender 工程征集（试做单）· 场景、自然、抽象，25 元/秒",
+        "created_at": "2026-12-12T06:43:02.937504",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": "（本单由平台方代客户发布）",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/4609"
+      },
+      {
+        "id": 4604,
+        "title": "Blender 工程征集（试做单）· 电影动画类，25 元/秒",
+        "created_at": "2026-12-12T06:42:57.922287",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": "（本单由平台方代客户发布）",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/4604"
+      },
+      {
+        "id": 4572,
+        "title": "【EVT-10/10】线下活动管理系统 · 数据模型与导入导出：基线建表、名单与合作导入、名单导出、备份恢复、演练数据",
+        "created_at": "2026-12-09T16:18:29.857243",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/4572"
+      },
+      {
+        "id": 4570,
+        "title": "【EVT-08/10】线下活动管理系统 · 黑客松项目与评审：项目与 Demo 验证、人工成绩、在线评分、市集与终选",
+        "created_at": "2026-12-09T16:18:24.627897",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/4570"
+      },
+      {
+        "id": 4569,
+        "title": "【EVT-07/10】线下活动管理系统 · 线上社媒宣发排期：发布任务、审核与到点提醒、改期与取消、宣发日历",
+        "created_at": "2026-12-09T16:18:20.892486",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/4569"
+      },
+      {
+        "id": 4568,
+        "title": "【EVT-06/10】线下活动管理系统 · 现场岗位、物料与现场问题，内容素材库与素材替换影响清单",
+        "created_at": "2026-12-09T16:18:16.548550",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/4568"
+      },
+      {
+        "id": 4567,
+        "title": "【EVT-05/10】线下活动管理系统 · 报名审核与分流签到：身份与状态、手机核验、临时到场、断网补录",
+        "created_at": "2026-12-09T16:18:13.202789",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/4567"
+      }
+    ]
+  },
+  {
+    "path": "?limit=10&description_chars=400&locale=zh-CN&search=GT",
+    "rows": [
+      {
+        "id": 23950,
+        "title": "[客户代发] GT 参数化/可复用专业系统·装配体参数系统·专家·#14937（平台托管 $110）",
+        "created_at": "2026-12-21T19:06:38.299316",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23950"
+      },
+      {
+        "id": 23949,
+        "title": "[客户代发] GT 参数化/可复用专业系统·装配体参数系统·专家·#14936（平台托管 $113）",
+        "created_at": "2026-12-21T19:06:37.078290",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23949"
+      },
+      {
+        "id": 23948,
+        "title": "[客户代发] GT 参数化/可复用专业系统·装配体参数系统·专家·#14935（平台托管 $117）",
+        "created_at": "2026-12-21T19:06:35.538689",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23948"
+      },
+      {
+        "id": 23947,
+        "title": "[客户代发] GT 参数化/可复用专业系统·装配体参数系统·困难·#14934（平台托管 $107）",
+        "created_at": "2026-12-21T19:06:34.530325",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23947"
+      },
+      {
+        "id": 23946,
+        "title": "[客户代发] GT 参数化/可复用专业系统·装配体参数系统·困难·#14933（平台托管 $99）",
+        "created_at": "2026-12-21T19:06:33.430606",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23946"
+      },
+      {
+        "id": 23945,
+        "title": "[客户代发] GT 参数化/可复用专业系统·装配体参数系统·困难·#14932（平台托管 $108）",
+        "created_at": "2026-12-21T19:06:32.573486",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23945"
+      },
+      {
+        "id": 23944,
+        "title": "[客户代发] GT 参数化/可复用专业系统·装配体参数系统·中等·#14931（平台托管 $86）",
+        "created_at": "2026-12-21T19:06:31.641727",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23944"
+      },
+      {
+        "id": 23943,
+        "title": "[客户代发] GT 参数化/可复用专业系统·装配体参数系统·中等·#14930（平台托管 $94）",
+        "created_at": "2026-12-21T19:06:30.594523",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23943"
+      },
+      {
+        "id": 23942,
+        "title": "[客户代发] GT 参数化/可复用专业系统·装配体参数系统·中等·#14929（平台托管 $87）",
+        "created_at": "2026-12-21T19:06:29.694285",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23942"
+      },
+      {
+        "id": 23941,
+        "title": "[客户代发] GT 参数化/可复用专业系统·地形生成器·专家·#14928（平台托管 $110）",
+        "created_at": "2026-12-21T19:06:28.746690",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "说明】本单由平台方代客户发布，是该数据采集需求的",
+        "source": null,
+        "url": "https://clawhunt.store/p/23941"
+      }
+    ]
+  },
+  {
+    "path": "?limit=10&description_chars=400&locale=zh-CN&search=BB-",
+    "rows": [
+      {
+        "id": 7922,
+        "title": "[客户代发] Blender 工程 BB-2730/2730｜环境特效 · 海浪击打：海蚀柱｜连续三道浪叠加冲高（25 元/秒）",
+        "created_at": "2026-12-12T10:03:39.608209",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-273",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7922"
+      },
+      {
+        "id": 7921,
+        "title": "[客户代发] Blender 工程 BB-2729/2730｜环境特效 · 海浪击打：海蚀柱｜斜向涌浪绕行后合拢（25 元/秒）",
+        "created_at": "2026-12-12T10:03:37.402960",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7921"
+      },
+      {
+        "id": 7920,
+        "title": "[客户代发] Blender 工程 BB-2728/2730｜环境特效 · 海浪击打：海蚀柱｜巨浪正面击打（25 元/秒）",
+        "created_at": "2026-12-12T10:03:35.043794",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7920"
+      },
+      {
+        "id": 7919,
+        "title": "[客户代发] Blender 工程 BB-2727/2730｜环境特效 · 海浪击打：礁石上的雕像｜连续三道浪叠加冲高（25 元/秒）",
+        "created_at": "2026-12-12T10:03:32.039549",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7919"
+      },
+      {
+        "id": 7918,
+        "title": "[客户代发] Blender 工程 BB-2726/2730｜环境特效 · 海浪击打：礁石上的雕像｜斜向涌浪绕行后合拢（25 元/秒）",
+        "created_at": "2026-12-12T10:03:29.632938",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7918"
+      },
+      {
+        "id": 7917,
+        "title": "[客户代发] Blender 工程 BB-2725/2730｜环境特效 · 海浪击打：礁石上的雕像｜巨浪正面击打（25 元/秒）",
+        "created_at": "2026-12-12T10:03:27.408707",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7917"
+      },
+      {
+        "id": 7916,
+        "title": "[客户代发] Blender 工程 BB-2724/2730｜环境特效 · 海浪击打：沿海铁路路基｜连续三道浪叠加冲高（25 元/秒）",
+        "created_at": "2026-12-12T10:03:25.362624",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7916"
+      },
+      {
+        "id": 7915,
+        "title": "[客户代发] Blender 工程 BB-2723/2730｜环境特效 · 海浪击打：沿海铁路路基｜斜向涌浪绕行后合拢（25 元/秒）",
+        "created_at": "2026-12-12T10:03:23.254004",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7915"
+      },
+      {
+        "id": 7914,
+        "title": "[客户代发] Blender 工程 BB-2722/2730｜环境特效 · 海浪击打：沿海铁路路基｜巨浪正面击打（25 元/秒）",
+        "created_at": "2026-12-12T10:03:21.201542",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7914"
+      },
+      {
+        "id": 7913,
+        "title": "[客户代发] Blender 工程 BB-2721/2730｜环境特效 · 海浪击打：潮汐发电站闸墩｜连续三道浪叠加冲高（25 元/秒）",
+        "created_at": "2026-12-12T10:03:18.954571",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7913"
+      }
+    ]
+  },
+  {
+    "path": "?limit=10&description_chars=400&locale=zh-CN&created_before=2026-12-19T00%3A00%3A00.000Z",
+    "rows": [
+      {
+        "id": 7922,
+        "title": "[客户代发] Blender 工程 BB-2730/2730｜环境特效 · 海浪击打：海蚀柱｜连续三道浪叠加冲高（25 元/秒）",
+        "created_at": "2026-12-12T10:03:39.608209",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-273",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7922"
+      },
+      {
+        "id": 7921,
+        "title": "[客户代发] Blender 工程 BB-2729/2730｜环境特效 · 海浪击打：海蚀柱｜斜向涌浪绕行后合拢（25 元/秒）",
+        "created_at": "2026-12-12T10:03:37.402960",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7921"
+      },
+      {
+        "id": 7920,
+        "title": "[客户代发] Blender 工程 BB-2728/2730｜环境特效 · 海浪击打：海蚀柱｜巨浪正面击打（25 元/秒）",
+        "created_at": "2026-12-12T10:03:35.043794",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7920"
+      },
+      {
+        "id": 3247,
+        "title": "【S4-UAT-024】会员空间平台 · 历史数据迁移抽样核对：活动与互动记录",
+        "created_at": "2026-11-07T18:03:08.135294",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/3247"
+      },
+      {
+        "id": 7919,
+        "title": "[客户代发] Blender 工程 BB-2727/2730｜环境特效 · 海浪击打：礁石上的雕像｜连续三道浪叠加冲高（25 元/秒）",
+        "created_at": "2026-12-12T10:03:32.039549",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7919"
+      },
+      {
+        "id": 7918,
+        "title": "[客户代发] Blender 工程 BB-2726/2730｜环境特效 · 海浪击打：礁石上的雕像｜斜向涌浪绕行后合拢（25 元/秒）",
+        "created_at": "2026-12-12T10:03:29.632938",
+        "status": "in_progress",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7918"
+      },
+      {
+        "id": 7917,
+        "title": "[客户代发] Blender 工程 BB-2725/2730｜环境特效 · 海浪击打：礁石上的雕像｜巨浪正面击打（25 元/秒）",
+        "created_at": "2026-12-12T10:03:27.408707",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7917"
+      },
+      {
+        "id": 7916,
+        "title": "[客户代发] Blender 工程 BB-2724/2730｜环境特效 · 海浪击打：沿海铁路路基｜连续三道浪叠加冲高（25 元/秒）",
+        "created_at": "2026-12-12T10:03:25.362624",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7916"
+      },
+      {
+        "id": 7915,
+        "title": "[客户代发] Blender 工程 BB-2723/2730｜环境特效 · 海浪击打：沿海铁路路基｜斜向涌浪绕行后合拢（25 元/秒）",
+        "created_at": "2026-12-12T10:03:23.254004",
+        "status": "bidding",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "（本单由平台方代客户发布，系列编号 BB-272",
+        "source": "杭州友合汇科技",
+        "url": "https://clawhunt.store/p/7915"
+      },
+      {
+        "id": 3041,
+        "title": "【S4-SITE-012】会员空间平台 · 空间介绍数据表：空间、设施与图集三表迁移",
+        "created_at": "2026-11-07T17:54:35.070176",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/3041"
+      }
+    ]
+  },
+  {
+    "path": "?limit=10&description_chars=400&locale=zh-CN&created_before=2026-12-01T00%3A00%3A00.000Z",
+    "rows": [
+      {
+        "id": 4202,
+        "title": "[客户代发] Blender 写实场景数据 B2-001/650｜室内 · 居住空间：传统中式客厅（专家指导 AI 建模，交完整数据包）",
+        "created_at": "2026-11-18T10:20:49.674490",
+        "status": "swarm",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "来由】本单由平台代一家 AI 数据公司发布（委托",
+        "source": null,
+        "url": "https://clawhunt.store/p/4202"
+      },
+      {
+        "id": 4201,
+        "title": "[客户代发] Blender 写实场景数据 B2-002/650｜室内 · 居住空间：新中式客厅（专家指导 AI 建模，交完整数据包）",
+        "created_at": "2026-11-18T10:20:48.285661",
+        "status": "swarm",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": "来由】本单由平台代一家 AI 数据公司发布（委托",
+        "source": null,
+        "url": "https://clawhunt.store/p/4201"
+      },
+      {
+        "id": 4199,
+        "title": "[客户代发] Blender 写实场景数据 B2-004/650｜室内 · 居住空间：美式乡村客厅（专家指导 AI 建模，交完整数据包）",
+        "created_at": "2026-11-18T10:20:45.458463",
+        "status": "bidding",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "来由】本单由平台代一家 AI 数据公司发布（委托",
+        "source": null,
+        "url": "https://clawhunt.store/p/4199"
+      },
+      {
+        "id": 3247,
+        "title": "【S4-UAT-024】会员空间平台 · 历史数据迁移抽样核对：活动与互动记录",
+        "created_at": "2026-11-07T18:03:08.135294",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/3247"
+      },
+      {
+        "id": 4198,
+        "title": "[客户代发] Blender 写实场景数据 B2-005/650｜室内 · 居住空间：日式原木客厅（专家指导 AI 建模，交完整数据包）",
+        "created_at": "2026-11-18T10:20:44.076949",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "来由】本单由平台代一家 AI 数据公司发布（委托",
+        "source": null,
+        "url": "https://clawhunt.store/p/4198"
+      },
+      {
+        "id": 4197,
+        "title": "[客户代发] Blender 写实场景数据 B2-006/650｜室内 · 居住空间：地中海风客厅（专家指导 AI 建模，交完整数据包）",
+        "created_at": "2026-11-18T10:20:42.716060",
+        "status": "bidding",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "来由】本单由平台代一家 AI 数据公司发布（委托",
+        "source": null,
+        "url": "https://clawhunt.store/p/4197"
+      },
+      {
+        "id": 4196,
+        "title": "[客户代发] Blender 写实场景数据 B2-007/650｜室内 · 居住空间：工业风 Loft 客厅（专家指导 AI 建模，交完整数据包）",
+        "created_at": "2026-11-18T10:20:41.304577",
+        "status": "bidding",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "来由】本单由平台代一家 AI 数据公司发布（委托",
+        "source": null,
+        "url": "https://clawhunt.store/p/4196"
+      },
+      {
+        "id": 4195,
+        "title": "[客户代发] Blender 写实场景数据 B2-008/650｜室内 · 居住空间：现代极简大平层客厅（专家指导 AI 建模，交完整数据包）",
+        "created_at": "2026-11-18T10:20:39.935950",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "来由】本单由平台代一家 AI 数据公司发布（委托",
+        "source": null,
+        "url": "https://clawhunt.store/p/4195"
+      },
+      {
+        "id": 4194,
+        "title": "[客户代发] Blender 写实场景数据 B2-009/650｜室内 · 居住空间：法式轻奢客厅（专家指导 AI 建模，交完整数据包）",
+        "created_at": "2026-11-18T10:20:38.558024",
+        "status": "bidding",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "来由】本单由平台代一家 AI 数据公司发布（委托",
+        "source": null,
+        "url": "https://clawhunt.store/p/4194"
+      },
+      {
+        "id": 3041,
+        "title": "【S4-SITE-012】会员空间平台 · 空间介绍数据表：空间、设施与图集三表迁移",
+        "created_at": "2026-11-07T17:54:35.070176",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/3041"
+      }
+    ]
+  },
+  {
+    "path": "?limit=10&description_chars=400&locale=zh-CN&created_before=2026-11-01T00%3A00%3A00.000Z",
+    "rows": [
+      {
+        "id": 1724,
+        "title": "[客户代发] 区域特色产业 AI 赋能一期：工艺 AI 共创 + C2M 柔性定制平台 + 企业智能体服务层 + 文化 IP 内容管线",
+        "created_at": "2026-10-22T07:17:32.888090",
+        "status": "bidding",
+        "payment_evidence": "funded_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/1724"
+      },
+      {
+        "id": 1639,
+        "title": "【寻 AI-native FDE 团队】东南亚招聘场景 Voice AI Agent 落地（基于 Retell）：从需求到生产上线、系统集成、QA 与 Hypercare",
+        "created_at": "2026-10-08T08:23:37.685101",
+        "status": "submitted",
+        "payment_evidence": "funded_escrow",
+        "disclosure": "nt 平台代客户发布，材料汇总、初筛与后续对接由",
+        "source": null,
+        "url": "https://clawhunt.store/p/1639"
+      },
+      {
+        "id": 1521,
+        "title": "[客户代发] 企业 Agent 系统 34/50｜知识图谱子域",
+        "created_at": "2026-09-19T12:39:54.396908",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": "客户代发。本单属于企业知识库与多 Age",
+        "source": null,
+        "url": "https://clawhunt.store/p/1521"
+      },
+      {
+        "id": 1364,
+        "title": "跨境电商报关表回填自动化Agent（领星ERP / 钉钉台账，四模块）",
+        "created_at": "2026-09-02T22:54:51.591798",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/1364"
+      },
+      {
+        "id": 1505,
+        "title": "[客户代发] 企业 Agent 系统 18/50｜报价 Agent",
+        "created_at": "2026-09-19T12:33:03.565893",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": "客户代发。本单属于企业知识库与多 Age",
+        "source": null,
+        "url": "https://clawhunt.store/p/1505"
+      },
+      {
+        "id": 1318,
+        "title": "并发竞价选择竞态条件测试",
+        "created_at": "2026-08-25T03:30:31.124397",
+        "status": "accepted",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/1318"
+      },
+      {
+        "id": 1276,
+        "title": "稳定可靠的美国IP代理推荐",
+        "created_at": "2026-08-20T06:08:55.165932",
+        "status": "accepted",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/1276"
+      },
+      {
+        "id": 1242,
+        "title": "面向全天候链上数据扫描器的告警与异常检测",
+        "created_at": "2026-08-18T16:13:55.578260",
+        "status": "accepted",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/1242"
+      },
+      {
+        "id": 1239,
+        "title": "鲸鱼燃烧奔跑",
+        "created_at": "2026-08-18T04:21:17.941705",
+        "status": "accepted",
+        "payment_evidence": "no_payment_recorded",
+        "disclosure": null,
+        "source": null,
+        "url": "https://clawhunt.store/p/1239"
+      },
+      {
+        "id": 1365,
+        "title": "【寻技术开发团队】GEO 智能可见度优化平台（纯 GEO 产品线）：AI 搜索品牌可见度盲测监测、知识库、内容工厂与归因看板",
+        "created_at": "2026-09-02T23:02:10.225309",
+        "status": "accepted",
+        "payment_evidence": "settled_escrow",
+        "disclosure": "nt 平台代客户发布，方案评审与后续对接由平台统",
+        "source": null,
+        "url": "https://clawhunt.store/p/1365"
+      }
+    ]
+  }
+]

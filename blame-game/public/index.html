@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>甩锅大会 · 七号物流仓</title><link rel="stylesheet" href="/game.css"></head>
+<body><canvas id="game"></canvas><canvas id="beam"></canvas><div id="veil"></div><main id="screen"><h1>仓库开门中…</h1></main>
+<div id="notice" role="status"></div><div id="tools"><button id="sound">音效 开</button><button id="help">玩法 H</button><button id="quit" hidden>离开</button></div>
+<dialog id="manual"><button id="close">关闭 ×</button><h2>七号仓 · 新人上岗手册</h2>
+<p>夜班只看得见近处和朝向的一片区域。货架遮挡视野，靠近散货或自己拿起才能读面单。碰撞声只传到附近。每 12 秒汇总签收量，下班再算损失。</p><p>① <b>WASD / 方向键</b> 移动。去左边货区，靠近箱子按 <b>E</b> 拿起或放下。看箱顶字母，带着箱子走进右上青色 A 或右下紫色 B，自动签收。中间履带能帮你运货。</p>
+<p>② <b>Q</b> 朝面向投掷，普通箱和重货耐摔。玻璃和精密件落地可能留下暗损，交货或收班时发现。拿着货按 <b>C</b> 停 1.6 秒验货并修复。油桶落地泄漏，油污会打滑。<b>空格</b> 跳过撞击。靠近叉车按 <b>F</b> 上下车，重货搬得更快，但撞人撞架要赔钱。</p>
+<p>③ 每人平分运费减损失，达标再拿 350。公开岗位奖 300，私人任务奖 400。都完成且还剩至少 30 秒时，可按 R 押 150 接急单，限 30 秒内新送 A、B 各一件，成功净赚 360，失败扣 150。开间谍模式也可能没有间谍。间谍每天错发至少一件且没被罚可在终局额外拿 750。</p>
+<p>④ 会议用语音软件或文字讨论，挑一条线索或一段监控公开，追究全天责任。匿名投一人或免罚，超时按免罚计。独得最高且超过免罚票才追责，罚 150 加损失的 30%，最多 650。总收入最高者获胜。</p>
+<p>H 关闭手册 · 联机期间时钟继续走 · 开工后刷新页面自动尝试回到原工位。</p></dialog>
+<script src="/babylon.js"></script><script type="module" src="/client.js"></script></body></html>
+
+

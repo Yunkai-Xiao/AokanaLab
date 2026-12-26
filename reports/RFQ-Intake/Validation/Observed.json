@@ -1,0 +1,45 @@
+{
+  "build": "e672c15d2241f910a0da52316e2f0a94b8d695294158d21546f8b1f1dbf2006e",
+  "actions": [
+    "Estimator mapped the purchasing worksheet, row 11, five item fields and all three quantity breaks once.",
+    "Estimator transcribed offer deadline and collection from the original HTML email.",
+    "First email alone: estimator added a model-unit question to the editable English draft and saved it. The default draft did not ask this question.",
+    "Estimator filed the threaded buyer clarification and selected the corresponding unit-declared replacement for each line.",
+    "Reviewed source identities and buyer fields for FX01/FR.",
+    "Released the front plate to costing.",
+    "Reviewed source identities and buyer fields for FX02/RR."
+  ],
+  "ui": {
+    "initial": {
+      "notice": "0 quote lines read. Review the source evidence before release.",
+      "metadata": "Quote due Unconfirmed\nPickup / delivery Unconfirmed\nEdit case fields",
+      "rows": []
+    },
+    "email": "JF/4086 – replacement printer frame blanks\nDownload email\n\nelisa@maplespan.example · 2026-12-09T20:21:00.000Z\n\nMessage 1\n\nHello,\nPlease price our front and rear service blanks at each of the three call-offs in the cost schedule. Stock and deburring are in your scope. The supplied CAD coordinates have no unit declaration; flag any setup or dimensional question before releasing a line.\nOffers close 22 December 2026, 14:00 Pacific.\nWe will collect from the shop on 14 January 2027.\nThe receiving sheet states our required envelope. If a cut profile disagrees, please ask purchasing; you may cost a cleared line separately.\nElisa Moreno\nMaple Span Labs (fictional buyer)\n\nCase attachments\nBlank cost schedule.xlsx ↓\nShop envelope check.pdf ↓\nMK3-front-plate.dxf ↓\nMK3-rear-plate.dxf ↓",
+    "suggestedMappings": {
+      "part": "",
+      "name": "",
+      "material": "",
+      "thickness": "3",
+      "finish": "",
+      "orderRev": ""
+    },
+    "suggestedQty": [
+      "7"
+    ],
+    "mapped": [
+      "FX01/FR\nFront frame plate\n\t3 / 18 / 60\t6061-T6 aluminum\tNeeds review",
+      "FX02/RR\nRear frame plate\n\t3 / 12 / 36\t6061-T6 aluminum\tNeeds review"
+    ],
+    "initialDraft": "Hi Elisa,\n\nThank you for your inquiry about JF/4086 – replacement printer frame blanks.\n\nWe have received the package and are reviewing it for costing.\n\nThanks,\nEstimating",
+    "beforeReply": "Estimate intake\n2 lines · 0 queued\nAll lines\nNeeds attention\nMap columns\nAdd line\nPart / description\tQuantities (ea)\tMaterial\tDecision\nFX01/FR\nFront frame plate\n\t3 / 18 / 60\t6061-T6 aluminum\tNeeds review\nFX02/RR\nRear frame plate\n\t3 / 12 / 36\t6061-T6 aluminum\tNeeds review\nSOURCE & DECISION\nFX02/RR · Rear frame plate\nNeeds review\n\nBlank cost schedule.xlsx · Call-off schedule · row 13\n\nStores code: FX02/RR | Short text: Rear frame plate | Feedstock: 6061-T6 aluminum | Gauge (mm): 6 | After cutting: Deburr edges | Bench build: 3 | Field trial: 12 | Repeat lot: 36\n\nShop envelope check.pdf · p.2\nMK3-rear-plate.dxf\nOverall width · PDF 280 / DXF unknown mm · Unverified\nOverall width: 280.00 mm\nOverall height · PDF 50 / DXF unknown mm · Unverified\nOverall height: 50.00 mm\n\nRevision evidence · Order unmarked · PDF unmarked · DXF text unmarked · DXF filename unmarked\n\nManually compare overall width against the profile.\nManually compare overall height against the profile.\nRecord corresponding drawing and profile measurements.\nEstimator must verify the order fields, remaining drawing dimensions, units, revisions and file selection.\nReview fields & files\nRecord measurement\nRelease to costing",
+    "FX01/FR": "Estimate intake\n2 lines · 0 queued\nAll lines\nNeeds attention\nMap columns\nAdd line\nPart / description\tQuantities (ea)\tMaterial\tDecision\nFX01/FR\nFront frame plate\n\t3 / 18 / 60\t6061-T6 aluminum\tReady for costing\nFX02/RR\nRear frame plate\n\t3 / 12 / 36\t6061-T6 aluminum\tNeeds review\nSOURCE & DECISION\nFX01/FR · Front frame plate\nReady for costing\n\nBlank cost schedule.xlsx · Call-off schedule · row 12\n\nStores code: FX01/FR | Short text: Front frame plate | Feedstock: 6061-T6 aluminum | Gauge (mm): 6 | After cutting: Deburr edges | Bench build: 3 | Field trial: 18 | Repeat lot: 60\n\nShop envelope check.pdf · p.1\nMK3-front-plate.dxf\nOverall width · PDF 205 / DXF 205 mm · Match\nOverall width: 205.00 mm\nOverall height · PDF 50 / DXF 50 mm · Match\nOverall height: 50.00 mm\n\nRevision evidence · Order unmarked · PDF unmarked · DXF text unmarked · DXF filename unmarked\n\nReview fields & files\nRecord measurement\nRelease to costing",
+    "FX02/RR": "Estimate intake\n2 lines · 1 queued\nAll lines\nNeeds attention\nMap columns\nAdd line\nPart / description\tQuantities (ea)\tMaterial\tDecision\nFX01/FR\nFront frame plate\n\t3 / 18 / 60\t6061-T6 aluminum\tQueued for costing\nFX02/RR\nRear frame plate\n\t3 / 12 / 36\t6061-T6 aluminum\tDimension conflict\nSOURCE & DECISION\nFX02/RR · Rear frame plate\nDimension conflict\n\nBlank cost schedule.xlsx · Call-off schedule · row 13\n\nStores code: FX02/RR | Short text: Rear frame plate | Feedstock: 6061-T6 aluminum | Gauge (mm): 6 | After cutting: Deburr edges | Bench build: 3 | Field trial: 12 | Repeat lot: 36\n\nShop envelope check.pdf · p.2\nMK3-rear-plate.dxf\nOverall width · PDF 280 / DXF 278 mm · Conflict\nOverall width: 280.00 mm\nOverall height · PDF 50 / DXF 50 mm · Match\nOverall height: 50.00 mm\n\nRevision evidence · Order unmarked · PDF unmarked · DXF text unmarked · DXF filename unmarked\n\nOverall width differs: drawing 280 mm, profile 278 mm. Please provide a corrected drawing set.\nReview fields & files\nRecord measurement\nRelease to costing",
+    "holdButtonDisabled": true,
+    "draft": "Hi Elisa,\n\nThank you for your inquiry about JF/4086 – replacement printer frame blanks.\n\nCould you clarify the following before we finish costing?\n\nFX02/RR — Overall width differs: drawing 280 mm, profile 278 mm. Please provide a corrected drawing set.\n\nWe can proceed separately with FX01/FR.\n\nThanks,\nEstimating"
+  },
+  "errors": [],
+  "network": [],
+  "browser": "160.0.4443.8",
+  "outcome": "passed with estimator intervention"
+}

@@ -1,0 +1,54 @@
+{
+  "frozen_demo": "e672c15d2241f910a0da52316e2f0a94b8d695294158d21546f8b1f1dbf2006e",
+  "upstream": "prusa3d/Original-Prusa-i3",
+  "commit": "529e5ad6892ce3b25015b7cca7f0481b8335a76c",
+  "expected_before_first_import": [
+    {
+      "sku": "FX01/FR",
+      "file": "MK3-front-plate.dxf",
+      "git_blob": "6847b338623d66964106cbfd94c24c4843739b86",
+      "source_sha256": "f8ace3d427b7b9c78794d454802cc792591a9c677cca1034955e8b48675dfdf1",
+      "raw_header_units": null,
+      "entities": 552,
+      "drawing_width_mm": 205,
+      "profile_width_model_units": 205.0,
+      "height_model_units": 50.0,
+      "breaks": [
+        3,
+        18,
+        60
+      ],
+      "expected": "clear after estimator verifies units and inputs"
+    },
+    {
+      "sku": "FX02/RR",
+      "file": "MK3-rear-plate.dxf",
+      "git_blob": "4d68524484608798d033baddc2374e93ddd958af",
+      "source_sha256": "30c5777c13bb0efce4a62a221229a99e36dd7c9ea8ff52823cb58b26b4faf754",
+      "raw_header_units": null,
+      "entities": 436,
+      "drawing_width_mm": 280,
+      "profile_width_model_units": 278.0,
+      "height_model_units": 50.0,
+      "breaks": [
+        3,
+        12,
+        36
+      ],
+      "expected": "held even after unit confirmation: 280 mm requested vs 278 mm profile"
+    }
+  ],
+  "buyer_due": "22 December 2026, 14:00 Pacific",
+  "collection": "14 January 2027",
+  "reply_address": "purchasing@maplespan.example",
+  "hashes": {
+    "01 - Frame blank inquiry.eml": "6dee67d3d171d52b313e2f2ea5207f45d6fb824b77ce1b721faf04b6ce04c326",
+    "02 - Confirmed model units.eml": "db610b6500083d5f2bba9e9796c6a5201bd26b9cfcbf3abc113ffba1b23dd88e",
+    "Blank cost schedule.xlsx": "b68226b75dcafea76655874f430f135bf850144dedc4662e05e2fd45c23e4e6d",
+    "LICENSE": "c03cea027b4b40e4402fabd08557736727ec3d5bc54ad64ab6472de432198cad",
+    "MK3-front-plate.dxf": "f8ace3d427b7b9c78794d454802cc792591a9c677cca1034955e8b48675dfdf1",
+    "MK3-rear-plate.dxf": "30c5777c13bb0efce4a62a221229a99e36dd7c9ea8ff52823cb58b26b4faf754",
+    "Model-unit clarification.zip": "025ee5985c81014e02500a521a5068bfb4ad065a6c0559f3439930e9b3a527ce",
+    "Shop envelope check.pdf": "4c684d290a64426b5dcafe14a952a25078f09f7dd26f8c94b4102f8a0b155c45"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "hand": ["Ks", "Qh"],
+  "board": ["Kd", "7c", "2h", "4s", "9d"],
+  "pot": 150,
+  "invested": 0,
+  "stack": 300,
+  "opponents": [{"invested": 50, "stack": 250, "range": "AA,AK,KJ,QJ,77"}],
+  "min_raise_to": 100,
+  "raises": [
+    {"to": 100, "calls_with": ["AA,AK,KJ,77"]},
+    {"to": 150, "calls_with": ["AA,AK,77"]}
+  ]
+}

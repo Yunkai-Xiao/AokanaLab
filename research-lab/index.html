@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aokana Lab · 研究工作台</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<aside>
+  <div class="brand"><svg width="29" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M2 25 14 4h2l12 21H17l-6-11M7 25l6-10m4 3h7"/></svg>Aokana Lab</div>
+  <button id="new">＋　新建实验</button>
+  <div class="caption">实验记录 <span id="count"></span></div>
+  <nav id="history"></nav>
+  <div class="device" id="device"></div>
+</aside>
+<main>
+  <header><span>研究工作台　 /　 <b id="crumb">实验</b></span><div id="actions"></div></header>
+  <div id="content">正在读取本地记录…</div>
+</main>
+<dialog id="editor">
+  <form id="form">
+    <div class="row"><h2 id="formTitle">新建实验</h2><button type="button" class="close" aria-label="关闭">×</button></div>
+    <div class="fields">
+      <label>任务<select id="kind"><option value="agent">Agent · 工具调用</option><option value="llm">LLM · 精确匹配</option></select></label>
+      <label>本地模型<select id="model" required></select></label>
+      <label>每题重复<select id="repeats"><option>1</option><option>3</option><option>5</option></select></label>
+    </div>
+    <label>研究问题<input id="question" required maxlength="160"></label>
+    <div class="cols">
+      <label>对照组 · 提示词<textarea id="a" required maxlength="1600"></textarea><span class="guide"><input type="checkbox" id="ga"> 每轮提示下一步动作</span></label>
+      <label>实验组 · 提示词<textarea id="b" required maxlength="1600"></textarea><span class="guide"><input type="checkbox" id="gb"> 每轮提示下一步动作</span></label>
+    </div>
+    <p id="rule"></p>
+    <div class="row"><label for="rows">样本集 · JSON 数组</label><button type="button" id="swap">互换记录 A / B 和答案</button></div>
+    <p id="help"></p>
+    <textarea id="rows" required spellcheck="false"></textarea>
+    <p id="budget"></p>
+    <div id="warning" role="alert"></div>
+    <div class="row end"><button type="button" class="close">取消</button><button id="run" class="primary">开始运行 →</button></div>
+  </form>
+</dialog>
+<dialog id="trace"><div class="row"><h2>逐步记录</h2><button class="close" aria-label="关闭">×</button></div><div id="detail"></div></dialog>
+</body>
+</html>

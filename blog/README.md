@@ -205,11 +205,10 @@ One-time setup in the Cloudflare dashboard:
 2. Set **Root directory** to `blog`, the **build command** to `npm run build` and the **deploy command** to
    `npx wrangler deploy`.
 3. Under **Build watch paths**, include only `blog/*` so pushes to other projects don't trigger a rebuild.
-4. Add the environment variable `SITE_URL` with the final URL, for example `https://aokanalab.com`. It defaults to
-   that value.
-5. The custom domains `aokanalab.com` and `www.aokanalab.com` are declared under `routes` in `wrangler.jsonc`.
-   Each deploy attaches them and Cloudflare creates the DNS records and certificates, so nothing needs to be set
-   by hand.
+4. Set the build variable `SITE_URL` to `https://blog.aokanalab.com`. This is also the Astro default.
+5. The custom domains `aokanalab.com`, `www.aokanalab.com` and `blog.aokanalab.com` are declared under `routes` in `wrangler.jsonc`.
+   The separate agency Worker handles `aokanalab.com/*` ahead of the root custom domain. Keep the underlying
+   domains attached for routing and rollback. The blog runs at `blog.aokanalab.com` and retains the comments database.
 6. A Redirect Rule on the `aokanalab.com` zone (**Rules → Redirect Rules**, from the "Redirect from WWW to root"
    template) sends `www.aokanalab.com/*` to `aokanalab.com/*` with a 301 and keeps the query string.
 

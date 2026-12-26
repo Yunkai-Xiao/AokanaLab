@@ -4,6 +4,7 @@ Experiments and prototypes. Each project lives in its own folder with its own RE
 
 | Project | What it is |
 |---|---|
+| [`agency/`](agency/) | Vancouver service business research, launch checklist, outreach materials and offline demos |
 | [`blog/`](blog/) | The AokanaLab website: posts, daily notes and in-browser demos, built with Astro and deployed on Cloudflare, with comments (Cloudflare D1, no sign-in), RSS and generated share images |
 | [`fc-training/`](fc-training/) | Keyboard-and-mouse Flying Circus practice with four selectable pilots, gravity-assisted dives, a coastal course, distinct pilot handling, stereo race audio, shoreside AI-vs-AI spectating, a ten-minute match against a buoy-racing and back-tagging rival, two solo drills, and a local second station |
 | [`ticket-classifier/`](ticket-classifier/) | Distilling Claude Opus 5.5 into a small ModernBERT model that predicts why a customer contacted support; includes the experiment report |
