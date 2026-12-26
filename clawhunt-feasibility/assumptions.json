@@ -1,0 +1,11 @@
+{
+  "currency":"CAD",
+  "labourPerHour":45,
+  "cardPct":0.029, "cardFlat":0.30, "payoutPct":0.0025, "payoutFlat":0.25, "activeSeller":2,
+  "monthlyFixed":{"direct":600,"market":3000},
+  "scenarios":[
+    {"name":"保守","price":129,"take":0.15,"refund":0.10,"loss":0.03,"cac":180,"lifetimeOrders":1.5,"ordersPerSeller":2,"directMin":110,"marketMin":45,"directCompute":12,"marketCompute":5,"volume":20},
+    {"name":"基准","price":199,"take":0.20,"refund":0.05,"loss":0.015,"cac":120,"lifetimeOrders":4,"ordersPerSeller":5,"directMin":75,"marketMin":25,"directCompute":8,"marketCompute":3,"volume":60},
+    {"name":"乐观","price":299,"take":0.25,"refund":0.02,"loss":0.005,"cac":75,"lifetimeOrders":8,"ordersPerSeller":10,"directMin":50,"marketMin":12,"directCompute":6,"marketCompute":2,"volume":150}
+  ]
+}
